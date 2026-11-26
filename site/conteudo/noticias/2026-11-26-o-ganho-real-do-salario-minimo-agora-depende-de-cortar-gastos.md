@@ -5,10 +5,10 @@ data: "2026-11-26T15:31:00"
 editoria: "Trabalho"
 tags: ["ajuste fiscal", "salário mínimo", "LC 239/2026", "arcabouço fiscal", "economia"]
 autor: "David Carvalho"
-foto: ""
+foto: "https://outraspalavras.nyc3.cdn.digitaloceanspaces.com/media/2026/11/PHFWJBEV3RGCXHNYBL5PRXDR44.jpg"
 legenda: ""
 credito: ""
-destaque: false
+destaque: true
 ---
 
 No dia 21 de novembro, numa live, o presidente Lula respondeu às críticas da esquerda sobre o ajuste fiscal: "se preocuparam com corte de dinheiro no salário mínimo, que não vai ter" (UOL, 21/11/2026). Três dias depois, ele sancionou sem nenhum veto a Lei Complementar 239/2026, o antigo PLP 299.
