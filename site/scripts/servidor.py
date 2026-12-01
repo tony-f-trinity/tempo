@@ -5,7 +5,7 @@
 - Refaz os índices (dados/noticias.json, dados/politicos.json, dados/votacoes.json e dados/videos.json)
   sozinho quando uma matéria, ficha, votação ou vídeo em conteudo/ é criado, alterado ou apagado.
 - Atende o editor do site (/admin/): rotas /api/... para listar, abrir, salvar e apagar matérias,
-  fichas, votações, vídeos, vídeos curtos, publicações, dossiês, meta-dossiês e casos (arquivos .md), enviar imagens, importar consultas do
+  fichas, votações, vídeos, vídeos curtos, publicações, dossiês, meta-dossiês, casos e links do Arquivo (arquivos .md), enviar imagens, importar consultas do
   e-Cidadania e gerar o PDF de um dossiê ou meta-dossiê (com o Edge ou o Chrome, sem abrir janela). Por segurança, só aceita pedidos do próprio computador.
 
 Modo online (--online, ver scripts/online.py): o editor aceita pedidos de fora, mas só de quem entrou com usuário e
@@ -43,13 +43,15 @@ from urllib.parse import parse_qs, urlparse
 RAIZ = Path(__file__).resolve().parent.parent
 PASTAS_CONTEUDO = [RAIZ / "conteudo" / "noticias", RAIZ / "conteudo" / "politicos", RAIZ / "conteudo" / "votacoes",
                    RAIZ / "conteudo" / "videos", RAIZ / "conteudo" / "publicacoes", RAIZ / "conteudo" / "dossies",
-                   RAIZ / "conteudo" / "curtos", RAIZ / "conteudo" / "metadossies", RAIZ / "conteudo" / "casos"]
+                   RAIZ / "conteudo" / "curtos", RAIZ / "conteudo" / "metadossies", RAIZ / "conteudo" / "casos",
+                   RAIZ / "conteudo" / "arquivo"]
 PASTA_TIPO = {"noticias": PASTAS_CONTEUDO[0], "politicos": PASTAS_CONTEUDO[1], "votacoes": PASTAS_CONTEUDO[2],
               "videos": PASTAS_CONTEUDO[3], "publicacoes": PASTAS_CONTEUDO[4], "dossies": PASTAS_CONTEUDO[5],
-              "curtos": PASTAS_CONTEUDO[6], "metadossies": PASTAS_CONTEUDO[7], "casos": PASTAS_CONTEUDO[8]}
+              "curtos": PASTAS_CONTEUDO[6], "metadossies": PASTAS_CONTEUDO[7], "casos": PASTAS_CONTEUDO[8],
+              "arquivo": PASTAS_CONTEUDO[9]}
 INDICES = ("/dados/noticias.json", "/dados/politicos.json", "/dados/votacoes.json", "/dados/videos.json",
            "/dados/publicacoes.json", "/dados/dossies.json", "/dados/curtos.json",
-           "/dados/metadossies.json", "/dados/casos.json")
+           "/dados/metadossies.json", "/dados/casos.json", "/dados/arquivo.json")
 PASTA_IMAGENS = {"materias": RAIZ / "imagens" / "materias", "politicos": RAIZ / "imagens" / "politicos",
                  "videos": RAIZ / "imagens" / "videos", "publicacoes": RAIZ / "imagens" / "publicacoes",
                  "dossies": RAIZ / "imagens" / "dossies", "curtos": RAIZ / "imagens" / "curtos",
@@ -147,6 +149,12 @@ def resumo_item(tipo, arquivo):
                 "data": str(dados.get("atualizado") or dados.get("aberto") or ""),
                 "editoria": " · ".join(x for x in (str(dados.get("status") or ""), str(dados.get("etapa") or "")) if x),
                 "formato": arquivo.suffix[1:], "modificado": st.st_mtime}
+    if tipo == "arquivo":
+        detalhe = [x for x in (str(dados.get("formato") or ""), str(dados.get("origem") or ""),
+                               "com cópia" if dados.get("copia") else "sem cópia") if x]
+        return {"id": arquivo.stem, "titulo": str(dados.get("titulo") or "(sem título)"),
+                "data": str(dados.get("arquivado") or dados.get("data") or ""),
+                "editoria": " · ".join(detalhe), "formato": arquivo.suffix[1:], "modificado": st.st_mtime}
     if tipo == "curtos":
         plataforma = str(dados.get("plataforma") or "") or gerar_indice.plataforma_do_link(str(dados.get("link") or ""))
         detalhe = [x for x in (plataforma, str(dados.get("criador") or "")) if x]
@@ -194,7 +202,7 @@ def api_itens(tipo):
             if tipo in CAMPO_IMAGEM:
                 item["imagem"] = gerar_indice.caminho_relativo(str(gerar_indice.ler(arq).get(CAMPO_IMAGEM[tipo]) or ""))
             itens.append(item)
-    if tipo in ("noticias", "votacoes", "videos", "publicacoes", "dossies", "curtos", "metadossies", "casos"):
+    if tipo in ("noticias", "votacoes", "videos", "publicacoes", "dossies", "curtos", "metadossies", "casos", "arquivo"):
         itens.sort(key=lambda i: i["data"], reverse=True)
     else:
         itens.sort(key=lambda i: i["titulo"].casefold())
@@ -229,6 +237,9 @@ def api_salvar(pedido):
     if tipo == "curtos" and (not dados.get("titulo")
                              or not re.match(r"^https?://", str(dados.get("link") or "").strip(), re.I)):
         raise ErroApi("o vídeo curto precisa de título e de um link que comece com https://")
+    if tipo == "arquivo" and (not dados.get("titulo")
+                              or not re.match(r"^https?://", str(dados.get("link") or "").strip(), re.I)):
+        raise ErroApi("o link do Arquivo precisa de título e de um endereço que comece com https://")
     if tipo == "dossies" and (not dados.get("titulo") or not dados.get("data")):
         raise ErroApi("o dossiê precisa de título e data")
     if tipo == "metadossies" and (not dados.get("titulo") or not dados.get("data")
@@ -244,7 +255,7 @@ def api_salvar(pedido):
             base = f"{str(dados['data'])[:10]}-{slug(dados['titulo'], 60)}"
         elif tipo in ("dossies", "metadossies", "casos"):
             base = slug(dados["titulo"], 70)
-        elif tipo in ("videos", "curtos"):
+        elif tipo in ("videos", "curtos", "arquivo"):
             base = slug(dados["titulo"], 60)
         elif tipo == "publicacoes":
             # revistas: título + edição ("revista-continuum-n-3"); livros: título

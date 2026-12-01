@@ -24,6 +24,9 @@ Matérias e fichas são arquivos Markdown (.md) com um cabeçalho de dados entre
   tags e resumo). A página de cada caso (caso.html?id=<id>) e a lista "Casos acompanhados" da Wiki
   (politicos.html#casos) leem este índice.
 
+- dados/arquivo.json, com os links do Arquivo de conteudo/arquivo/ (título, link original, cópia preservada,
+  formato, origem, datas, tags e descrição). A página arquivo.html lê só este índice.
+
 Uso: python3 scripts/gerar-indice.py
 """
 import contextlib
@@ -63,6 +66,9 @@ STATUS_CASO = ("Em andamento", "Em julgamento", "Encerrado")
 PASTA_CURTOS = RAIZ / "conteudo" / "curtos"
 SAIDA_CURTOS = RAIZ / "dados" / "curtos.json"
 CAMPOS_CURTOS = ("titulo", "link", "plataforma", "criador", "data", "capa")
+PASTA_ARQUIVO = RAIZ / "conteudo" / "arquivo"
+SAIDA_ARQUIVO = RAIZ / "dados" / "arquivo.json"
+CAMPOS_ARQUIVO = ("titulo", "link", "copia", "formato", "origem", "data", "arquivado")
 CAMPOS = ("titulo", "linha", "data", "editoria", "tags", "autor", "foto", "destaque")
 
 
@@ -131,6 +137,7 @@ def main():
     problemas += gerar_curtos()
     problemas += gerar_metadossies()
     problemas += gerar_casos()
+    problemas += gerar_arquivo()
     for problema in problemas:
         print(f"Aviso: {problema}", file=sys.stderr)
 
@@ -425,6 +432,36 @@ def gerar_casos():
     print(f"{len(casos)} casos em {SAIDA_CASOS.relative_to(RAIZ)}")
     return problemas
 
+
+
+def gerar_arquivo():
+    """Grava dados/arquivo.json e devolve a lista de avisos."""
+    itens, problemas = [], []
+    for arquivo in sorted(PASTA_ARQUIVO.glob("*.md")) if PASTA_ARQUIVO.exists() else []:
+        try:
+            dados, corpo = cabecalho.ler(arquivo.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as erro:
+            problemas.append(f"{arquivo.name}: arquivo inválido ({erro})")
+            continue
+        link = str(dados.get("link") or "").strip()
+        if not dados.get("titulo") or not re.match(r"^https?://", link, re.I):
+            problemas.append(f"{arquivo.name}: sem título ou sem link, ficou de fora")
+            continue
+        item = {"id": arquivo.stem}
+        for campo in CAMPOS_ARQUIVO:
+            item[campo] = str(dados.get(campo) or "").strip()
+        item["formato"] = item["formato"] or "Outro"
+        item["copia"] = caminho_relativo(item["copia"])
+        tags = dados.get("tags")
+        tags = tags if isinstance(tags, list) else ([tags] if tags else [])
+        item["tags"] = [limpar_tag(t) for t in tags if str(t).strip()]
+        item["descricao"] = texto_simples(corpo)
+        itens.append(item)
+
+    itens.sort(key=lambda a: (a["arquivado"] or a["data"], a["titulo"]), reverse=True)
+    SAIDA_ARQUIVO.write_text(json.dumps(itens, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+    print(f"{len(itens)} links do Arquivo em {SAIDA_ARQUIVO.relative_to(RAIZ)}")
+    return problemas
 
 if __name__ == "__main__":
     main()

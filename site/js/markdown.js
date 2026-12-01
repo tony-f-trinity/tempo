@@ -536,7 +536,36 @@
     return escrever(dados, k.corpo || '', ORDEM_CASO);
   }
 
+  // =========================================================================
+  // Item do Arquivo (conteudo/arquivo/<id>.md): um link para um arquivo a preservar (arquivo.html).
+  // Cabeçalho: titulo, link (endereço original), copia (cópia preservada: Wayback Machine, archive.today ou
+  // arquivos/... no próprio site; opcional), formato (FORMATOS_ARQUIVO), origem (quem publicou), data (do
+  // documento, AAAA-MM-DD, opcional), arquivado (quando entrou no Arquivo) e tags (lista).
+  // Texto: uma descrição curta, opcional.
+  // =========================================================================
+  var ORDEM_ARQUIVO = ['titulo', 'link', 'copia', 'formato', 'origem', 'data', 'arquivado', 'tags'];
+  var FORMATOS_ARQUIVO = ['Documento', 'Página', 'Vídeo', 'Áudio', 'Imagem', 'Dados', 'Outro'];
+
+  function lerItemArquivo(texto) {
+    var r = ler(texto), a = {};
+    ORDEM_ARQUIVO.forEach(function (k) { a[k] = r.dados[k] == null ? '' : r.dados[k]; });
+    a.tags = Array.isArray(a.tags) ? a.tags.map(String) : (a.tags ? [String(a.tags)] : []);
+    ORDEM_ARQUIVO.forEach(function (k) { if (k !== 'tags') a[k] = String(a[k]); });
+    a.corpo = r.corpo;
+    return a;
+  }
+
+  function escreverItemArquivo(a) {
+    var dados = {};
+    ORDEM_ARQUIVO.forEach(function (k) {
+      dados[k] = k === 'tags' ? (a.tags || []).map(function (t) { return String(t).trim(); }).filter(Boolean)
+        : (a[k] == null ? '' : String(a[k]).trim());
+    });
+    return escrever(dados, a.corpo || '', ORDEM_ARQUIVO);
+  }
+
   window.TCMarkdown = {
+    lerItemArquivo: lerItemArquivo, escreverItemArquivo: escreverItemArquivo, FORMATOS_ARQUIVO: FORMATOS_ARQUIVO,
     lerMetaDossie: lerMetaDossie, escreverMetaDossie: escreverMetaDossie,
     lerCaso: lerCaso, escreverCaso: escreverCaso, STATUS_CASO: STATUS_CASO,
     lerCurto: lerCurto, escreverCurto: escreverCurto,

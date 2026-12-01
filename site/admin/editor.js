@@ -1,6 +1,6 @@
-/* Tempo Continuum — editor de matérias, fichas, votações, vídeos, vídeos curtos, publicações e dossiês.
-   Grava arquivos Markdown (.md) em conteudo/noticias, conteudo/politicos, conteudo/votacoes, conteudo/videos, conteudo/publicacoes
-   e conteudo/dossies pelo servidor local
+/* Tempo Continuum — editor de matérias, fichas, votações, vídeos, vídeos curtos, publicações, dossiês e links do Arquivo.
+   Grava arquivos Markdown (.md) em conteudo/noticias, conteudo/politicos, conteudo/votacoes, conteudo/videos, conteudo/publicacoes,
+   conteudo/dossies e conteudo/arquivo pelo servidor local
    (scripts/servidor.py). O formato dos arquivos está descrito em js/markdown.js. */
 (function () {
   'use strict';
@@ -18,7 +18,8 @@
     dossies: { novo: '+ Novo dossiê', vazio: 'Escolha um dossiê na lista ou crie um novo.', pasta: 'dossies', pagina: 'dossie.html' },
     metadossies: { novo: '+ Novo meta-dossiê', vazio: 'Escolha um meta-dossiê na lista ou crie um novo, juntando dossiês que já existem.', pasta: 'dossies', pagina: 'dossie.html' },
     casos: { novo: '+ Novo caso', vazio: 'Escolha um caso na lista ou crie um novo.', pasta: 'casos', pagina: 'caso.html' },
-    curtos: { novo: '+ Novo vídeo curto', vazio: 'Escolha um vídeo curto na lista ou adicione um novo, de qualquer plataforma.', pasta: 'curtos', pagina: 'curtos.html' }
+    curtos: { novo: '+ Novo vídeo curto', vazio: 'Escolha um vídeo curto na lista ou adicione um novo, de qualquer plataforma.', pasta: 'curtos', pagina: 'curtos.html' },
+    arquivo: { novo: '+ Novo link', vazio: 'Escolha um link na lista ou adicione um arquivo a preservar.', pasta: 'arquivo', pagina: 'arquivo.html' }
   };
   // Coleções da lateral, em grupos: nome, descrição curta e o que diz a contagem
   var GRUPOS = [
@@ -26,7 +27,8 @@
       ['metadossies', 'Meta-dossiês', 'meta-dossiê', 'meta-dossiês'], ['publicacoes', 'Publicações', 'publicação', 'publicações']] },
     { nome: 'Wiki', tipos: [['politicos', 'Políticos', 'ficha', 'fichas'], ['casos', 'Casos', 'caso', 'casos']] },
     { nome: 'Streaming', tipos: [['videos', 'Vídeos', 'vídeo', 'vídeos'], ['curtos', 'Curtos', 'vídeo curto', 'vídeos curtos']] },
-    { nome: 'Participação', tipos: [['votacoes', 'Votações', 'votação', 'votações']] }
+    { nome: 'Participação', tipos: [['votacoes', 'Votações', 'votação', 'votações']] },
+    { nome: 'Arquivo', tipos: [['arquivo', 'Arquivo', 'link', 'links']] }
   ];
   // Endereço público do site (GitHub Pages): vai no rodapé e no QR code das imagens para redes
   var SITE_PUBLICO = 'https://tony-f-trinity.github.io/tempo/';
@@ -50,6 +52,7 @@
   function enderecoNoSite(tipo, id) {
     if (tipo === 'videos') return NOMES.videos.pagina + '#youtube';
     if (tipo === 'curtos') return NOMES.curtos.pagina + '#' + id;
+    if (tipo === 'arquivo') return NOMES.arquivo.pagina + '#' + id;
     if (tipo === 'metadossies') return NOMES.metadossies.pagina + '?meta=' + id;
     if (tipo === 'casos') return NOMES.casos.pagina + '?id=' + id;
     if (tipo === 'publicacoes') {
@@ -180,7 +183,7 @@
   }
 
   // Tags sugeridas no campo de tags: as das matérias ou, nas abas Curtos e Casos, as dos vídeos curtos e dos casos
-  function fonteTags() { return estado.tipo === 'curtos' || estado.tipo === 'casos' ? estado.tipo : 'noticias'; }
+  function fonteTags() { return estado.tipo === 'curtos' || estado.tipo === 'casos' || estado.tipo === 'arquivo' ? estado.tipo : 'noticias'; }
   function carregarTags() {
     var tipo = fonteTags();
     return fetch('../dados/' + tipo + '.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (lista) {
@@ -246,7 +249,7 @@
         ? [dataCurta(i.data), i.editoria].filter(Boolean).join(' · ')
       : t === 'casos'
         ? [i.editoria, i.data ? 'atualizado em ' + dataCurta(i.data) : ''].filter(Boolean).join(' · ')
-      : t === 'votacoes' || t === 'videos' || t === 'publicacoes' || t === 'curtos'
+      : t === 'votacoes' || t === 'videos' || t === 'publicacoes' || t === 'curtos' || t === 'arquivo'
         ? [i.editoria, dataCurta(i.data)].filter(Boolean).join(' · ')
         : [i.editoria, i.data ? 'revisada em ' + dataCurta(i.data) : ''].filter(Boolean).join(' · ');
     return meta + (i.formato === 'json' ? ' · formato antigo' : '');
@@ -338,6 +341,7 @@
     if (tipo === 'votacoes') return TCMarkdown.lerVotacao(r.texto);
     if (tipo === 'videos') return TCMarkdown.lerVideo(r.texto);
     if (tipo === 'curtos') return TCMarkdown.lerCurto(r.texto);
+    if (tipo === 'arquivo') return TCMarkdown.lerItemArquivo(r.texto);
     if (tipo === 'metadossies') return TCMarkdown.lerMetaDossie(r.texto);
     if (tipo === 'casos') return TCMarkdown.lerCaso(r.texto);
     if (tipo === 'publicacoes') return TCMarkdown.lerPublicacao(r.texto);
@@ -377,6 +381,8 @@
       ? { titulo: '', criador: '', foto_criador: '', link: '', capa: '', data: hoje() }
       : tipo === 'curtos'
       ? { titulo: '', link: '', plataforma: '', criador: '', data: hoje(), capa: '', tags: [], corpo: '' }
+      : tipo === 'arquivo'
+      ? { titulo: '', link: '', copia: '', formato: TCMarkdown.FORMATOS_ARQUIVO[0], origem: '', data: '', arquivado: hoje(), tags: [], corpo: '' }
       : tipo === 'metadossies'
       ? { titulo: '', linha: '', data: hoje(), autor: 'Redação', capa: '', legenda: '', credito: '', tags: [], destaque: false, dossies: [], corpo: '' }
       : tipo === 'casos'
@@ -417,6 +423,7 @@
     if (a.tipo === 'votacoes') return TCMarkdown.escreverVotacao(a.m);
     if (a.tipo === 'videos') return TCMarkdown.escreverVideo(a.m);
     if (a.tipo === 'curtos') return TCMarkdown.escreverCurto(a.m);
+    if (a.tipo === 'arquivo') return TCMarkdown.escreverItemArquivo(a.m);
     if (a.tipo === 'metadossies') return TCMarkdown.escreverMetaDossie(a.m);
     if (a.tipo === 'casos') return TCMarkdown.escreverCaso(a.m);
     if (a.tipo === 'publicacoes') return TCMarkdown.escreverPublicacao(a.m);
@@ -449,6 +456,11 @@
       if (TCMarkdown.STATUS_CASO.indexOf(m.status) < 0) erros.push('a situação');
       if (!String(m.aberto || '').trim()) erros.push('a data de abertura');
       if (!String(m.corpo || '').trim()) erros.push('o resumo');
+    } else if (a.tipo === 'arquivo') {
+      if (!/^https?:\/\//i.test(String(m.link || '').trim())) erros.push('o link do arquivo (começando com https://)');
+      if (!String(m.titulo || '').trim()) erros.push('o título');
+      var cp = String(m.copia || '').trim();
+      if (cp && !/^(https?:\/\/|arquivos\/)/i.test(cp)) erros.push('um link válido para a cópia preservada (https://… ou arquivos/…), ou deixe em branco');
     } else if (a.tipo === 'curtos') {
       if (!/^https?:\/\//i.test(String(m.link || '').trim())) erros.push('o link do vídeo (começando com https://)');
       if (!String(m.titulo || '').trim()) erros.push('o título');
@@ -498,7 +510,7 @@
       if (novoItem) desenharEditor();
       history.replaceState(null, '', '#' + a.tipo + '/' + a.id);
       carregarLista();
-      if (a.tipo === 'noticias' || a.tipo === 'curtos' || a.tipo === 'casos') carregarTags();
+      if (a.tipo === 'noticias' || a.tipo === 'curtos' || a.tipo === 'casos' || a.tipo === 'arquivo') carregarTags();
       carregarIndices();
       if (a.tipo === 'dossies' || a.tipo === 'metadossies') a.pdf = a.pdf ? 'PDF desatualizado' : '';
       return true;
@@ -513,6 +525,7 @@
       : a.tipo === 'votacoes' ? 'a votação "' + (a.m.titulo || a.id) + '"'
       : a.tipo === 'videos' ? 'o vídeo "' + (a.m.titulo || a.id) + '"'
       : a.tipo === 'curtos' ? 'o vídeo curto "' + (a.m.titulo || a.id) + '"'
+      : a.tipo === 'arquivo' ? 'o link "' + (a.m.titulo || a.id) + '" do Arquivo'
       : a.tipo === 'metadossies' ? 'o meta-dossiê "' + (a.m.titulo || a.id) + '" (e o PDF dele, se houver; os dossiês que ele junta continuam)'
       : a.tipo === 'casos' ? 'o caso "' + (a.m.titulo || a.id) + '"'
       : a.tipo === 'dossies' ? 'o dossiê "' + (a.m.titulo || a.id) + '" (e o PDF dele, se houver)'
@@ -614,7 +627,7 @@
       if (!opcoes.length) return;
       listaSug.appendChild(h('ul', { role: 'listbox' }, opcoes.map(function (x, i) {
         return h('li', { role: 'option', class: x.sub ? 'sub' : '', 'aria-selected': 'false',
-          onmousedown: function (e) { e.preventDefault(); adicionar(x.tag); } }, x.rotulo, h('small', null, x.n + (estado.tipo === 'curtos' ? (x.n === 1 ? ' vídeo' : ' vídeos') : estado.tipo === 'casos' ? (x.n === 1 ? ' caso' : ' casos') : (x.n === 1 ? ' matéria' : ' matérias'))));
+          onmousedown: function (e) { e.preventDefault(); adicionar(x.tag); } }, x.rotulo, h('small', null, x.n + (estado.tipo === 'curtos' ? (x.n === 1 ? ' vídeo' : ' vídeos') : estado.tipo === 'casos' ? (x.n === 1 ? ' caso' : ' casos') : estado.tipo === 'arquivo' ? (x.n === 1 ? ' link' : ' links') : (x.n === 1 ? ' matéria' : ' matérias'))));
       })));
     }
     function destacar(i) {
@@ -932,7 +945,7 @@
     estado.redesenharTags = null;
     var form = a.tipo === 'noticias' ? formMateria(a) : a.tipo === 'votacoes' ? formVotacao(a)
       : a.tipo === 'videos' ? formVideo(a) : a.tipo === 'publicacoes' ? formPublicacao(a)
-      : a.tipo === 'dossies' ? formDossie(a) : a.tipo === 'curtos' ? formCurto(a)
+      : a.tipo === 'dossies' ? formDossie(a) : a.tipo === 'curtos' ? formCurto(a) : a.tipo === 'arquivo' ? formArquivo(a)
       : a.tipo === 'metadossies' ? formMetaDossie(a) : a.tipo === 'casos' ? formCaso(a) : formFicha(a);
     if (TCLigacoes.TIPOS[a.tipo]) form.appendChild(secaoLigacoes(a));
     area.appendChild(form);
@@ -1309,6 +1322,71 @@
         fotoCaixa,
         h('div', { class: 'linhas-acoes' }, usarCapaYoutube),
         h('p', { class: 'dica' }, 'Sem capa, o cartão mostra o nome da plataforma. TikTok, Instagram e outras não deixam usar a miniatura delas direto; tire um print e envie aqui, se quiser.')));
+  }
+
+  // ---- Link do Arquivo: um arquivo a preservar (documento, página, vídeo…), com a cópia preservada
+  function formArquivo(a) {
+    var m = a.m;
+    var titulo = texto(m, 'titulo', { maxlength: 200, placeholder: 'O que é o arquivo, em uma linha' });
+    var link = texto(m, 'link', { type: 'url', placeholder: 'https://… (PDF, página, vídeo, planilha…)' });
+    var copia = texto(m, 'copia', { type: 'url', placeholder: 'https://web.archive.org/web/… · https://archive.ph/… · arquivos/…' });
+    var avisoLink = h('small'), avisoCopia = h('small');
+    var linkOk = function () { return /^https?:\/\//i.test(String(m.link || '').trim()); };
+    function conferir() {
+      var v = String(m.link || '').trim(), cp = String(m.copia || '').trim();
+      avisoLink.textContent = !v ? 'Cole o endereço original do arquivo, onde ele está publicado hoje.'
+        : !linkOk() ? 'O link precisa começar com https://' : 'Link pronto.';
+      avisoCopia.textContent = !cp ? 'Sem cópia, o site mostra um botão para procurar o arquivo no Wayback Machine.'
+        : /^https?:\/\/web\.archive\.org\//i.test(cp) ? 'Cópia no Wayback Machine (Internet Archive).'
+        : /^https?:\/\/archive\.(ph|today|is|li|vn|md)\//i.test(cp) ? 'Cópia no archive.today.'
+        : /^arquivos\//i.test(cp) ? 'Cópia guardada no próprio site.'
+        : /^https?:\/\//i.test(cp) ? 'Cópia em outro endereço.' : 'A cópia precisa começar com https:// ou arquivos/';
+    }
+    link.addEventListener('input', conferir);
+    copia.addEventListener('input', conferir);
+    conferir();
+    // Pede ao Wayback Machine uma cópia nova (abre numa aba: lá é só esperar a página carregar)
+    var salvarWayback = h('button', { type: 'button', class: 'botao-mini', onclick: function () {
+      if (!linkOk()) { aviso('Cole primeiro o link do arquivo.', true); link.focus(); return; }
+      window.open('https://web.archive.org/save/' + String(m.link).trim(), '_blank', 'noopener');
+      if (!String(m.copia || '').trim()) { m.copia = 'https://web.archive.org/web/' + String(m.link).trim(); copia.value = m.copia; marcarSujo(); conferir(); }
+    } }, 'Preservar agora no Wayback Machine ↗');
+    var usarWayback = h('button', { type: 'button', class: 'botao-mini', onclick: function () {
+      if (!linkOk()) { aviso('Cole primeiro o link do arquivo.', true); link.focus(); return; }
+      m.copia = 'https://web.archive.org/web/' + String(m.link).trim();
+      copia.value = m.copia; marcarSujo(); conferir();
+    } }, 'Usar a cópia mais recente do Wayback');
+    var verCopias = h('button', { type: 'button', class: 'botao-mini', onclick: function () {
+      if (!linkOk()) { aviso('Cole primeiro o link do arquivo.', true); link.focus(); return; }
+      window.open('https://web.archive.org/web/*/' + String(m.link).trim(), '_blank', 'noopener');
+    } }, 'Ver cópias já feitas ↗');
+    var data = function (chave) {
+      return h('input', { type: 'date', value: String(m[chave] || '').slice(0, 10), oninput: function (e) { m[chave] = e.target.value; marcarSujo(); } });
+    };
+    return h('div', { class: 'form' },
+      h('section', { class: 'secao' },
+        h('h2', null, a.id ? 'Link do Arquivo' : 'Novo link para o Arquivo'),
+        h('div', { class: 'grade' },
+          campo('Link do arquivo', link, { largo: true }),
+          h('div', { class: 'campo largo' }, avisoLink),
+          campo('Título', titulo, { largo: true, extra: contador(titulo, 120) }),
+          campo('Formato', selecao(m, 'formato', TCMarkdown.FORMATOS_ARQUIVO)),
+          campo('Origem', texto(m, 'origem', { placeholder: 'Quem publicou: órgão, jornal, perfil…' })),
+          campo('Data do documento', data('data'), { dica: 'Opcional. Quando o arquivo foi publicado ou produzido.' }),
+          campo('Arquivado em', data('arquivado'), { dica: 'Quando entrou no Arquivo. Os mais recentes aparecem primeiro.' }),
+          campo('Descrição', areaTexto(m, 'corpo', 3), { largo: true, dica: 'Opcional. O que é o arquivo e por que vale guardá-lo.' })),
+        h('p', { class: 'dica' }, 'Aparece na página Arquivo (' + NOMES.arquivo.pagina + ').')),
+      h('section', { class: 'secao' },
+        h('h2', null, 'Cópia preservada'),
+        h('div', { class: 'grade' },
+          campo('Link da cópia', copia, { largo: true }),
+          h('div', { class: 'campo largo' }, avisoCopia)),
+        h('div', { class: 'linhas-acoes' }, salvarWayback, usarWayback, verCopias),
+        h('p', { class: 'dica' }, 'Arquivos somem da internet: páginas saem do ar, vídeos são apagados. "Preservar agora" pede ao Wayback Machine (Internet Archive) uma cópia do link, numa aba nova; espere a página de lá terminar de carregar. O archive.today (archive.ph) também serve: faça a cópia lá e cole o endereço aqui. Para guardar o próprio arquivo no site, coloque-o na pasta arquivos/ e escreva o caminho, como arquivos/acervo/relatorio.pdf.')),
+      h('section', { class: 'secao' },
+        h('h2', null, 'Tags'),
+        campoTags(m),
+        h('p', { class: 'dica' }, 'De 1 a 8, em minúsculas, como nas matérias. Para uma subtag, use a barra: violência/contra indígenas. Opcional.')));
   }
 
   // ---- Publicação (livro ou revista), página Publicações

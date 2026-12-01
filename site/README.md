@@ -21,6 +21,7 @@ O botão **Arquivo Markdown** mostra e permite editar o arquivo inteiro, como el
 - `scripts/ecidadania.py`: lê uma consulta pública do e-Cidadania (o editor usa pelo servidor local).
 - `conteudo/videos/*.md`: um vídeo do YouTube por arquivo (só cabeçalho: `titulo`, `criador`, `link`, `capa`, `data`). Indexado em `dados/videos.json`, que a parte "Vídeos do YouTube" de `streaming.html` lê.
 - `conteudo/curtos/*.md`: um vídeo curto por arquivo (cabeçalho com `titulo`, `link`, `plataforma`, `criador`, `data`, `capa` e `tags`; o texto, opcional, é a descrição). Indexado em `dados/curtos.json`, que `curtos.html` (Recursos › Repositório de Vídeos Curtos) lê.
+- `conteudo/arquivo/*.md`: um link do Arquivo por arquivo (cabeçalho com `titulo`, `link` original, `copia` preservada, `formato`, `origem`, `data`, `arquivado` e `tags`; o texto, opcional, é a descrição). Indexado em `dados/arquivo.json`, que `arquivo.html` (aba Arquivo) lê.
 - `imagens/materias/`, `imagens/politicos/` `imagens/videos/` e `imagens/curtos/`: fotos e capas enviadas pelo editor.
 - `admin/`: o editor de matérias e fichas (`index.html`, `editor.js`, `editor.css`). Ele grava pelos endereços `/api/...` do servidor local, que só aceitam pedidos do próprio computador.
 - `admin/gerador.js`: o Gerador de imagens, que fica no editor. Na matéria, ele se preenche sozinho com título, editoria, foto e link; em Ferramentas (lateral do editor), é usado livre. Monta a imagem no navegador. Fotos de outros sites passam pelo servidor local (`/api/imagem-externa`), porque o navegador não deixa desenhar imagem de outro site. Os formatos e as áreas de cada um ficam em `dados/layouts-imagens.json`. O desenho é feito por um motor em Rust compilado para WebAssembly (`js/motor/`; o código-fonte fica fora do site, em `../motor-imagens/`).
@@ -38,6 +39,17 @@ No editor, abra **Políticos** e crie uma ficha nova ou edite uma existente. Com
 No editor, abra **Votações** e clique em **+ Nova votação**. Cole o link da consulta pública no e-Cidadania (por exemplo `https://www12.senado.leg.br/ecidadania/visualizacaomateria?id=173618`) ou só o número dela e clique em **Trazer do e-Cidadania**: o editor traz a sigla, a autoria, a ementa e o placar (o servidor lê a página do Senado, por isso precisa de internet). Depois escreva um título em linguagem simples, escolha a recomendação (**Vote SIM** ou **Vote NÃO**) e escreva a descrição em Markdown. Cada votação é gravada em `conteudo/votacoes/` e aparece em `votacoes.html` (link em Ferramentas), com o botão para votar no e-Cidadania.
 
 O placar não se atualiza sozinho: abra a votação, clique em **Atualizar dados e votos** e salve. Para testar a leitura de uma consulta no terminal: `python scripts/ecidadania.py 173618`.
+
+## Arquivo: links para arquivos a preservar
+
+No editor, abra **Arquivo** (último grupo da lateral) e clique em **+ Novo link**. Cole o endereço original do arquivo (documento, página, vídeo, planilha…), dê um título e, se quiser, formato, origem, data e tags. Na parte **Cópia preservada**:
+
+- **Preservar agora no Wayback Machine** abre, numa aba nova, o pedido de cópia do Internet Archive; espere a página de lá terminar de carregar. Se o campo da cópia estiver vazio, o editor já preenche com o endereço da cópia mais recente.
+- **Usar a cópia mais recente do Wayback** só preenche o campo (para links que já foram preservados).
+- **Ver cópias já feitas** abre a lista de cópias do link no Wayback Machine.
+- Também vale colar uma cópia do archive.today (archive.ph) ou um caminho `arquivos/...` para um arquivo guardado no próprio site.
+
+Cada link é gravado em `conteudo/arquivo/` e aparece em `arquivo.html`, com número de catálogo, busca e filtros por formato e tags. Sem cópia, o site mostra um botão para procurar o link no Wayback Machine.
 
 ## Contatos de parlamentares
 

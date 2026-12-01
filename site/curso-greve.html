@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tempo Continuum — Curso: Como organizar uma greve</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500&amp;display=swap">
+<style>
+body{margin:0;font-family:"Montserrat","Helvetica Neue",Arial,sans-serif;font-weight:500}
+h1,h2,h3,h4,p,th,dt,dd{font-weight:500}
+a{color:inherit}a:hover{text-decoration-thickness:2px}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+@media (max-width: 760px){
+.tc-header-row{flex-wrap:nowrap !important;gap:8px !important;padding:10px 16px !important}
+.tc-nav,.tc-buscar{display:none !important}
+.tc-logo{margin-right:auto;min-width:0}
+.tc-tema-txt{display:none}
+.tc-tema{padding:8px 12px !important}
+.tc-chips{flex-wrap:nowrap !important;overflow-x:auto;padding-bottom:8px;margin-right:-16px;padding-right:16px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.tc-chips>*{flex:none}
+main{padding-left:16px !important;padding-right:16px !important;gap:32px !important}
+footer>div{padding-left:16px !important;padding-right:16px !important}
+}
+
+/* Cabeçalho fixo e menu lateral */
+.tc-topo{position:sticky;top:0;z-index:50}
+.tc-menu-btn{display:flex !important}
+.tc-painel{display:block !important;position:fixed;top:0;left:0;bottom:0;width:min(340px,86vw);overflow-y:auto;z-index:70;box-shadow:8px 0 32px rgba(16,16,16,.35);padding:12px 16px 24px !important;border-top:0 !important;box-sizing:border-box}
+.tc-fundo{position:fixed;inset:0;z-index:60;background:rgba(16,16,16,.45);border:0;padding:0;cursor:pointer}
+.tc-painel-topo{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 4px 14px;font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+.tc-painel-topo button{font:inherit;font-size:14px;letter-spacing:0;text-transform:none;background:none;border:2px solid currentColor;color:inherit;border-radius:999px;padding:6px 14px;cursor:pointer}
+/* Cabeçalho em uma linha só: ocupa a largura toda da janela */
+.tc-header-row{max-width:none !important;flex-wrap:nowrap !important;gap:12px 20px !important}
+.tc-nav{flex-wrap:nowrap !important;flex:1 1 auto !important;min-width:0}
+.tc-nav a{white-space:nowrap}
+@media (max-width: 1320px){.tc-nav{gap:2px !important}.tc-nav a{padding:8px 10px !important}.tc-buscar,.tc-menu-btn{font-size:0 !important;gap:0 !important;padding:8px 13px !important}.tc-tema-txt{display:none}.tc-tema{padding:8px 13px !important}}
+@media (max-width: 1200px){.tc-nav,.tc-buscar{display:none !important}.tc-logo{margin-right:auto;min-width:0}}
+</style>
+<style>html,body{margin:0} #app > div{min-height:100vh}</style>
+</head>
+<body>
+<div id="app"></div>
+<template id="tpl">
+
+<div style="background: {{c.bg}}; color: {{c.ink}}; min-height: 100%; font-family: &quot;Montserrat&quot;, Arial, sans-serif; font-weight: 500;">
+
+  <header class="tc-topo" style="background: {{c.bg}}; color: {{c.ink}}; border-bottom: 2px solid {{c.ink}};">
+    <div class="tc-header-row" style="max-width: 1240px; margin: 0 auto; padding: 14px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 40px;">
+      <button type="button" class="tc-menu-btn" onClick="{{alternarMenu}}" aria-expanded="{{menuAbertoTxt}}" aria-controls="tc-painel" style="align-items: center; gap: 8px; font: inherit; font-size: 14px; border: 2px solid {{c.ink}}; background: transparent; color: {{c.ink}}; border-radius: 999px; padding: 8px 14px; min-height: 44px; box-sizing: border-box; cursor: pointer;">
+        <sc-if value="{{menuFechado}}" hint-placeholder-val="{{true}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></sc-if>
+        <sc-if value="{{menuAberto}}" hint-placeholder-val="{{false}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></sc-if>
+        Menu
+      </button>
+      <a class="tc-logo" href="index.html" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit;" aria-label="Tempo Continuum, início">
+        <sc-if value="{{claro}}" hint-placeholder-val="{{true}}"><img src="logos/logo-claro.svg" alt="" width="48" height="48" style="display: block; width: 48px; height: 48px; border-radius: 50%; object-fit: cover; flex: none;"></sc-if><sc-if value="{{escuro}}" hint-placeholder-val="{{false}}"><img src="logos/logo-escuro.svg" alt="" width="48" height="48" style="display: block; width: 48px; height: 48px; border-radius: 50%; object-fit: cover; flex: none;"></sc-if>
+        <span style="font-size: 13px; line-height: 1.05; letter-spacing: 0.08em; text-transform: uppercase;">Tempo<br>Continuum</span>
+      </a>
+      <nav class="tc-nav" aria-label="Seções" style="display: flex; flex-wrap: wrap; gap: 6px 8px; flex: 1 1 560px; font-size: 15px;">
+        <a href="noticias.html" style="text-decoration: none; padding: 8px 14px; border-radius: 999px;">Notícias</a>
+        <a href="streaming.html" style="text-decoration: none; padding: 8px 14px; border-radius: 999px;">Streaming</a>
+        <a href="ferramentas.html" style="text-decoration: none; padding: 8px 14px; border-radius: 999px;">Recursos</a>
+        <a href="academia.html" aria-current="page" style="text-decoration: none; padding: 8px 14px; border-radius: 999px; background: #556A2F; color: #FFFAF0;">Academia</a>
+        <a href="politicos.html" style="text-decoration: none; padding: 8px 14px; border-radius: 999px;">Wiki</a>
+        <a href="dossies.html" style="text-decoration: none; padding: 8px 14px; border-radius: 999px;">Dossiês</a>
+        <a href="publicacoes.html" style="text-decoration: none; padding: 8px 14px; border-radius: 999px;">Publicações</a>
+        <a href="arquivo.html" style="text-decoration: none; padding: 8px 14px; border-radius: 999px;">Arquivo</a>
+      </nav>
+      <a class="tc-buscar" href="noticias.html" style="display: flex; align-items: center; gap: 8px; text-decoration: none; border: 2px solid {{c.ink}}; border-radius: 999px; padding: 8px 16px; font-size: 14px; min-height: 44px; box-sizing: border-box;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>Buscar</a>
+      <button type="button" class="tc-tema" onClick="{{alternarTema}}" aria-label="{{temaLabel}}" style="display: flex; align-items: center; gap: 8px; font: inherit; font-size: 14px; border: 2px solid {{c.ink}}; background: {{c.ink}}; color: {{c.bg}}; border-radius: 999px; padding: 8px 16px; min-height: 44px; box-sizing: border-box; cursor: pointer;">
+        <sc-if value="{{claro}}" hint-placeholder-val="{{true}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg></sc-if>
+        <sc-if value="{{escuro}}" hint-placeholder-val="{{false}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></sc-if>
+        <span class="tc-tema-txt">{{temaTexto}}</span>
+      </button>
+    </div>
+    <sc-if value="{{menuAberto}}" hint-placeholder-val="{{false}}">
+      <button type="button" class="tc-fundo" onClick="{{fecharMenu}}" aria-label="Fechar o menu" tabindex="-1"></button>
+      <nav id="tc-painel" class="tc-painel" aria-label="Menu" style="background: {{c.bg}}; color: {{c.ink}}; border-right: 2px solid {{c.ink}};">
+        <div class="tc-painel-topo"><span>Tempo Continuum</span><button type="button" onClick="{{fecharMenu}}">Fechar</button></div>
+        <a href="index.html" style="text-decoration: none; display: block; padding: 14px 12px; font-size: 18px; border-bottom: 1px solid {{c.line}};">Início</a>
+        <a href="noticias.html" style="text-decoration: none; display: block; padding: 14px 12px; font-size: 18px; border-bottom: 1px solid {{c.line}};">Notícias</a>
+        <a href="streaming.html" style="text-decoration: none; display: block; padding: 14px 12px; font-size: 18px; border-bottom: 1px solid {{c.line}};">Streaming</a>
+        <a href="ferramentas.html" style="text-decoration: none; display: block; padding: 14px 12px; font-size: 18px; border-bottom: 1px solid {{c.line}};">Recursos</a>
+        <a href="academia.html" aria-current="page" style="text-decoration: none; display: block; padding: 14px 12px; font-size: 18px; border-bottom: 1px solid {{c.line}}; background: #556A2F; color: #FFFAF0;">Academia</a>
+        <a href="politicos.html" style="text-decoration: none; display: block; padding: 14px 12px; font-size: 18px; border-bottom: 1px solid {{c.line}};">Wiki</a>
+        <a href="dossies.html" style="text-decoration: none; display: block; padding: 14px 12px; font-size: 18px; border-bottom: 1px solid {{c.line}};">Dossiês</a>
+        <a href="publicacoes.html" style="text-decoration: none; display: block; padding: 14px 12px; font-size: 18px; border-bottom: 1px solid {{c.line}};">Publicações</a>
+        <a href="arquivo.html" style="text-decoration: none; display: block; padding: 14px 12px; font-size: 18px; border-bottom: 1px solid {{c.line}};">Arquivo</a>
+        <a href="noticias.html" onClick="{{fecharMenu}}" style="text-decoration: none; display: flex; align-items: center; gap: 10px; padding: 14px 12px; font-size: 18px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>Buscar</a>
+      </nav>
+    </sc-if>
+  </header>
+
+  <main style="max-width: 1240px; margin: 0 auto; padding: 32px 24px 80px; display: flex; flex-direction: column; gap: 36px;">
+    <p style="margin: 0; font-size: 13px; color: {{c.muted}};"><a href="index.html" style="text-underline-offset: 3px;">Início</a> / <a href="academia.html" style="text-underline-offset: 3px;">Academia</a> / <a href="cursos.html" style="text-underline-offset: 3px;">Cursos</a> / Como organizar uma greve</p>
+
+    <div style="display: flex; flex-direction: column; gap: 14px;">
+      <p style="margin: 0; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: {{c.muted}};">Curso · Organização</p>
+      <h1 style="margin: 0; font-size: clamp(2.2rem, 5vw, 3.4rem); line-height: 1.02; letter-spacing: -0.02em; max-width: 20ch;"><span style="background: #556A2F; color: #FFFAF0; padding: 0 10px; box-decoration-break: clone; -webkit-box-decoration-break: clone;">Como organizar uma greve</span></h1>
+      <p style="margin: 0; font-size: 1.1rem; line-height: 1.55; color: {{c.muted}}; max-width: 62ch;">Do problema no local de trabalho ao acordo assinado: o que a Lei de Greve exige, como construir a adesão, a assembleia, o piquete, o fundo de greve, a negociação e como proteger quem parou.</p>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase;">
+        <span style="background: #556A2F; color: #FFFAF0; padding: 4px 10px;">8 módulos</span>
+        <span style="border: 1.5px solid {{c.ink}}; padding: 3px 10px;">Para trabalhadores e sindicalistas</span>
+        <span style="border: 1.5px solid {{c.ink}}; padding: 3px 10px;">Legislação de nov. 2026</span>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-start; border-top: 2px solid {{c.ink}}; padding-top: 28px;">
+      <aside style="flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 20px;">
+        <nav aria-labelledby="h-sumario" style="background: {{c.surface}}; border: 1px solid {{c.line}}; padding: 22px;">
+          <h2 id="h-sumario" style="margin: 0 0 14px; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: {{c.muted}};">Módulos</h2>
+          <ol style="margin: 0; padding: 0 0 0 1.4em; display: flex; flex-direction: column; gap: 10px; font-size: 0.95rem; line-height: 1.35;">
+            <li><a href="#m1" style="text-underline-offset: 3px;">O que é uma greve</a></li>
+            <li><a href="#m2" style="text-underline-offset: 3px;">O que a lei exige</a></li>
+            <li><a href="#m3" style="text-underline-offset: 3px;">Organizar antes de parar</a></li>
+            <li><a href="#m4" style="text-underline-offset: 3px;">Da assembleia à paralisação em 10 passos</a></li>
+            <li><a href="#m5" style="text-underline-offset: 3px;">Durante a greve</a></li>
+            <li><a href="#m6" style="text-underline-offset: 3px;">Negociação e Justiça do Trabalho</a></li>
+            <li><a href="#m7" style="text-underline-offset: 3px;">Proteger quem parou</a></li>
+            <li><a href="#m8" style="text-underline-offset: 3px;">Greves que fizeram história</a></li>
+          </ol>
+          <p style="margin: 16px 0 0; font-size: 0.9rem;"><a href="#fontes" style="text-underline-offset: 3px;">Fontes</a></p>
+        </nav>
+        <div style="border: 1px solid {{c.line}}; padding: 22px; display: flex; flex-direction: column; gap: 10px;">
+          <h2 style="margin: 0; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: {{c.muted}};">A ideia central</h2>
+          <p style="margin: 0; font-size: 0.98rem; line-height: 1.55;">A greve se ganha antes de começar: com a categoria organizada setor por setor, a pauta construída junto e cada passo da lei cumprido. Parar é o último recurso, não o primeiro.</p>
+        </div>
+      </aside>
+
+      <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 48px;">
+
+        <section id="m1" style="display: flex; flex-direction: column; gap: 14px; scroll-margin-top: 16px;">
+          <p style="margin: 0; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: {{c.muted}};">Módulo 1</p>
+          <h2 style="margin: 0; font-size: 1.6rem; line-height: 1.15;">O que é uma greve</h2>
+          <p style="margin: 0; font-size: 1.02rem; line-height: 1.65; max-width: 66ch;">Greve é a suspensão coletiva, temporária e pacífica do trabalho, total ou parcial, para pressionar o empregador a atender reivindicações. É assim que a <a href="https://www.planalto.gov.br/ccivil_03/leis/l7783.htm" target="_blank" rel="noopener" style="text-underline-offset: 3px;">Lei 7.783/1989</a>, a Lei de Greve, define o exercício legítimo desse direito (art. 2º).</p>
+          <p style="margin: 0; font-size: 1.02rem; line-height: 1.65; max-width: 66ch;">A <a href="https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm" target="_blank" rel="noopener" style="text-underline-offset: 3px;">Constituição</a> garante a greve no art. 9º: cabe aos trabalhadores decidir quando fazê-la e quais interesses defender por meio dela. A força da greve vem de uma coisa simples: o lucro e o serviço dependem do trabalho. Quando todos param juntos, o custo de não negociar passa a ser do patrão.</p>
+          <div style="overflow-x: auto;">
+            <table style="border-collapse: collapse; width: 100%; min-width: 560px; font-size: 0.92rem; line-height: 1.45;">
+              <thead><tr>
+                <th style="text-align: left; padding: 10px 12px 10px 0; border-bottom: 2px solid {{c.ink}}; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: {{c.muted}};">Quem</th>
+                <th style="text-align: left; padding: 10px 12px; border-bottom: 2px solid {{c.ink}}; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: {{c.muted}};">Pode fazer greve?</th>
+                <th style="text-align: left; padding: 10px 0 10px 12px; border-bottom: 2px solid {{c.ink}}; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: {{c.muted}};">Base</th>
+              </tr></thead>
+              <tbody>
+                <tr><td style="padding: 12px 12px 12px 0; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Trabalhadores do setor privado (CLT)</td><td style="padding: 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Sim</td><td style="padding: 12px 0 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">CF, art. 9º; Lei 7.783/1989</td></tr>
+                <tr><td style="padding: 12px 12px 12px 0; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Servidores públicos civis</td><td style="padding: 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Sim, com regras de serviço mínimo</td><td style="padding: 12px 0 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">CF, art. 37, VII. Sem lei própria, o STF mandou aplicar a Lei 7.783, com adaptações (MI 670, 708 e 712, de 2007)</td></tr>
+                <tr><td style="padding: 12px 12px 12px 0; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Militares das Forças Armadas e dos estados</td><td style="padding: 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Não</td><td style="padding: 12px 0 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">CF, art. 142, § 3º, IV</td></tr>
+                <tr><td style="padding: 12px 12px 12px 0; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Policiais civis e demais servidores da segurança pública</td><td style="padding: 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Não</td><td style="padding: 12px 0 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">STF, ARE 654.432 (Tema 541), de 2017</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3 style="margin: 6px 0 0; font-size: 1.1rem;">Formas de greve</h3>
+          <ul style="margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 10px; font-size: 1.02rem; line-height: 1.6; max-width: 66ch;">
+            <li><strong style="font-weight: 500;">Paralisação total ou parcial.</strong> Param todos os setores ou só os que mais pesam na produção.</li>
+            <li><strong style="font-weight: 500;">Greve de advertência.</strong> Parada curta, de horas ou de um dia, com data para acabar. Mostra força sem desgastar a categoria.</li>
+            <li><strong style="font-weight: 500;">Greve por tempo indeterminado.</strong> Só termina quando há acordo ou decisão em assembleia. Exige fundo de greve e organização para semanas.</li>
+            <li><strong style="font-weight: 500;">Greve geral.</strong> Várias categorias param no mesmo dia, em geral contra uma medida do governo, convocadas pelas centrais sindicais.</li>
+          </ul>
+        </section>
+
+        <section id="m2" style="display: flex; flex-direction: column; gap: 14px; scroll-margin-top: 16px;">
+          <p style="margin: 0; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: {{c.muted}};">Módulo 2</p>
+          <h2 style="margin: 0; font-size: 1.6rem; line-height: 1.15;">O que a lei exige</h2>
+          <p style="margin: 0; font-size: 1.02rem; line-height: 1.65; max-width: 66ch;">A greve que cumpre a lei protege quem participa. A que não cumpre pode ser declarada abusiva pela Justiça do Trabalho, e aí os grevistas perdem boa parte da proteção. As regras principais são poucas.</p>
+          <div style="overflow-x: auto;">
+            <table style="border-collapse: collapse; width: 100%; min-width: 620px; font-size: 0.92rem; line-height: 1.45;">
+              <thead><tr>
+                <th style="text-align: left; padding: 10px 12px 10px 0; border-bottom: 2px solid {{c.ink}}; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: {{c.muted}};">Regra</th>
+                <th style="text-align: left; padding: 10px 12px; border-bottom: 2px solid {{c.ink}}; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: {{c.muted}};">O que diz</th>
+                <th style="text-align: left; padding: 10px 0 10px 12px; border-bottom: 2px solid {{c.ink}}; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: {{c.muted}};">Na prática</th>
+              </tr></thead>
+              <tbody>
+                <tr><td style="padding: 12px 12px 12px 0; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Negociar antes<br><span style="font-size: 0.82rem; color: {{c.muted}};">art. 3º</span></td><td style="padding: 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">A greve é possível quando a negociação fracassa ou não há como recorrer à arbitragem</td><td style="padding: 12px 0 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Guarde ofícios, e-mails e atas de reunião que mostrem a tentativa de negociar</td></tr>
+                <tr><td style="padding: 12px 12px 12px 0; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Assembleia<br><span style="font-size: 0.82rem; color: {{c.muted}};">art. 4º</span></td><td style="padding: 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">O sindicato convoca assembleia geral, que define a pauta e decide a paralisação, conforme o estatuto (convocação e quórum)</td><td style="padding: 12px 0 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Edital publicado, lista de presença e ata da votação</td></tr>
+                <tr><td style="padding: 12px 12px 12px 0; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Sem sindicato<br><span style="font-size: 0.82rem; color: {{c.muted}};">art. 4º, § 2º, e art. 5º</span></td><td style="padding: 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Onde não há entidade sindical, a assembleia dos trabalhadores elege uma comissão, que negocia e representa a categoria</td><td style="padding: 12px 0 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">A comissão assina a notificação e fala na Justiça</td></tr>
+                <tr><td style="padding: 12px 12px 12px 0; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Aviso prévio<br><span style="font-size: 0.82rem; color: {{c.muted}};">art. 3º e art. 13</span></td><td style="padding: 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">48 horas de antecedência para o empregador; 72 horas em serviços essenciais, avisando também a população</td><td style="padding: 12px 0 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Notificação por escrito, com comprovante de entrega</td></tr>
+                <tr><td style="padding: 12px 12px 12px 0; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Serviços essenciais<br><span style="font-size: 0.82rem; color: {{c.muted}};">arts. 10 e 11</span></td><td style="padding: 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Água, energia, gás e combustíveis, hospitais, remédios e alimentos, funerárias, transporte coletivo, esgoto e lixo, telecomunicações, tráfego aéreo, compensação bancária, entre outros</td><td style="padding: 12px 0 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Combinar uma escala mínima para as necessidades inadiáveis da população</td></tr>
+                <tr><td style="padding: 12px 12px 12px 0; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Equipamentos<br><span style="font-size: 0.82rem; color: {{c.muted}};">art. 9º</span></td><td style="padding: 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Equipes mantêm o que não pode parar sem dano irreparável (máquinas, fornos, produtos perecíveis)</td><td style="padding: 12px 0 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Combinar por escrito com a empresa quem fica e onde</td></tr>
+                <tr><td style="padding: 12px 12px 12px 0; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Meios pacíficos<br><span style="font-size: 0.82rem; color: {{c.muted}};">art. 6º</span></td><td style="padding: 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">É garantido convencer colegas a aderir, arrecadar fundos e divulgar a greve. Não se pode impedir o acesso ao trabalho, ameaçar nem causar dano a pessoas ou bens</td><td style="padding: 12px 0 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Piquete que conversa e informa, não que bloqueia ou intimida</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div style="background: {{c.surface}}; border-left: 4px solid #556A2F; padding: 16px 20px; display: flex; flex-direction: column; gap: 8px;">
+            <h3 style="margin: 0; font-size: 1rem;">O que a empresa não pode fazer</h3>
+            <p style="margin: 0; font-size: 0.98rem; line-height: 1.6;">Durante a greve, o contrato fica suspenso e a empresa não pode demitir nem contratar substitutos (art. 7º, parágrafo único), salvo as equipes mínimas dos arts. 9º e 14. Também não pode constranger ninguém a voltar ao trabalho nem impedir a divulgação do movimento (art. 6º, § 2º). E o patrão não pode fechar a empresa para frustrar a negociação: o <i>lockout</i> é proibido, e os salários do período são devidos (art. 17).</p>
+          </div>
+          <p style="margin: 0; font-size: 1.02rem; line-height: 1.65; max-width: 66ch;">O que torna uma greve abusiva (art. 14): descumprir as regras da lei ou continuar parado depois de assinado o acordo ou de sair a decisão da Justiça. Não é abuso parar para exigir que a empresa cumpra o que já foi acordado, nem por um fato novo que mude muito as condições de trabalho.</p>
+        </section>
+
+        <section id="m3" style="display: flex; flex-direction: column; gap: 14px; scroll-margin-top: 16px;">
+          <p style="margin: 0; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: {{c.muted}};">Módulo 3</p>
+          <h2 style="margin: 0; font-size: 1.6rem; line-height: 1.15;">Organizar antes de parar</h2>
+          <p style="margin: 0; font-size: 1.02rem; line-height: 1.65; max-width: 66ch;">Uma greve não começa no dia da paralisação. Ela começa semanas ou meses antes, quando os colegas descobrem que o problema de um é o problema de todos e que, juntos, têm força. Greve chamada sem essa base costuma ter pouca adesão e acabar mal.</p>
+          <h3 style="margin: 6px 0 0; font-size: 1.1rem;">Mapear o local de trabalho</h3>
+          <ul style="margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 10px; font-size: 1.02rem; line-height: 1.6; max-width: 66ch;">
+            <li><strong style="font-weight: 500;">Setores e turnos.</strong> Quantas pessoas trabalham em cada setor e turno, e quais setores param a produção se pararem.</li>
+            <li><strong style="font-weight: 500;">Lideranças naturais.</strong> Em cada setor há alguém que os colegas escutam. Nem sempre é quem fala mais alto. Essas pessoas precisam estar convencidas antes de todo mundo.</li>
+            <li><strong style="font-weight: 500;">Grau de apoio.</strong> Para cada colega: apoia, está em dúvida ou é contra. O mapa mostra onde conversar mais.</li>
+            <li><strong style="font-weight: 500;">Contratos diferentes.</strong> Terceirizados, temporários e em experiência são mais vulneráveis a retaliação. Planeje como incluí-los sem expô-los.</li>
+          </ul>
+          <h3 style="margin: 6px 0 0; font-size: 1.1rem;">Construir a pauta</h3>
+          <p style="margin: 0; font-size: 1.02rem; line-height: 1.65; max-width: 66ch;">A pauta sai de conversas e de uma consulta à categoria, não da cabeça da diretoria. Boas pautas são concretas ("reajuste de 8%", "fim do banco de horas sem acordo"), atingem muita gente e têm chance real de vitória. Separe o que é inegociável do que pode ceder na mesa.</p>
+          <h3 style="margin: 6px 0 0; font-size: 1.1rem;">Testar a força antes</h3>
+          <p style="margin: 0; font-size: 1.02rem; line-height: 1.65; max-width: 66ch;">Ações menores mostram quantos estão dispostos e treinam a organização: abaixo-assinado com a pauta, todos usando a mesma camiseta ou adesivo num dia, ato na porta da empresa no horário de entrada, uma parada de uma hora. Se a adesão for baixa, volte às conversas antes de marcar a greve.</p>
+          <div style="background: {{c.surface}}; border-left: 4px solid #556A2F; padding: 16px 20px; display: flex; flex-direction: column; gap: 8px;">
+            <h3 style="margin: 0; font-size: 1rem;">Cuidado com a exposição</h3>
+            <p style="margin: 0; font-size: 0.98rem; line-height: 1.6;">Converse cara a cara e em grupos de confiança. Grupos de mensagem grandes chegam rápido à chefia. Até a assembleia, quem organiza não precisa aparecer como "o líder": quem tem estabilidade sindical (dirigentes eleitos) pode assumir a frente pública.</p>
+          </div>
+        </section>
+
+        <section id="m4" style="display: flex; flex-direction: column; gap: 14px; scroll-margin-top: 16px;">
+          <p style="margin: 0; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: {{c.muted}};">Módulo 4</p>
+          <h2 style="margin: 0; font-size: 1.6rem; line-height: 1.15;">Da assembleia à paralisação em 10 passos</h2>
+          <p style="margin: 0; font-size: 1.02rem; line-height: 1.65; max-width: 66ch;">A sequência abaixo vale para uma greve no setor privado com sindicato. Sem sindicato, a comissão eleita em assembleia cumpre o papel dele.</p>
+          <ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column;">
+            <li style="display: flex; gap: 18px; padding: 14px 0; border-top: 1px solid {{c.line}};"><span aria-hidden="true" style="flex: none; width: 36px; height: 36px; border-radius: 50%; background: #556A2F; color: #FFFAF0; display: flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums;">1</span><div style="flex: 1; min-width: 0; line-height: 1.55;"><strong style="font-weight: 500;">Procurar o sindicato.</strong> O sindicato convoca a assembleia e responde pela greve na Justiça. Se a direção não quiser agir, a categoria pode pressionar com abaixo-assinado e presença em massa nas reuniões.</div></li>
+            <li style="display: flex; gap: 18px; padding: 14px 0; border-top: 1px solid {{c.line}};"><span aria-hidden="true" style="flex: none; width: 36px; height: 36px; border-radius: 50%; background: #556A2F; color: #FFFAF0; display: flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums;">2</span><div style="flex: 1; min-width: 0; line-height: 1.55;"><strong style="font-weight: 500;">Entregar a pauta e pedir negociação.</strong> Ofício à empresa com as reivindicações e prazo para resposta. Guarde o protocolo: ele prova que houve tentativa de negociar.</div></li>
+            <li style="display: flex; gap: 18px; padding: 14px 0; border-top: 1px solid {{c.line}};"><span aria-hidden="true" style="flex: none; width: 36px; height: 36px; border-radius: 50%; background: #556A2F; color: #FFFAF0; display: flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums;">3</span><div style="flex: 1; min-width: 0; line-height: 1.55;"><strong style="font-weight: 500;">Registrar as respostas.</strong> Atas de cada reunião, propostas e recusas por escrito. Isso pesa na Justiça e na comunicação com a categoria.</div></li>
+            <li style="display: flex; gap: 18px; padding: 14px 0; border-top: 1px solid {{c.line}};"><span aria-hidden="true" style="flex: none; width: 36px; height: 36px; border-radius: 50%; background: #556A2F; color: #FFFAF0; display: flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums;">4</span><div style="flex: 1; min-width: 0; line-height: 1.55;"><strong style="font-weight: 500;">Convocar a assembleia.</strong> Edital conforme o estatuto (prazo, local, pauta e quórum), divulgado em todos os turnos. Marque horário e lugar em que a maioria consiga ir.</div></li>
+            <li style="display: flex; gap: 18px; padding: 14px 0; border-top: 1px solid {{c.line}};"><span aria-hidden="true" style="flex: none; width: 36px; height: 36px; border-radius: 50%; background: #556A2F; color: #FFFAF0; display: flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums;">5</span><div style="flex: 1; min-width: 0; line-height: 1.55;"><strong style="font-weight: 500;">Votar a greve.</strong> Votação aberta ou secreta, com lista de presença e ata. A assembleia define a pauta, a data de início e se a greve é por tempo determinado ou indeterminado.</div></li>
+            <li style="display: flex; gap: 18px; padding: 14px 0; border-top: 1px solid {{c.line}};"><span aria-hidden="true" style="flex: none; width: 36px; height: 36px; border-radius: 50%; background: #556A2F; color: #FFFAF0; display: flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums;">6</span><div style="flex: 1; min-width: 0; line-height: 1.55;"><strong style="font-weight: 500;">Eleger o comando de greve.</strong> Grupo com representantes de cada setor e turno, que coordena o dia a dia e leva propostas de volta à assembleia.</div></li>
+            <li style="display: flex; gap: 18px; padding: 14px 0; border-top: 1px solid {{c.line}};"><span aria-hidden="true" style="flex: none; width: 36px; height: 36px; border-radius: 50%; background: #556A2F; color: #FFFAF0; display: flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums;">7</span><div style="flex: 1; min-width: 0; line-height: 1.55;"><strong style="font-weight: 500;">Notificar a empresa.</strong> Aviso por escrito com pelo menos 48 horas de antecedência (72 horas em serviço essencial, avisando também a população).</div></li>
+            <li style="display: flex; gap: 18px; padding: 14px 0; border-top: 1px solid {{c.line}};"><span aria-hidden="true" style="flex: none; width: 36px; height: 36px; border-radius: 50%; background: #556A2F; color: #FFFAF0; display: flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums;">8</span><div style="flex: 1; min-width: 0; line-height: 1.55;"><strong style="font-weight: 500;">Combinar o serviço mínimo.</strong> Em serviço essencial ou onde há equipamento que não pode parar, combine por escrito quantas pessoas ficam e onde. Na falta de acordo, o Poder Público pode garantir o serviço (art. 12).</div></li>
+            <li style="display: flex; gap: 18px; padding: 14px 0; border-top: 1px solid {{c.line}};"><span aria-hidden="true" style="flex: none; width: 36px; height: 36px; border-radius: 50%; background: #556A2F; color: #FFFAF0; display: flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums;">9</span><div style="flex: 1; min-width: 0; line-height: 1.55;"><strong style="font-weight: 500;">Preparar a estrutura.</strong> Fundo de greve, escala de piquete, canais de comunicação, material para a imprensa e contato de um advogado trabalhista.</div></li>
+            <li style="display: flex; gap: 18px; padding: 14px 0; border-top: 1px solid {{c.line}}; border-bottom: 1px solid {{c.line}};"><span aria-hidden="true" style="flex: none; width: 36px; height: 36px; border-radius: 50%; background: #556A2F; color: #FFFAF0; display: flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums;">10</span><div style="flex: 1; min-width: 0; line-height: 1.55;"><strong style="font-weight: 500;">Parar no dia marcado.</strong> Concentração na porta antes do primeiro turno, piquete pacífico e assembleia no mesmo dia para medir a adesão.</div></li>
+          </ol>
+        </section>
+
+        <section id="m5" style="display: flex; flex-direction: column; gap: 14px; scroll-margin-top: 16px;">
+          <p style="margin: 0; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: {{c.muted}};">Módulo 5</p>
+          <h2 style="margin: 0; font-size: 1.6rem; line-height: 1.15;">Durante a greve</h2>
+          <p style="margin: 0; font-size: 1.02rem; line-height: 1.65; max-width: 66ch;">Greve longa se ganha com organização, não só com disposição. A categoria precisa saber o que está acontecendo, ter como pagar as contas e se sentir parte das decisões.</p>
+          <div style="overflow-x: auto;">
+            <table style="border-collapse: collapse; width: 100%; min-width: 560px; font-size: 0.92rem; line-height: 1.45;">
+              <thead><tr>
+                <th style="text-align: left; padding: 10px 12px 10px 0; border-bottom: 2px solid {{c.ink}}; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: {{c.muted}};">Frente</th>
+                <th style="text-align: left; padding: 10px 0 10px 12px; border-bottom: 2px solid {{c.ink}}; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: {{c.muted}};">O que fazer</th>
+              </tr></thead>
+              <tbody>
+                <tr><td style="padding: 12px 12px 12px 0; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Assembleias</td><td style="padding: 12px 0 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Regulares (diárias no início, depois a cada poucos dias). Toda proposta da empresa vai para votação. Ninguém decide pela categoria.</td></tr>
+                <tr><td style="padding: 12px 12px 12px 0; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Piquete</td><td style="padding: 12px 0 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Na entrada, em todos os turnos. Conversa, panfleto, faixas e som. Convencer, nunca bloquear à força nem ameaçar (art. 6º, § 3º).</td></tr>
+                <tr><td style="padding: 12px 12px 12px 0; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Fundo de greve</td><td style="padding: 12px 0 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Arrecadação é direito garantido (art. 6º, II): contribuição de outras categorias, vaquinha, rifas, cestas básicas. Prioridade para quem ganha menos.</td></tr>
+                <tr><td style="padding: 12px 12px 12px 0; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Comunicação</td><td style="padding: 12px 0 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Boletim curto todo dia, grupo de avisos só do comando, porta-vozes definidos para a imprensa, redes sociais com fotos e números de adesão.</td></tr>
+                <tr><td style="padding: 12px 12px 12px 0; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Apoio de fora</td><td style="padding: 12px 0 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Outras categorias, movimentos, vereadores e a população atendida. Explique por que a greve também interessa a ela, sobretudo em serviço público.</td></tr>
+                <tr><td style="padding: 12px 12px 12px 0; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Registro</td><td style="padding: 12px 0 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Fotos, vídeos e testemunhas de qualquer pressão da empresa (ameaças, listas, câmeras apontadas para o piquete). Tudo vira prova.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div style="background: {{c.surface}}; border-left: 4px solid #556A2F; padding: 16px 20px; display: flex; flex-direction: column; gap: 8px;">
+            <h3 style="margin: 0; font-size: 1rem;">Interdito proibitório</h3>
+            <p style="margin: 0; font-size: 0.98rem; line-height: 1.6;">É comum a empresa pedir à Justiça uma ordem que proíbe o piquete a certa distância da entrada, sob multa. Desde a Súmula Vinculante 23 do STF, a Justiça do Trabalho é que julga esses pedidos no setor privado. Cumpra a ordem e leve o caso ao advogado: o piquete pode continuar onde for permitido, e a decisão pode ser contestada.</p>
+          </div>
+        </section>
+
+        <section id="m6" style="display: flex; flex-direction: column; gap: 14px; scroll-margin-top: 16px;">
+          <p style="margin: 0; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: {{c.muted}};">Módulo 6</p>
+          <h2 style="margin: 0; font-size: 1.6rem; line-height: 1.15;">Negociação e Justiça do Trabalho</h2>
+          <p style="margin: 0; font-size: 1.02rem; line-height: 1.65; max-width: 66ch;">O objetivo da greve é voltar à mesa com mais força. A negociação continua durante toda a paralisação, e cada proposta nova volta para a assembleia.</p>
+          <h3 style="margin: 6px 0 0; font-size: 1.1rem;">Se o conflito vai para a Justiça</h3>
+          <ul style="margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 10px; font-size: 1.02rem; line-height: 1.6; max-width: 66ch;">
+            <li><strong style="font-weight: 500;">Dissídio coletivo de greve.</strong> Qualquer das partes pode pedir que a Justiça do Trabalho decida se a greve é legal e julgue as reivindicações (Lei 7.783, art. 8º). Em serviço essencial, com risco ao interesse público, o Ministério Público do Trabalho também pode (CF, art. 114, § 3º).</li>
+            <li><strong style="font-weight: 500;">Audiência de conciliação.</strong> O tribunal costuma chamar as partes antes de julgar. É uma nova chance de acordo, com um mediador.</li>
+            <li><strong style="font-weight: 500;">Decisão.</strong> O tribunal pode declarar a greve abusiva ou não, fixar reajuste e condições e decidir sobre o pagamento dos dias parados.</li>
+          </ul>
+          <h3 style="margin: 6px 0 0; font-size: 1.1rem;">O acordo de saída</h3>
+          <p style="margin: 0; font-size: 1.02rem; line-height: 1.65; max-width: 66ch;">A greve termina com acordo assinado ou com decisão da assembleia. O acordo não deve tratar só da pauta. Inclua sempre:</p>
+          <ul style="margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 10px; font-size: 1.02rem; line-height: 1.6; max-width: 66ch;">
+            <li><strong style="font-weight: 500;">Dias parados.</strong> Abono ou compensação em horas, sem desconto de uma vez no salário.</li>
+            <li><strong style="font-weight: 500;">Nenhuma punição.</strong> Compromisso de não demitir, advertir ou transferir quem participou, por um prazo definido.</li>
+            <li><strong style="font-weight: 500;">Prazos.</strong> Datas para cumprir cada ponto e uma comissão para acompanhar.</li>
+          </ul>
+          <p style="margin: 0; font-size: 1.02rem; line-height: 1.65; max-width: 66ch;">Depois de assinado o acordo, continuar parado torna a greve abusiva (art. 14). Se a empresa descumprir o acordo, uma nova greve para exigir o cumprimento não é abuso.</p>
+        </section>
+
+        <section id="m7" style="display: flex; flex-direction: column; gap: 14px; scroll-margin-top: 16px;">
+          <p style="margin: 0; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: {{c.muted}};">Módulo 7</p>
+          <h2 style="margin: 0; font-size: 1.6rem; line-height: 1.15;">Proteger quem parou</h2>
+          <div style="overflow-x: auto;">
+            <table style="border-collapse: collapse; width: 100%; min-width: 640px; font-size: 0.92rem; line-height: 1.45;">
+              <thead><tr>
+                <th style="text-align: left; padding: 10px 12px 10px 0; border-bottom: 2px solid {{c.ink}}; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: {{c.muted}};">Risco</th>
+                <th style="text-align: left; padding: 10px 12px; border-bottom: 2px solid {{c.ink}}; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: {{c.muted}};">O que diz a regra</th>
+                <th style="text-align: left; padding: 10px 0 10px 12px; border-bottom: 2px solid {{c.ink}}; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: {{c.muted}};">Como se proteger</th>
+              </tr></thead>
+              <tbody>
+                <tr><td style="padding: 12px 12px 12px 0; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Desconto dos dias parados (setor privado)</td><td style="padding: 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">A greve suspende o contrato (art. 7º): em regra, os dias não são pagos, salvo acordo ou decisão da Justiça</td><td style="padding: 12px 0 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Negociar abono ou compensação no acordo de saída</td></tr>
+                <tr><td style="padding: 12px 12px 12px 0; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Desconto dos dias parados (servidores)</td><td style="padding: 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">O STF decidiu que a administração deve descontar, mas permite compensar por acordo, e não cabe desconto se a greve foi provocada por conduta ilegal do governo (RE 693.456, Tema 531, 2016)</td><td style="padding: 12px 0 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Negociar a reposição das aulas ou do serviço em troca do não desconto</td></tr>
+                <tr><td style="padding: 12px 12px 12px 0; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Demissão durante a greve</td><td style="padding: 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Proibida, assim como contratar substitutos (art. 7º, parágrafo único)</td><td style="padding: 12px 0 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Registrar e denunciar ao sindicato e ao Ministério Público do Trabalho</td></tr>
+                <tr><td style="padding: 12px 12px 12px 0; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Demissão depois da greve</td><td style="padding: 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Dispensa que atinge só quem participou pode ser contestada como discriminatória. O Brasil ratificou a Convenção 98 da OIT, contra atos antissindicais</td><td style="padding: 12px 0 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Guardar provas, testemunhas e a lista de quem foi atingido; incluir cláusula de não punição no acordo</td></tr>
+                <tr><td style="padding: 12px 12px 12px 0; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Perseguição a lideranças</td><td style="padding: 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Dirigentes sindicais eleitos têm estabilidade desde a candidatura até um ano após o mandato, salvo falta grave (CF, art. 8º, VIII)</td><td style="padding: 12px 0 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Pôr dirigentes com estabilidade na linha de frente</td></tr>
+                <tr><td style="padding: 12px 12px 12px 0; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Responsabilização pessoal</td><td style="padding: 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Atos ilegais durante a greve (agressão, dano, ameaça) são apurados nas esferas trabalhista, civil e penal (art. 15)</td><td style="padding: 12px 0 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Piquete disciplinado, comando que afasta provocações, registro em vídeo</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div style="background: {{c.surface}}; border-left: 4px solid #556A2F; padding: 16px 20px; display: flex; flex-direction: column; gap: 8px;">
+            <h3 style="margin: 0; font-size: 1rem;">Antes de tudo, um advogado</h3>
+            <p style="margin: 0; font-size: 0.98rem; line-height: 1.6;">Tenha o contato de um advogado trabalhista do sindicato, de uma assessoria jurídica popular ou da Defensoria antes do primeiro dia de greve. Este curso explica as regras gerais, mas cada categoria tem convenção coletiva e decisões próprias.</p>
+          </div>
+        </section>
+
+        <section id="m8" style="display: flex; flex-direction: column; gap: 14px; scroll-margin-top: 16px;">
+          <p style="margin: 0; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: {{c.muted}};">Módulo 8</p>
+          <h2 style="margin: 0; font-size: 1.6rem; line-height: 1.15;">Greves que fizeram história</h2>
+          <p style="margin: 0; font-size: 1.02rem; line-height: 1.65; max-width: 66ch;">Boa parte dos direitos trabalhistas no Brasil, das férias ao 13º salário, veio depois de greves e mobilizações. Quatro marcos:</p>
+          <ol style="margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;">
+            <li style="border: 1px solid {{c.line}}; padding: 16px; display: flex; flex-direction: column; gap: 8px;"><span style="font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: {{c.muted}};">1917</span><strong style="font-weight: 500; font-size: 1.1rem;">Greve geral de São Paulo</strong><span style="font-size: 0.9rem; line-height: 1.5;">Começou em fábricas têxteis em junho e se espalhou pela cidade em julho, com bairros operários inteiros parados. Terminou com promessa de reajuste e de libertação dos presos. Marco da organização operária no Brasil.</span></li>
+            <li style="border: 1px solid {{c.line}}; padding: 16px; display: flex; flex-direction: column; gap: 8px;"><span style="font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: {{c.muted}};">1978 a 1980</span><strong style="font-weight: 500; font-size: 1.1rem;">Greves do ABC paulista</strong><span style="font-size: 0.9rem; line-height: 1.5;">Em maio de 1978, metalúrgicos da Scania, em São Bernardo do Campo, cruzaram os braços dentro da fábrica, em plena ditadura. Seguiram-se greves com assembleias de dezenas de milhares de pessoas. Em 1980, o governo interveio no sindicato e prendeu lideranças.</span></li>
+            <li style="border: 1px solid {{c.line}}; padding: 16px; display: flex; flex-direction: column; gap: 8px;"><span style="font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: {{c.muted}};">1989</span><strong style="font-weight: 500; font-size: 1.1rem;">Lei de Greve</strong><span style="font-size: 0.9rem; line-height: 1.5;">Um ano depois de a Constituição garantir o direito de greve, a Lei 7.783 fixou as regras que valem até hoje.</span></li>
+            <li style="border: 1px solid {{c.line}}; padding: 16px; display: flex; flex-direction: column; gap: 8px;"><span style="font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: {{c.muted}};">2017</span><strong style="font-weight: 500; font-size: 1.1rem;">Greve geral de 28 de abril</strong><span style="font-size: 0.9rem; line-height: 1.5;">Convocada pelas centrais sindicais contra as reformas trabalhista e da Previdência, parou transporte, escolas e indústrias em várias capitais.</span></li>
+          </ol>
+          <h3 style="margin: 6px 0 0; font-size: 1.1rem;">Checklist da greve</h3>
+          <ul style="margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0 24px; font-size: 0.95rem; line-height: 1.45;">
+            <li style="display: flex; gap: 10px; padding: 9px 0; border-top: 1px solid {{c.line}};"><span aria-hidden="true">☐</span>Problema comum mapeado em todos os setores</li>
+            <li style="display: flex; gap: 10px; padding: 9px 0; border-top: 1px solid {{c.line}};"><span aria-hidden="true">☐</span>Lideranças de cada setor convencidas</li>
+            <li style="display: flex; gap: 10px; padding: 9px 0; border-top: 1px solid {{c.line}};"><span aria-hidden="true">☐</span>Pauta construída com a categoria</li>
+            <li style="display: flex; gap: 10px; padding: 9px 0; border-top: 1px solid {{c.line}};"><span aria-hidden="true">☐</span>Pauta entregue à empresa, com protocolo</li>
+            <li style="display: flex; gap: 10px; padding: 9px 0; border-top: 1px solid {{c.line}};"><span aria-hidden="true">☐</span>Recusas e reuniões registradas em ata</li>
+            <li style="display: flex; gap: 10px; padding: 9px 0; border-top: 1px solid {{c.line}};"><span aria-hidden="true">☐</span>Edital da assembleia conforme o estatuto</li>
+            <li style="display: flex; gap: 10px; padding: 9px 0; border-top: 1px solid {{c.line}};"><span aria-hidden="true">☐</span>Greve votada, com lista de presença e ata</li>
+            <li style="display: flex; gap: 10px; padding: 9px 0; border-top: 1px solid {{c.line}};"><span aria-hidden="true">☐</span>Comando de greve eleito</li>
+            <li style="display: flex; gap: 10px; padding: 9px 0; border-top: 1px solid {{c.line}};"><span aria-hidden="true">☐</span>Notificação com 48 ou 72 horas</li>
+            <li style="display: flex; gap: 10px; padding: 9px 0; border-top: 1px solid {{c.line}};"><span aria-hidden="true">☐</span>Serviço mínimo combinado (se essencial)</li>
+            <li style="display: flex; gap: 10px; padding: 9px 0; border-top: 1px solid {{c.line}};"><span aria-hidden="true">☐</span>Fundo de greve e comunicação prontos</li>
+            <li style="display: flex; gap: 10px; padding: 9px 0; border-top: 1px solid {{c.line}};"><span aria-hidden="true">☐</span>Advogado trabalhista de prontidão</li>
+            <li style="display: flex; gap: 10px; padding: 9px 0; border-top: 1px solid {{c.line}};"><span aria-hidden="true">☐</span>Acordo de saída com dias parados e não punição</li>
+          </ul>
+        </section>
+
+        <section id="fontes" style="display: flex; flex-direction: column; gap: 12px; border-top: 2px solid {{c.ink}}; padding-top: 24px; scroll-margin-top: 16px;">
+          <h2 style="margin: 0; font-size: 1.4rem;">Fontes</h2>
+          <ul style="margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 8px; font-size: 0.92rem; line-height: 1.45;">
+            <li><a href="https://www.planalto.gov.br/ccivil_03/leis/l7783.htm" target="_blank" rel="noopener" style="text-underline-offset: 3px;">Lei 7.783/1989, Lei de Greve</a> (Planalto)</li>
+            <li><a href="https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm" target="_blank" rel="noopener" style="text-underline-offset: 3px;">Constituição Federal: arts. 8º, 9º, 37, 114 e 142</a> (Planalto)</li>
+            <li>STF, Mandados de Injunção 670, 708 e 712 (2007): aplicação da Lei de Greve aos servidores públicos</li>
+            <li>STF, RE 693.456, Tema 531 (2016): desconto dos dias parados de servidores</li>
+            <li>STF, ARE 654.432, Tema 541 (2017): proibição de greve na segurança pública</li>
+            <li>STF, Súmula Vinculante 23: competência da Justiça do Trabalho nas ações possessórias por greve</li>
+            <li><a href="https://www.ilo.org/pt-pt/resource/convencao-n-98-direito-de-sindicalizacao-e-de-negociacao-coletiva" target="_blank" rel="noopener" style="text-underline-offset: 3px;">Convenção 98 da OIT: direito de sindicalização e negociação coletiva</a></li>
+            <li><a href="https://www.dieese.org.br/" target="_blank" rel="noopener" style="text-underline-offset: 3px;">DIEESE: estudos e balanços das greves no Brasil</a></li>
+          </ul>
+          <p style="margin: 0; font-size: 12px; color: {{c.muted}};">Legislação conferida em 18 de novembro de 2026. Este curso é material de formação e não substitui orientação jurídica: cada categoria tem convenção coletiva e regras próprias, e servidores públicos seguem também as decisões do STF e as normas do seu ente.</p>
+          <p style="margin: 8px 0 0;"><a href="cursos.html" style="text-decoration: none; border: 2px solid {{c.ink}}; padding: 10px 18px; font-size: 14px; display: inline-block;">← Todos os cursos</a></p>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <footer style="background: #101010; color: #FFFAF0; border-top: 1px solid {{c.line}};">
+    <div style="max-width: 1240px; margin: 0 auto; padding: 48px 24px 40px; display: flex; flex-wrap: wrap; gap: 40px; justify-content: space-between;">
+      <div style="flex: 1 1 360px; min-width: 0; display: flex; flex-direction: column; gap: 12px;">
+        <p style="margin: 0; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase;">Tempo Continuum</p>
+        <p style="margin: 0; font-size: 1.4rem; line-height: 1.25; max-width: 24ch;"><span style="background: #556A2F; color: #FFFAF0; padding: 0 6px; box-decoration-break: clone; -webkit-box-decoration-break: clone;">Conhecer o passado. Organizar o presente. Construir o futuro.</span></p>
+      </div>
+      <nav aria-label="Rodapé" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 40px; font-size: 14px; align-content: start;">
+        <a href="noticias.html" style="text-decoration: none;">Notícias</a>
+        <a href="streaming.html" style="text-decoration: none;">Streaming</a>
+        <a href="ferramentas.html" style="text-decoration: none;">Recursos</a>
+        <a href="academia.html" style="text-decoration: none;">Academia</a>
+        <a href="politicos.html" style="text-decoration: none;">Wiki</a>
+        <a href="dossies.html" style="text-decoration: none;">Dossiês</a>
+        <a href="publicacoes.html" style="text-decoration: none;">Publicações</a>
+        <a href="arquivo.html" style="text-decoration: none;">Arquivo</a>
+        <a href="index.html" style="text-decoration: none;">Início</a>
+      </nav>
+      <div style="display: flex; flex-direction: column; gap: 12px; align-content: start;">
+        <p style="margin: 0; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: #DDD5CA;">Siga o Tempo Continuum</p>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px; font-size: 14px;">
+          <a href="https://x.com/TempoContinuum" target="_blank" rel="noopener noreferrer" aria-label="Tempo Continuum no X (abre em nova aba)" style="display: inline-flex; align-items: center; gap: 8px; text-decoration: none; border: 1.5px solid #FFFAF0; border-radius: 999px; padding: 8px 14px; min-height: 40px; box-sizing: border-box;"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3l-4.9-6.4L6.4 22H3.3l7.3-8.3L2.8 2h6.4l4.4 5.9L18.9 2zm-1.1 18.1h1.7L7.3 3.8H5.5l12.3 16.3z"></path></svg>@TempoContinuum</a>
+          <a href="https://www.instagram.com/tempo.continuum/" target="_blank" rel="noopener noreferrer" aria-label="Tempo Continuum no Instagram (abre em nova aba)" style="display: inline-flex; align-items: center; gap: 8px; text-decoration: none; border: 1.5px solid #FFFAF0; border-radius: 999px; padding: 8px 14px; min-height: 40px; box-sizing: border-box;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4.2"></circle><circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"></circle></svg>@tempo.continuum</a>
+          <a href="https://www.threads.com/@tempo.continuum" target="_blank" rel="noopener noreferrer" aria-label="Tempo Continuum no Threads (abre em nova aba)" style="display: inline-flex; align-items: center; gap: 8px; text-decoration: none; border: 1.5px solid #FFFAF0; border-radius: 999px; padding: 8px 14px; min-height: 40px; box-sizing: border-box;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M16.5 11.2c-.4-2.4-2-3.7-4.3-3.7-2 0-3.4 1-4 2.6"></path><path d="M16.6 11.6c-3.6-.6-7.4.1-7.3 2.6.1 2.4 4.4 2.6 6 .6 1.2-1.5 1.2-4.2.6-5.6"></path><path d="M19.5 7.5C18.2 4.4 15.6 3 12.2 3 7 3 4 6.4 4 12s3 9 8.2 9c4.2 0 7.3-2.3 7.3-5.6 0-1.9-1-3.3-2.9-3.8"></path></svg>@tempo.continuum</a>
+          <a href="https://www.tiktok.com/@tempo.continuum" target="_blank" rel="noopener noreferrer" aria-label="Tempo Continuum no TikTok (abre em nova aba)" style="display: inline-flex; align-items: center; gap: 8px; text-decoration: none; border: 1.5px solid #FFFAF0; border-radius: 999px; padding: 8px 14px; min-height: 40px; box-sizing: border-box;"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.6 2h-3.3v13.1a2.9 2.9 0 1 1-2.9-2.9c.3 0 .6 0 .9.1V8.9a6.3 6.3 0 1 0 5.3 6.2V8.4a8 8 0 0 0 4.4 1.3V6.4a4.6 4.6 0 0 1-4.4-4.4z"></path></svg>@tempo.continuum</a>
+          <a href="https://www.reddit.com/user/tempocontinuum/" target="_blank" rel="noopener noreferrer" aria-label="Tempo Continuum no Reddit (abre em nova aba)" style="display: inline-flex; align-items: center; gap: 8px; text-decoration: none; border: 1.5px solid #FFFAF0; border-radius: 999px; padding: 8px 14px; min-height: 40px; box-sizing: border-box;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><ellipse cx="12" cy="14.5" rx="8" ry="5.5"></ellipse><circle cx="18.8" cy="9.6" r="1.6"></circle><circle cx="5.2" cy="9.6" r="1.6"></circle><path d="M12 9l1.2-5 3.6.9"></path><circle cx="17.6" cy="5" r="1.2"></circle><circle cx="9.2" cy="14" r=".9" fill="currentColor" stroke="none"></circle><circle cx="14.8" cy="14" r=".9" fill="currentColor" stroke="none"></circle><path d="M9.3 17c1.6 1 3.8 1 5.4 0"></path></svg>u/tempocontinuum</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+</div>
+</template>
+<script src="js/runtime.js"></script>
+<script>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { escuro: null };
+  }
+  componentDidMount() {
+    try {
+      var v = window.localStorage.getItem('tc-tema');
+      if (v === 'escuro' || v === 'claro') this.setState({ escuro: v === 'escuro' });
+    } catch (e) {}
+  }
+  renderVals() {
+    var escuro = (this.state && this.state.escuro !== null && this.state.escuro !== undefined)
+      ? this.state.escuro
+      : (this.props.tema ?? 'claro') === 'escuro';
+    var self = this;
+    var c = escuro
+      ? { bg: '#101010', surface: '#2F2E25', ink: '#FFFAF0', muted: '#DDD5CA', line: 'rgba(221, 213, 202, 0.3)' }
+      : { bg: '#FFFAF0', surface: '#DDD5CA', ink: '#101010', muted: '#2F2E25', line: 'rgba(47, 46, 37, 0.28)' };
+    return {
+      menuAberto: !!(this.state && this.state.menuAberto),
+      menuFechado: !(this.state && this.state.menuAberto),
+      menuAbertoTxt: (this.state && this.state.menuAberto) ? 'true' : 'false',
+      alternarMenu: (function (eu) { return function () { eu.setState({ menuAberto: !(eu.state && eu.state.menuAberto) }); }; })(this),
+      fecharMenu: (function (eu) { return function () { eu.setState({ menuAberto: false }); }; })(this),
+      c: c,
+      escuro: escuro,
+      claro: !escuro,
+      temaTexto: escuro ? 'Claro' : 'Escuro',
+      temaLabel: escuro ? 'Mudar para o tema claro' : 'Mudar para o tema escuro',
+      alternarTema: function () {
+        var novo = !escuro;
+        self.setState({ escuro: novo });
+        try { window.localStorage.setItem('tc-tema', novo ? 'escuro' : 'claro'); } catch (e) {}
+      }
+    };
+  }
+}
+iniciarPagina(Component, {"tema": "claro"});
+</script>
+</body>
+</html>

@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tempo Continuum — Curso: Defesa pessoal</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500&amp;display=swap">
+<style>
+body{margin:0;font-family:"Montserrat","Helvetica Neue",Arial,sans-serif;font-weight:500}
+h1,h2,h3,h4,p,th,dt,dd{font-weight:500}
+a{color:inherit}a:hover{text-decoration-thickness:2px}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+@media (max-width: 760px){
+.tc-header-row{flex-wrap:nowrap !important;gap:8px !important;padding:10px 16px !important}
+.tc-nav,.tc-buscar{display:none !important}
+.tc-logo{margin-right:auto;min-width:0}
+.tc-tema-txt{display:none}
+.tc-tema{padding:8px 12px !important}
+.tc-chips{flex-wrap:nowrap !important;overflow-x:auto;padding-bottom:8px;margin-right:-16px;padding-right:16px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.tc-chips>*{flex:none}
+main{padding-left:16px !important;padding-right:16px !important;gap:32px !important}
+footer>div{padding-left:16px !important;padding-right:16px !important}
+}
+
+/* Cabeçalho fixo e menu lateral */
+.tc-topo{position:sticky;top:0;z-index:50}
+.tc-menu-btn{display:flex !important}
+.tc-painel{display:block !important;position:fixed;top:0;left:0;bottom:0;width:min(340px,86vw);overflow-y:auto;z-index:70;box-shadow:8px 0 32px rgba(16,16,16,.35);padding:12px 16px 24px !important;border-top:0 !important;box-sizing:border-box}
+.tc-fundo{position:fixed;inset:0;z-index:60;background:rgba(16,16,16,.45);border:0;padding:0;cursor:pointer}
+.tc-painel-topo{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 4px 14px;font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+.tc-painel-topo button{font:inherit;font-size:14px;letter-spacing:0;text-transform:none;background:none;border:2px solid currentColor;color:inherit;border-radius:999px;padding:6px 14px;cursor:pointer}
+/* Cabeçalho em uma linha só: ocupa a largura toda da janela */
+.tc-header-row{max-width:none !important;flex-wrap:nowrap !important;gap:12px 20px !important}
+.tc-nav{flex-wrap:nowrap !important;flex:1 1 auto !important;min-width:0}
+.tc-nav a{white-space:nowrap}
+@media (max-width: 1320px){.tc-nav{gap:2px !important}.tc-nav a{padding:8px 10px !important}.tc-buscar,.tc-menu-btn{font-size:0 !important;gap:0 !important;padding:8px 13px !important}.tc-tema-txt{display:none}.tc-tema{padding:8px 13px !important}}
+@media (max-width: 1200px){.tc-nav,.tc-buscar{display:none !important}.tc-logo{margin-right:auto;min-width:0}}
+</style>
+<style>html,body{margin:0} #app > div{min-height:100vh}</style>
+</head>
+<body>
+<div id="app"></div>
+<template id="tpl">
+
+<div style="background: {{c.bg}}; color: {{c.ink}}; min-height: 100%; font-family: &quot;Montserrat&quot;, Arial, sans-serif; font-weight: 500;">
+
+  <header class="tc-topo" style="background: {{c.bg}}; color: {{c.ink}}; border-bottom: 2px solid {{c.ink}};">
+    <div class="tc-header-row" style="max-width: 1240px; margin: 0 auto; padding: 14px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 40px;">
+      <button type="button" class="tc-menu-btn" onClick="{{alternarMenu}}" aria-expanded="{{menuAbertoTxt}}" aria-controls="tc-painel" style="align-items: center; gap: 8px; font: inherit; font-size: 14px; border: 2px solid {{c.ink}}; background: transparent; color: {{c.ink}}; border-radius: 999px; padding: 8px 14px; min-height: 44px; box-sizing: border-box; cursor: pointer;">
+        <sc-if value="{{menuFechado}}" hint-placeholder-val="{{true}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></sc-if>
+        <sc-if value="{{menuAberto}}" hint-placeholder-val="{{false}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></sc-if>
+        Menu
+      </button>
+      <a class="tc-logo" href="index.html" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit;" aria-label="Tempo Continuum, início">
+        <sc-if value="{{claro}}" hint-placeholder-val="{{true}}"><img src="logos/logo-claro.svg" alt="" width="48" height="48" style="display: block; width: 48px; height: 48px; border-radius: 50%; object-fit: cover; flex: none;"></sc-if><sc-if value="{{escuro}}" hint-placeholder-val="{{false}}"><img src="logos/logo-escuro.svg" alt="" width="48" height="48" style="display: block; width: 48px; height: 48px; border-radius: 50%; object-fit: cover; flex: none;"></sc-if>
+        <span style="font-size: 13px; line-height: 1.05; letter-spacing: 0.08em; text-transform: uppercase;">Tempo<br>Continuum</span>
+      </a>
+      <nav class="tc-nav" aria-label="Seções" style="display: flex; flex-wrap: wrap; gap: 6px 8px; flex: 1 1 560px; font-size: 15px;">
+        <a href="noticias.html" style="text-decoration: none; padding: 8px 14px; border-radius: 999px;">Notícias</a>
+        <a href="streaming.html" style="text-decoration: none; padding: 8px 14px; border-radius: 999px;">Streaming</a>
+        <a href="ferramentas.html" style="text-decoration: none; padding: 8px 14px; border-radius: 999px;">Recursos</a>
+        <a href="academia.html" aria-current="page" style="text-decoration: none; padding: 8px 14px; border-radius: 999px; background: #556A2F; color: #FFFAF0;">Academia</a>
+        <a href="politicos.html" style="text-decoration: none; padding: 8px 14px; border-radius: 999px;">Wiki</a>
+        <a href="dossies.html" style="text-decoration: none; padding: 8px 14px; border-radius: 999px;">Dossiês</a>
+        <a href="publicacoes.html" style="text-decoration: none; padding: 8px 14px; border-radius: 999px;">Publicações</a>
+        <a href="arquivo.html" style="text-decoration: none; padding: 8px 14px; border-radius: 999px;">Arquivo</a>
+      </nav>
+      <a class="tc-buscar" href="noticias.html" style="display: flex; align-items: center; gap: 8px; text-decoration: none; border: 2px solid {{c.ink}}; border-radius: 999px; padding: 8px 16px; font-size: 14px; min-height: 44px; box-sizing: border-box;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>Buscar</a>
+      <button type="button" class="tc-tema" onClick="{{alternarTema}}" aria-label="{{temaLabel}}" style="display: flex; align-items: center; gap: 8px; font: inherit; font-size: 14px; border: 2px solid {{c.ink}}; background: {{c.ink}}; color: {{c.bg}}; border-radius: 999px; padding: 8px 16px; min-height: 44px; box-sizing: border-box; cursor: pointer;">
+        <sc-if value="{{claro}}" hint-placeholder-val="{{true}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg></sc-if>
+        <sc-if value="{{escuro}}" hint-placeholder-val="{{false}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></sc-if>
+        <span class="tc-tema-txt">{{temaTexto}}</span>
+      </button>
+    </div>
+    <sc-if value="{{menuAberto}}" hint-placeholder-val="{{false}}">
+      <button type="button" class="tc-fundo" onClick="{{fecharMenu}}" aria-label="Fechar o menu" tabindex="-1"></button>
+      <nav id="tc-painel" class="tc-painel" aria-label="Menu" style="background: {{c.bg}}; color: {{c.ink}}; border-right: 2px solid {{c.ink}};">
+        <div class="tc-painel-topo"><span>Tempo Continuum</span><button type="button" onClick="{{fecharMenu}}">Fechar</button></div>
+        <a href="index.html" style="text-decoration: none; display: block; padding: 14px 12px; font-size: 18px; border-bottom: 1px solid {{c.line}};">Início</a>
+        <a href="noticias.html" style="text-decoration: none; display: block; padding: 14px 12px; font-size: 18px; border-bottom: 1px solid {{c.line}};">Notícias</a>
+        <a href="streaming.html" style="text-decoration: none; display: block; padding: 14px 12px; font-size: 18px; border-bottom: 1px solid {{c.line}};">Streaming</a>
+        <a href="ferramentas.html" style="text-decoration: none; display: block; padding: 14px 12px; font-size: 18px; border-bottom: 1px solid {{c.line}};">Recursos</a>
+        <a href="academia.html" aria-current="page" style="text-decoration: none; display: block; padding: 14px 12px; font-size: 18px; border-bottom: 1px solid {{c.line}}; background: #556A2F; color: #FFFAF0;">Academia</a>
+        <a href="politicos.html" style="text-decoration: none; display: block; padding: 14px 12px; font-size: 18px; border-bottom: 1px solid {{c.line}};">Wiki</a>
+        <a href="dossies.html" style="text-decoration: none; display: block; padding: 14px 12px; font-size: 18px; border-bottom: 1px solid {{c.line}};">Dossiês</a>
+        <a href="publicacoes.html" style="text-decoration: none; display: block; padding: 14px 12px; font-size: 18px; border-bottom: 1px solid {{c.line}};">Publicações</a>
+        <a href="arquivo.html" style="text-decoration: none; display: block; padding: 14px 12px; font-size: 18px; border-bottom: 1px solid {{c.line}};">Arquivo</a>
+        <a href="noticias.html" onClick="{{fecharMenu}}" style="text-decoration: none; display: flex; align-items: center; gap: 10px; padding: 14px 12px; font-size: 18px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>Buscar</a>
+      </nav>
+    </sc-if>
+  </header>
+
+  <main style="max-width: 1240px; margin: 0 auto; padding: 32px 24px 80px; display: flex; flex-direction: column; gap: 36px;">
+    <p style="margin: 0; font-size: 13px; color: {{c.muted}};"><a href="index.html" style="text-underline-offset: 3px;">Início</a> / <a href="academia.html" style="text-underline-offset: 3px;">Academia</a> / <a href="cursos.html" style="text-underline-offset: 3px;">Cursos</a> / Defesa pessoal</p>
+
+    <div style="display: flex; flex-direction: column; gap: 14px;">
+      <p style="margin: 0; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: {{c.muted}};">Curso · Segurança</p>
+      <h1 style="margin: 0; font-size: clamp(2.2rem, 5vw, 3.4rem); line-height: 1.02; letter-spacing: -0.02em; max-width: 20ch;"><span style="background: #556A2F; color: #FFFAF0; padding: 0 10px; box-decoration-break: clone; -webkit-box-decoration-break: clone;">Defesa pessoal</span></h1>
+      <p style="margin: 0; font-size: 1.1rem; line-height: 1.55; color: {{c.muted}}; max-width: 62ch;">Como evitar a violência, sair de uma discussão sem brigar e, quando não houver outra saída, se defender para fugir: atenção, desescalada, legítima defesa, golpes simples, escapes e o que fazer depois.</p>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase;">
+        <span style="background: #556A2F; color: #FFFAF0; padding: 4px 10px;">8 módulos</span>
+        <span style="border: 1.5px solid {{c.ink}}; padding: 3px 10px;">Para iniciantes</span>
+        <span style="border: 1.5px solid {{c.ink}}; padding: 3px 10px;">Legislação de nov. 2026</span>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-start; border-top: 2px solid {{c.ink}}; padding-top: 28px;">
+      <aside style="flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 20px;">
+        <nav aria-labelledby="h-sumario" style="background: {{c.surface}}; border: 1px solid {{c.line}}; padding: 22px;">
+          <h2 id="h-sumario" style="margin: 0 0 14px; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: {{c.muted}};">Módulos</h2>
+          <ol style="margin: 0; padding: 0 0 0 1.4em; display: flex; flex-direction: column; gap: 10px; font-size: 0.95rem; line-height: 1.35;">
+            <li><a href="#m1" style="text-underline-offset: 3px;">O que é defesa pessoal (e o que não é)</a></li>
+            <li><a href="#m2" style="text-underline-offset: 3px;">Legítima defesa: o que diz a lei</a></li>
+            <li><a href="#m3" style="text-underline-offset: 3px;">Atenção e prevenção</a></li>
+            <li><a href="#m4" style="text-underline-offset: 3px;">Desescalada: sair da briga sem brigar</a></li>
+            <li><a href="#m5" style="text-underline-offset: 3px;">Base, guarda e golpes simples</a></li>
+            <li><a href="#m6" style="text-underline-offset: 3px;">Escapar de agarrões e se levantar do chão</a></li>
+            <li><a href="#m7" style="text-underline-offset: 3px;">Depois do incidente: saúde, registro e apoio</a></li>
+            <li><a href="#m8" style="text-underline-offset: 3px;">Onde treinar de graça ou barato</a></li>
+          </ol>
+        </nav>
+        <div style="border: 1px solid {{c.line}}; padding: 22px; display: flex; flex-direction: column; gap: 10px;">
+          <h2 style="margin: 0; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: {{c.muted}};">A ideia central</h2>
+          <p style="margin: 0; font-size: 0.98rem; line-height: 1.55;">A melhor defesa é não estar lá quando a briga começa. Evitar, fugir e ceder bens vêm antes de lutar; quando o golpe é inevitável, ele serve só para abrir espaço e ir embora.</p>
+        </div>
+      </aside>
+
+      <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 48px;">
+
+        <section id="m1" style="display: flex; flex-direction: column; gap: 14px; scroll-margin-top: 16px;">
+          <p style="margin: 0; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: {{c.muted}};">Módulo 1</p>
+          <h2 style="margin: 0; font-size: 1.6rem; line-height: 1.15;">O que é defesa pessoal (e o que não é)</h2>
+          <p style="margin: 0; font-size: 1.02rem; line-height: 1.65; max-width: 66ch;">Defesa pessoal é o conjunto de hábitos e técnicas para <strong style="font-weight: 500;">chegar em casa em segurança</strong>. Não é vencer uma briga, provar coragem ou punir o agressor. A maior parte dela acontece antes de qualquer contato físico.</p>
+          <div style="overflow-x: auto;">
+            <table style="border-collapse: collapse; width: 100%; min-width: 560px; font-size: 0.92rem; line-height: 1.45;">
+              <thead><tr><th style="text-align: left; padding: 10px 12px 10px 0; border-bottom: 2px solid {{c.ink}}; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: {{c.muted}};">Prioridade</th><th style="text-align: left; padding: 10px 12px 10px 12px; border-bottom: 2px solid {{c.ink}}; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: {{c.muted}};">O que fazer</th><th style="text-align: left; padding: 10px 0 10px 12px; border-bottom: 2px solid {{c.ink}}; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: {{c.muted}};">Por quê</th></tr></thead>
+              <tbody>
+                <tr><td style="padding: 12px 12px 12px 0; border-bottom: 1px solid {{c.line}}; vertical-align: top;">1. Evitar</td><td style="padding: 12px 12px 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Perceber o risco cedo e mudar de rota, de calçada ou de horário</td><td style="padding: 12px 0 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">A briga que não acontece não machuca ninguém</td></tr>
+                <tr><td style="padding: 12px 12px 12px 0; border-bottom: 1px solid {{c.line}}; vertical-align: top;">2. Fugir</td><td style="padding: 12px 12px 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Criar distância e ir para um lugar com gente e luz</td><td style="padding: 12px 0 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Correr é a técnica mais eficaz que existe</td></tr>
+                <tr><td style="padding: 12px 12px 12px 0; border-bottom: 1px solid {{c.line}}; vertical-align: top;">3. Dissuadir</td><td style="padding: 12px 12px 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Postura firme, voz alta, limites claros</td><td style="padding: 12px 0 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Muitos agressores procuram alvos fáceis e desistem diante de resistência</td></tr>
+                <tr><td style="padding: 12px 12px 12px 0; border-bottom: 1px solid {{c.line}}; vertical-align: top;">4. Ceder bens</td><td style="padding: 12px 12px 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Entregar celular, carteira ou bolsa num assalto</td><td style="padding: 12px 0 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Nenhum objeto vale uma facada ou um tiro</td></tr>
+                <tr><td style="padding: 12px 12px 12px 0; border-bottom: 1px solid {{c.line}}; vertical-align: top;">5. Lutar</td><td style="padding: 12px 12px 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Só quando não há outra saída, para abrir espaço e fugir</td><td style="padding: 12px 0 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">O objetivo do golpe é a fuga, não a vitória</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div style="background: {{c.surface}}; border-left: 4px solid #556A2F; padding: 16px 20px; display: flex; flex-direction: column; gap: 8px;">
+            <h3 style="margin: 0; font-size: 1rem;">Assalto à mão armada</h3>
+            <p style="margin: 0; font-size: 0.98rem; line-height: 1.6;">Diante de arma de fogo ou faca, a orientação é não reagir: mantenha as mãos à vista, avise antes de qualquer movimento ("vou pegar a carteira no bolso") e entregue o que for pedido. As técnicas deste curso são para agressões em que a sua integridade física é o alvo e não há como sair.</p>
+          </div>
+        </section>
+
+        <section id="m2" style="display: flex; flex-direction: column; gap: 14px; scroll-margin-top: 16px;">
+          <p style="margin: 0; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: {{c.muted}};">Módulo 2</p>
+          <h2 style="margin: 0; font-size: 1.6rem; line-height: 1.15;">Legítima defesa: o que diz a lei</h2>
+          <p style="margin: 0; font-size: 1.02rem; line-height: 1.65; max-width: 66ch;">O <strong style="font-weight: 500;">artigo 25 do Código Penal</strong> diz que age em legítima defesa quem, <strong style="font-weight: 500;">usando moderadamente dos meios necessários, repele injusta agressão, atual ou iminente, a direito seu ou de outrem</strong>. Quem age assim não comete crime (art. 23).</p>
+          <div style="overflow-x: auto;">
+            <table style="border-collapse: collapse; width: 100%; min-width: 560px; font-size: 0.92rem; line-height: 1.45;">
+              <thead><tr><th style="text-align: left; padding: 10px 12px 10px 0; border-bottom: 2px solid {{c.ink}}; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: {{c.muted}};">Requisito</th><th style="text-align: left; padding: 10px 0 10px 12px; border-bottom: 2px solid {{c.ink}}; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: {{c.muted}};">Na prática</th></tr></thead>
+              <tbody>
+                <tr><td style="padding: 12px 12px 12px 0; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Agressão injusta</td><td style="padding: 12px 0 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Você não provocou nem aceitou a briga; reagir a uma prisão legal não conta</td></tr>
+                <tr><td style="padding: 12px 12px 12px 0; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Atual ou iminente</td><td style="padding: 12px 0 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Está acontecendo ou vai acontecer agora; revidar depois que acabou é vingança, não defesa</td></tr>
+                <tr><td style="padding: 12px 12px 12px 0; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Direito seu ou de outra pessoa</td><td style="padding: 12px 0 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Vale para defender a si, um familiar ou um desconhecido</td></tr>
+                <tr><td style="padding: 12px 12px 12px 0; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Meios necessários</td><td style="padding: 12px 0 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">O que você tinha à mão e era preciso para parar a agressão</td></tr>
+                <tr><td style="padding: 12px 12px 12px 0; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Uso moderado</td><td style="padding: 12px 0 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Parar quando a ameaça para; continuar batendo em quem caiu é excesso</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p style="margin: 0; font-size: 1.02rem; line-height: 1.65; max-width: 66ch;">O parágrafo único do art. 23 diz que <strong style="font-weight: 500;">o excesso é punido</strong>, seja doloso ou culposo. Se o agressor caiu, fugiu ou foi contido, a defesa terminou: vá embora e chame ajuda.</p>
+          <div style="background: {{c.surface}}; border-left: 4px solid #556A2F; padding: 16px 20px; display: flex; flex-direction: column; gap: 8px;">
+            <h3 style="margin: 0; font-size: 1rem;">A fazer nesta base</h3>
+            <p style="margin: 0; font-size: 0.98rem; line-height: 1.6;">Revisar este módulo com um advogado ou defensor público antes de publicar a versão final, e incluir jurisprudência e exemplos comentados.</p>
+          </div>
+        </section>
+
+        <section id="m3" style="display: flex; flex-direction: column; gap: 14px; scroll-margin-top: 16px;">
+          <p style="margin: 0; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: {{c.muted}};">Módulo 3</p>
+          <h2 style="margin: 0; font-size: 1.6rem; line-height: 1.15;">Atenção e prevenção</h2>
+          <p style="margin: 0; font-size: 1.02rem; line-height: 1.65; max-width: 66ch;">Um jeito simples de pensar o nível de atenção é a escala de cores criada pelo instrutor Jeff Cooper. A meta é passar o dia em <strong style="font-weight: 500;">amarelo</strong>: relaxado, mas olhando em volta.</p>
+          <div style="overflow-x: auto;">
+            <table style="border-collapse: collapse; width: 100%; min-width: 560px; font-size: 0.92rem; line-height: 1.45;">
+              <thead><tr><th style="text-align: left; padding: 10px 12px 10px 0; border-bottom: 2px solid {{c.ink}}; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: {{c.muted}};">Nível</th><th style="text-align: left; padding: 10px 12px 10px 12px; border-bottom: 2px solid {{c.ink}}; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: {{c.muted}};">Estado</th><th style="text-align: left; padding: 10px 0 10px 12px; border-bottom: 2px solid {{c.ink}}; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: {{c.muted}};">Exemplo</th></tr></thead>
+              <tbody>
+                <tr><td style="padding: 12px 12px 12px 0; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Branco</td><td style="padding: 12px 12px 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Distraído, sem perceber o ambiente</td><td style="padding: 12px 0 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Andando de fone e olhando o celular</td></tr>
+                <tr><td style="padding: 12px 12px 12px 0; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Amarelo</td><td style="padding: 12px 12px 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Relaxado e atento</td><td style="padding: 12px 0 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Olha quem está por perto e onde ficam as saídas</td></tr>
+                <tr><td style="padding: 12px 12px 12px 0; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Laranja</td><td style="padding: 12px 12px 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Algo chamou a atenção</td><td style="padding: 12px 0 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Alguém está seguindo você há duas quadras; já pensa num plano</td></tr>
+                <tr><td style="padding: 12px 12px 12px 0; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Vermelho</td><td style="padding: 12px 12px 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Ameaça confirmada, hora de agir</td><td style="padding: 12px 0 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Mudar de direção, correr, gritar ou se defender</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3 style="margin: 6px 0 0; font-size: 1.1rem;">Hábitos que mais protegem</h3>
+          <ul style="margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 10px; font-size: 1.02rem; line-height: 1.6; max-width: 66ch;">
+            <li>Tire um fone do ouvido e guarde o celular em ruas vazias ou à noite.</li>
+            <li>Ao entrar num lugar, localize as saídas.</li>
+            <li>Combine rota e horário de chegada com alguém de confiança e compartilhe a localização em trajetos de risco.</li>
+            <li>Desconfie de abordagens que tentam fechar a distância: pedir horas, pedir ajuda, oferecer algo.</li>
+            <li>Confie no incômodo: atravessar a rua sem motivo aparente não custa nada.</li>
+          </ul>
+        </section>
+
+        <section id="m4" style="display: flex; flex-direction: column; gap: 14px; scroll-margin-top: 16px;">
+          <p style="margin: 0; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: {{c.muted}};">Módulo 4</p>
+          <h2 style="margin: 0; font-size: 1.6rem; line-height: 1.15;">Desescalada: sair da briga sem brigar</h2>
+          <p style="margin: 0; font-size: 1.02rem; line-height: 1.65; max-width: 66ch;">A maioria das brigas começa com uma discussão. Desescalar é baixar a temperatura sem se humilhar e sem desafiar o outro.</p>
+          <h3 style="margin: 6px 0 0; font-size: 1.1rem;">A postura de cerca</h3>
+          <p style="margin: 0; font-size: 1.02rem; line-height: 1.65; max-width: 66ch;">Fique um pouco de lado, pés afastados na largura dos ombros, <strong style="font-weight: 500;">mãos abertas na altura do peito, palmas para a frente</strong>, como quem diz "calma". Parece um gesto de paz, mas protege o rosto e mantém a distância. Mantenha pelo menos um braço e meio entre vocês.</p>
+          <div style="overflow-x: auto;">
+            <table style="border-collapse: collapse; width: 100%; min-width: 560px; font-size: 0.92rem; line-height: 1.45;">
+              <thead><tr><th style="text-align: left; padding: 10px 12px 10px 0; border-bottom: 2px solid {{c.ink}}; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: {{c.muted}};">Em vez de</th><th style="text-align: left; padding: 10px 0 10px 12px; border-bottom: 2px solid {{c.ink}}; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: {{c.muted}};">Diga</th></tr></thead>
+              <tbody>
+                <tr><td style="padding: 12px 12px 12px 0; border-bottom: 1px solid {{c.line}}; vertical-align: top;">"Tá olhando o quê?"</td><td style="padding: 12px 0 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">"Foi mal, não quero problema."</td></tr>
+                <tr><td style="padding: 12px 12px 12px 0; border-bottom: 1px solid {{c.line}}; vertical-align: top;">"Vem!"</td><td style="padding: 12px 0 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">"Tá tudo certo, vou embora."</td></tr>
+                <tr><td style="padding: 12px 12px 12px 0; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Xingar de volta</td><td style="padding: 12px 0 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Falar baixo, devagar e repetir a mesma frase</td></tr>
+                <tr><td style="padding: 12px 12px 12px 0; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Encostar ou empurrar</td><td style="padding: 12px 0 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Dar um passo para trás e para o lado</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div style="background: {{c.surface}}; border-left: 4px solid #556A2F; padding: 16px 20px; display: flex; flex-direction: column; gap: 8px;">
+            <h3 style="margin: 0; font-size: 1rem;">Sinais de que a agressão está perto</h3>
+            <p style="margin: 0; font-size: 0.98rem; line-height: 1.6;">Punhos fechados, pessoa olhando em volta (procurando testemunhas), ombro recuando, avanço repentino para dentro da sua distância, mudança brusca de gritaria para silêncio. Nessa hora, crie distância ou prepare-se para proteger a cabeça.</p>
+          </div>
+        </section>
+
+        <section id="m5" style="display: flex; flex-direction: column; gap: 14px; scroll-margin-top: 16px;">
+          <p style="margin: 0; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: {{c.muted}};">Módulo 5</p>
+          <h2 style="margin: 0; font-size: 1.6rem; line-height: 1.15;">Base, guarda e golpes simples</h2>
+          <p style="margin: 0; font-size: 1.02rem; line-height: 1.65; max-width: 66ch;">Poucas técnicas, bem treinadas, valem mais que muitas mal aprendidas. Todas saem da mesma base da postura de cerca.</p>
+          <div style="overflow-x: auto;">
+            <table style="border-collapse: collapse; width: 100%; min-width: 620px; font-size: 0.92rem; line-height: 1.45;">
+              <thead><tr><th style="text-align: left; padding: 10px 12px 10px 0; border-bottom: 2px solid {{c.ink}}; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: {{c.muted}};">Técnica</th><th style="text-align: left; padding: 10px 12px 10px 12px; border-bottom: 2px solid {{c.ink}}; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: {{c.muted}};">Como fazer</th><th style="text-align: left; padding: 10px 0 10px 12px; border-bottom: 2px solid {{c.ink}}; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: {{c.muted}};">Alvo</th></tr></thead>
+              <tbody>
+                <tr><td style="padding: 12px 12px 12px 0; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Base</td><td style="padding: 12px 12px 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Pés na largura dos ombros, um à frente, joelhos levemente dobrados, peso no meio</td><td style="padding: 12px 0 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Equilíbrio para não cair</td></tr>
+                <tr><td style="padding: 12px 12px 12px 0; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Guarda</td><td style="padding: 12px 12px 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Mãos na altura do rosto, cotovelos perto das costelas, queixo baixo</td><td style="padding: 12px 0 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Proteger cabeça e corpo</td></tr>
+                <tr><td style="padding: 12px 12px 12px 0; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Golpe com a base da mão</td><td style="padding: 12px 12px 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Mão aberta, dedos para trás, empurrar com o quadril</td><td style="padding: 12px 0 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Queixo e nariz; machuca menos a sua mão que um soco</td></tr>
+                <tr><td style="padding: 12px 12px 12px 0; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Joelhada</td><td style="padding: 12px 12px 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Puxar o agressor pelos ombros ou nuca e subir o joelho</td><td style="padding: 12px 0 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Coxa, abdômen, virilha</td></tr>
+                <tr><td style="padding: 12px 12px 12px 0; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Chute baixo</td><td style="padding: 12px 12px 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Chutar com a sola ou a canela, sem levantar acima da cintura</td><td style="padding: 12px 0 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Canela, joelho, coxa</td></tr>
+                <tr><td style="padding: 12px 12px 12px 0; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Cotovelada</td><td style="padding: 12px 12px 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Girar o tronco com o braço dobrado, a curta distância</td><td style="padding: 12px 0 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Rosto e costelas</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p style="margin: 0; font-size: 1.02rem; line-height: 1.65; max-width: 66ch;">Depois de qualquer golpe, a sequência é sempre a mesma: <strong style="font-weight: 500;">golpear, criar espaço, fugir</strong>. Grite "Para! Socorro!" para chamar atenção e deixar testemunhas cientes de que você está se defendendo.</p>
+          <div style="background: {{c.surface}}; border-left: 4px solid #556A2F; padding: 16px 20px; display: flex; flex-direction: column; gap: 8px;">
+            <h3 style="margin: 0; font-size: 1rem;">Segurança no treino</h3>
+            <p style="margin: 0; font-size: 0.98rem; line-height: 1.6;">Treine golpes em almofada, colchão enrolado ou aparador, nunca no rosto do parceiro. Use pouca força até a técnica ficar automática.</p>
+          </div>
+        </section>
+
+        <section id="m6" style="display: flex; flex-direction: column; gap: 14px; scroll-margin-top: 16px;">
+          <p style="margin: 0; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: {{c.muted}};">Módulo 6</p>
+          <h2 style="margin: 0; font-size: 1.6rem; line-height: 1.15;">Escapar de agarrões e se levantar do chão</h2>
+          <div style="overflow-x: auto;">
+            <table style="border-collapse: collapse; width: 100%; min-width: 620px; font-size: 0.92rem; line-height: 1.45;">
+              <thead><tr><th style="text-align: left; padding: 10px 12px 10px 0; border-bottom: 2px solid {{c.ink}}; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: {{c.muted}};">Situação</th><th style="text-align: left; padding: 10px 0 10px 12px; border-bottom: 2px solid {{c.ink}}; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: {{c.muted}};">Saída básica</th></tr></thead>
+              <tbody>
+                <tr><td style="padding: 12px 12px 12px 0; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Pegada no pulso</td><td style="padding: 12px 0 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Gire o braço na direção do polegar do agressor, o ponto mais fraco da pegada, e puxe com o corpo todo</td></tr>
+                <tr><td style="padding: 12px 12px 12px 0; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Pegada na roupa ou empurrão</td><td style="padding: 12px 0 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Firme a base, proteja a cabeça e responda com golpe da base da mão ou joelhada para soltar</td></tr>
+                <tr><td style="padding: 12px 12px 12px 0; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Abraço pela frente</td><td style="padding: 12px 0 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Baixe o quadril, empurre o quadril dele com as mãos, crie espaço e use a joelhada</td></tr>
+                <tr><td style="padding: 12px 12px 12px 0; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Abraço por trás</td><td style="padding: 12px 0 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Baixe o centro de gravidade, abra os cotovelos, pise no pé, gire para dentro e saia</td></tr>
+                <tr><td style="padding: 12px 12px 12px 0; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Contra a parede</td><td style="padding: 12px 0 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Proteja a cabeça, gire o corpo para sair pela lateral, não fique de costas para a parede</td></tr>
+                <tr><td style="padding: 12px 12px 12px 0; border-bottom: 1px solid {{c.line}}; vertical-align: top;">No chão</td><td style="padding: 12px 0 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Fique de costas no chão com os pés virados para o agressor e chute as pernas dele; levante com a técnica abaixo</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3 style="margin: 6px 0 0; font-size: 1.1rem;">Levantada técnica</h3>
+          <p style="margin: 0; font-size: 1.02rem; line-height: 1.65; max-width: 66ch;">Sentado, apoie uma mão atrás e o pé do mesmo lado no chão. Mantenha a outra mão protegendo o rosto e a outra perna pronta para chutar. Levante o quadril, passe a perna de chute para trás e fique de pé já em guarda, longe do agressor.</p>
+          <h3 style="margin: 6px 0 0; font-size: 1.1rem;">Cair sem se machucar</h3>
+          <p style="margin: 0; font-size: 1.02rem; line-height: 1.65; max-width: 66ch;">Encolha o queixo para proteger a nuca, caia sobre a lateral do corpo e bata o braço no chão para espalhar o impacto. Treine primeiro sentado sobre um colchão, depois agachado, e só depois de pé.</p>
+        </section>
+
+        <section id="m7" style="display: flex; flex-direction: column; gap: 14px; scroll-margin-top: 16px;">
+          <p style="margin: 0; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: {{c.muted}};">Módulo 7</p>
+          <h2 style="margin: 0; font-size: 1.6rem; line-height: 1.15;">Depois do incidente: saúde, registro e apoio</h2>
+          <ul style="margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 10px; font-size: 1.02rem; line-height: 1.6; max-width: 66ch;">
+            <li><strong style="font-weight: 500;">Vá para um lugar seguro</strong> e peça ajuda. Polícia Militar: 190. SAMU: 192.</li>
+            <li><strong style="font-weight: 500;">Procure atendimento médico</strong> mesmo sem ferimento aparente: lesões na cabeça e por adrenalina aparecem depois.</li>
+            <li><strong style="font-weight: 500;">Registre um boletim de ocorrência</strong>, na delegacia ou pela delegacia online do seu estado. Peça o exame de corpo de delito no IML.</li>
+            <li><strong style="font-weight: 500;">Anote tudo</strong> enquanto lembra: horário, local, roupas, câmeras próximas, nome e telefone de testemunhas.</li>
+            <li><strong style="font-weight: 500;">Busque orientação jurídica</strong>. Quem não pode pagar advogado tem direito à Defensoria Pública.</li>
+          </ul>
+          <div style="overflow-x: auto;">
+            <table style="border-collapse: collapse; width: 100%; min-width: 560px; font-size: 0.92rem; line-height: 1.45;">
+              <thead><tr><th style="text-align: left; padding: 10px 12px 10px 0; border-bottom: 2px solid {{c.ink}}; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: {{c.muted}};">Canal</th><th style="text-align: left; padding: 10px 0 10px 12px; border-bottom: 2px solid {{c.ink}}; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: {{c.muted}};">Para quê</th></tr></thead>
+              <tbody>
+                <tr><td style="padding: 12px 12px 12px 0; border-bottom: 1px solid {{c.line}}; vertical-align: top;">190</td><td style="padding: 12px 0 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Emergência policial</td></tr>
+                <tr><td style="padding: 12px 12px 12px 0; border-bottom: 1px solid {{c.line}}; vertical-align: top;">192</td><td style="padding: 12px 0 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">SAMU, emergência médica</td></tr>
+                <tr><td style="padding: 12px 12px 12px 0; border-bottom: 1px solid {{c.line}}; vertical-align: top;">180</td><td style="padding: 12px 0 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Central de Atendimento à Mulher: violência doméstica e contra a mulher, 24 h, gratuito</td></tr>
+                <tr><td style="padding: 12px 12px 12px 0; border-bottom: 1px solid {{c.line}}; vertical-align: top;">100</td><td style="padding: 12px 0 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Disque Direitos Humanos: violência contra crianças, idosos, pessoas LGBTQIA+, racismo</td></tr>
+                <tr><td style="padding: 12px 12px 12px 0; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Defensoria Pública</td><td style="padding: 12px 0 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Orientação jurídica gratuita</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div style="background: {{c.surface}}; border-left: 4px solid #556A2F; padding: 16px 20px; display: flex; flex-direction: column; gap: 8px;">
+            <h3 style="margin: 0; font-size: 1rem;">Violência doméstica</h3>
+            <p style="margin: 0; font-size: 0.98rem; line-height: 1.6;">Quando o agressor mora com você, a prioridade é um plano de saída e a rede de proteção (Lei Maria da Penha, medidas protetivas, Ligue 180), não o confronto físico.</p>
+          </div>
+        </section>
+
+        <section id="m8" style="display: flex; flex-direction: column; gap: 14px; scroll-margin-top: 16px;">
+          <p style="margin: 0; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: {{c.muted}};">Módulo 8</p>
+          <h2 style="margin: 0; font-size: 1.6rem; line-height: 1.15;">Onde treinar de graça ou barato</h2>
+          <p style="margin: 0; font-size: 1.02rem; line-height: 1.65; max-width: 66ch;">Nenhum texto substitui o treino com outra pessoa. O ideal é aprender com instrutor e treinar sob pressão, com parceiros que resistem de verdade.</p>
+          <div style="overflow-x: auto;">
+            <table style="border-collapse: collapse; width: 100%; min-width: 620px; font-size: 0.92rem; line-height: 1.45;">
+              <thead><tr><th style="text-align: left; padding: 10px 12px 10px 0; border-bottom: 2px solid {{c.ink}}; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: {{c.muted}};">Modalidade</th><th style="text-align: left; padding: 10px 12px 10px 12px; border-bottom: 2px solid {{c.ink}}; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: {{c.muted}};">Ponto forte para defesa pessoal</th><th style="text-align: left; padding: 10px 0 10px 12px; border-bottom: 2px solid {{c.ink}}; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: {{c.muted}};">Onde achar barato</th></tr></thead>
+              <tbody>
+                <tr><td style="padding: 12px 12px 12px 0; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Boxe</td><td style="padding: 12px 12px 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Golpes, guarda e movimentação de pé; aprende a apanhar e manter a calma</td><td style="padding: 12px 0 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Projetos sociais, academias de bairro</td></tr>
+                <tr><td style="padding: 12px 12px 12px 0; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Muay thai</td><td style="padding: 12px 12px 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Joelhadas, cotoveladas e trabalho no clinch</td><td style="padding: 12px 0 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Academias de bairro, projetos em comunidades</td></tr>
+                <tr><td style="padding: 12px 12px 12px 0; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Jiu-jitsu</td><td style="padding: 12px 12px 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Controle e saída do chão</td><td style="padding: 12px 0 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Projetos sociais, muitos com aulas gratuitas</td></tr>
+                <tr><td style="padding: 12px 12px 12px 0; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Judô</td><td style="padding: 12px 12px 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Quedas, equilíbrio e projeções; ensina a cair</td><td style="padding: 12px 0 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Escolas, clubes e centros esportivos públicos</td></tr>
+                <tr><td style="padding: 12px 12px 12px 0; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Wrestling / luta olímpica</td><td style="padding: 12px 12px 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Derrubar e não ser derrubado</td><td style="padding: 12px 0 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Clubes e federações estaduais</td></tr>
+                <tr><td style="padding: 12px 12px 12px 0; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Cursos de defesa pessoal</td><td style="padding: 12px 12px 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Situações reais, desescalada, defesa para mulheres</td><td style="padding: 12px 0 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Prefeituras, universidades, guardas municipais e coletivos</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3 style="margin: 6px 0 0; font-size: 1.1rem;">Plano de 8 semanas em casa, com um parceiro</h3>
+          <div style="overflow-x: auto;">
+            <table style="border-collapse: collapse; width: 100%; min-width: 560px; font-size: 0.92rem; line-height: 1.45;">
+              <thead><tr><th style="text-align: left; padding: 10px 12px 10px 0; border-bottom: 2px solid {{c.ink}}; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: {{c.muted}};">Semanas</th><th style="text-align: left; padding: 10px 12px 10px 12px; border-bottom: 2px solid {{c.ink}}; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: {{c.muted}};">Foco</th><th style="text-align: left; padding: 10px 0 10px 12px; border-bottom: 2px solid {{c.ink}}; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: {{c.muted}};">Treino (2 a 3 vezes por semana, 30 min)</th></tr></thead>
+              <tbody>
+                <tr><td style="padding: 12px 12px 12px 0; border-bottom: 1px solid {{c.line}}; vertical-align: top;">1 e 2</td><td style="padding: 12px 12px 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Base, guarda e quedas</td><td style="padding: 12px 0 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Postura de cerca, deslocamento em guarda, quedas laterais sobre colchão</td></tr>
+                <tr><td style="padding: 12px 12px 12px 0; border-bottom: 1px solid {{c.line}}; vertical-align: top;">3 e 4</td><td style="padding: 12px 12px 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Golpes</td><td style="padding: 12px 0 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Base da mão, joelhada e chute baixo em almofada, 3 × 10 cada lado</td></tr>
+                <tr><td style="padding: 12px 12px 12px 0; border-bottom: 1px solid {{c.line}}; vertical-align: top;">5 e 6</td><td style="padding: 12px 12px 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Escapes</td><td style="padding: 12px 0 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Pulso, abraço pela frente e por trás, devagar e depois com mais resistência</td></tr>
+                <tr><td style="padding: 12px 12px 12px 0; border-bottom: 1px solid {{c.line}}; vertical-align: top;">7 e 8</td><td style="padding: 12px 12px 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Cenários</td><td style="padding: 12px 0 12px 12px; border-bottom: 1px solid {{c.line}}; vertical-align: top;">Discussão encenada: desescalar, perceber o sinal, golpear e fugir por uma saída marcada</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3 style="margin: 6px 0 0; font-size: 1.1rem;">Checklist da semana</h3>
+          <ul style="margin: 0; padding: 0; list-style: none; max-width: 66ch; font-size: 1rem; line-height: 1.5;">
+            <li style="display: flex; gap: 10px; padding: 9px 0; border-top: 1px solid {{c.line}};"><span aria-hidden="true">☐</span>Andei a maior parte do tempo em "amarelo", atento ao redor</li>
+            <li style="display: flex; gap: 10px; padding: 9px 0; border-top: 1px solid {{c.line}};"><span aria-hidden="true">☐</span>Treinei a postura de cerca e a desescalada em voz alta</li>
+            <li style="display: flex; gap: 10px; padding: 9px 0; border-top: 1px solid {{c.line}};"><span aria-hidden="true">☐</span>Repeti golpes e escapes pelo menos duas vezes</li>
+            <li style="display: flex; gap: 10px; padding: 9px 0; border-top: 1px solid {{c.line}};"><span aria-hidden="true">☐</span>Revisei para quem ligar e onde registrar um boletim no meu estado</li>
+          </ul>
+        </section>
+
+        <section style="display: flex; flex-direction: column; gap: 12px; border-top: 2px solid {{c.ink}}; padding-top: 24px;">
+          <p style="margin: 0; font-size: 12px; color: {{c.muted}};">Legislação conferida em novembro de 2026. Este curso é material educativo: não substitui treino presencial com instrutor qualificado nem orientação jurídica. Em caso de emergência, ligue 190.</p>
+          <p style="margin: 8px 0 0;"><a href="cursos.html" style="text-decoration: none; border: 2px solid {{c.ink}}; padding: 10px 18px; font-size: 14px; display: inline-block;">← Todos os cursos</a></p>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <footer style="background: #101010; color: #FFFAF0; border-top: 1px solid {{c.line}};">
+    <div style="max-width: 1240px; margin: 0 auto; padding: 48px 24px 40px; display: flex; flex-wrap: wrap; gap: 40px; justify-content: space-between;">
+      <div style="flex: 1 1 360px; min-width: 0; display: flex; flex-direction: column; gap: 12px;">
+        <p style="margin: 0; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase;">Tempo Continuum</p>
+        <p style="margin: 0; font-size: 1.4rem; line-height: 1.25; max-width: 24ch;"><span style="background: #556A2F; color: #FFFAF0; padding: 0 6px; box-decoration-break: clone; -webkit-box-decoration-break: clone;">Conhecer o passado. Organizar o presente. Construir o futuro.</span></p>
+      </div>
+      <nav aria-label="Rodapé" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 40px; font-size: 14px; align-content: start;">
+        <a href="noticias.html" style="text-decoration: none;">Notícias</a>
+        <a href="streaming.html" style="text-decoration: none;">Streaming</a>
+        <a href="ferramentas.html" style="text-decoration: none;">Recursos</a>
+        <a href="academia.html" style="text-decoration: none;">Academia</a>
+        <a href="politicos.html" style="text-decoration: none;">Wiki</a>
+        <a href="dossies.html" style="text-decoration: none;">Dossiês</a>
+        <a href="publicacoes.html" style="text-decoration: none;">Publicações</a>
+        <a href="arquivo.html" style="text-decoration: none;">Arquivo</a>
+        <a href="index.html" style="text-decoration: none;">Início</a>
+      </nav>
+      <div style="display: flex; flex-direction: column; gap: 12px; align-content: start;">
+        <p style="margin: 0; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: #DDD5CA;">Siga o Tempo Continuum</p>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px; font-size: 14px;">
+          <a href="https://x.com/TempoContinuum" target="_blank" rel="noopener noreferrer" aria-label="Tempo Continuum no X (abre em nova aba)" style="display: inline-flex; align-items: center; gap: 8px; text-decoration: none; border: 1.5px solid #FFFAF0; border-radius: 999px; padding: 8px 14px; min-height: 40px; box-sizing: border-box;"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3l-4.9-6.4L6.4 22H3.3l7.3-8.3L2.8 2h6.4l4.4 5.9L18.9 2zm-1.1 18.1h1.7L7.3 3.8H5.5l12.3 16.3z"></path></svg>@TempoContinuum</a>
+          <a href="https://www.instagram.com/tempo.continuum/" target="_blank" rel="noopener noreferrer" aria-label="Tempo Continuum no Instagram (abre em nova aba)" style="display: inline-flex; align-items: center; gap: 8px; text-decoration: none; border: 1.5px solid #FFFAF0; border-radius: 999px; padding: 8px 14px; min-height: 40px; box-sizing: border-box;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4.2"></circle><circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"></circle></svg>@tempo.continuum</a>
+          <a href="https://www.threads.com/@tempo.continuum" target="_blank" rel="noopener noreferrer" aria-label="Tempo Continuum no Threads (abre em nova aba)" style="display: inline-flex; align-items: center; gap: 8px; text-decoration: none; border: 1.5px solid #FFFAF0; border-radius: 999px; padding: 8px 14px; min-height: 40px; box-sizing: border-box;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M16.5 11.2c-.4-2.4-2-3.7-4.3-3.7-2 0-3.4 1-4 2.6"></path><path d="M16.6 11.6c-3.6-.6-7.4.1-7.3 2.6.1 2.4 4.4 2.6 6 .6 1.2-1.5 1.2-4.2.6-5.6"></path><path d="M19.5 7.5C18.2 4.4 15.6 3 12.2 3 7 3 4 6.4 4 12s3 9 8.2 9c4.2 0 7.3-2.3 7.3-5.6 0-1.9-1-3.3-2.9-3.8"></path></svg>@tempo.continuum</a>
+          <a href="https://www.tiktok.com/@tempo.continuum" target="_blank" rel="noopener noreferrer" aria-label="Tempo Continuum no TikTok (abre em nova aba)" style="display: inline-flex; align-items: center; gap: 8px; text-decoration: none; border: 1.5px solid #FFFAF0; border-radius: 999px; padding: 8px 14px; min-height: 40px; box-sizing: border-box;"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.6 2h-3.3v13.1a2.9 2.9 0 1 1-2.9-2.9c.3 0 .6 0 .9.1V8.9a6.3 6.3 0 1 0 5.3 6.2V8.4a8 8 0 0 0 4.4 1.3V6.4a4.6 4.6 0 0 1-4.4-4.4z"></path></svg>@tempo.continuum</a>
+          <a href="https://www.reddit.com/user/tempocontinuum/" target="_blank" rel="noopener noreferrer" aria-label="Tempo Continuum no Reddit (abre em nova aba)" style="display: inline-flex; align-items: center; gap: 8px; text-decoration: none; border: 1.5px solid #FFFAF0; border-radius: 999px; padding: 8px 14px; min-height: 40px; box-sizing: border-box;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><ellipse cx="12" cy="14.5" rx="8" ry="5.5"></ellipse><circle cx="18.8" cy="9.6" r="1.6"></circle><circle cx="5.2" cy="9.6" r="1.6"></circle><path d="M12 9l1.2-5 3.6.9"></path><circle cx="17.6" cy="5" r="1.2"></circle><circle cx="9.2" cy="14" r=".9" fill="currentColor" stroke="none"></circle><circle cx="14.8" cy="14" r=".9" fill="currentColor" stroke="none"></circle><path d="M9.3 17c1.6 1 3.8 1 5.4 0"></path></svg>u/tempocontinuum</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+</div>
+</template>
+<script src="js/runtime.js"></script>
+<script>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { escuro: null };
+  }
+  componentDidMount() {
+    try {
+      var v = window.localStorage.getItem('tc-tema');
+      if (v === 'escuro' || v === 'claro') this.setState({ escuro: v === 'escuro' });
+    } catch (e) {}
+  }
+  renderVals() {
+    var escuro = (this.state && this.state.escuro !== null && this.state.escuro !== undefined)
+      ? this.state.escuro
+      : (this.props.tema ?? 'claro') === 'escuro';
+    var self = this;
+    var c = escuro
+      ? { bg: '#101010', surface: '#2F2E25', ink: '#FFFAF0', muted: '#DDD5CA', line: 'rgba(221, 213, 202, 0.3)' }
+      : { bg: '#FFFAF0', surface: '#DDD5CA', ink: '#101010', muted: '#2F2E25', line: 'rgba(47, 46, 37, 0.28)' };
+    return {
+      menuAberto: !!(this.state && this.state.menuAberto),
+      menuFechado: !(this.state && this.state.menuAberto),
+      menuAbertoTxt: (this.state && this.state.menuAberto) ? 'true' : 'false',
+      alternarMenu: (function (eu) { return function () { eu.setState({ menuAberto: !(eu.state && eu.state.menuAberto) }); }; })(this),
+      fecharMenu: (function (eu) { return function () { eu.setState({ menuAberto: false }); }; })(this),
+      c: c,
+      escuro: escuro,
+      claro: !escuro,
+      temaTexto: escuro ? 'Claro' : 'Escuro',
+      temaLabel: escuro ? 'Mudar para o tema claro' : 'Mudar para o tema escuro',
+      alternarTema: function () {
+        var novo = !escuro;
+        self.setState({ escuro: novo });
+        try { window.localStorage.setItem('tc-tema', novo ? 'escuro' : 'claro'); } catch (e) {}
+      }
+    };
+  }
+}
+iniciarPagina(Component, {"tema": "claro"});
+</script>
+</body>
+</html>

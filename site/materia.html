@@ -34,7 +34,9 @@ footer>div{padding-left:16px !important;padding-right:16px !important}
 .tc-nav{flex-wrap:nowrap !important;flex:1 1 auto !important;min-width:0}
 .tc-nav a{white-space:nowrap}
 @media (max-width: 1320px){.tc-nav{gap:2px !important}.tc-nav a{padding:8px 10px !important}.tc-buscar,.tc-menu-btn{font-size:0 !important;gap:0 !important;padding:8px 13px !important}.tc-tema-txt{display:none}.tc-tema{padding:8px 13px !important}}
-@media (max-width: 1100px){.tc-nav,.tc-buscar{display:none !important}.tc-logo{margin-right:auto;min-width:0}}
+@media (max-width: 1200px){.tc-nav,.tc-buscar{display:none !important}.tc-logo{margin-right:auto;min-width:0}}
+/* Texto da matéria justificado */
+.tc-corpo p,.tc-corpo li,.tc-corpo blockquote{text-align:justify;hyphens:auto;-webkit-hyphens:auto}
 </style>
 <style>html,body{margin:0} #app > div{min-height:100vh}</style>
 </head>
@@ -59,10 +61,11 @@ footer>div{padding-left:16px !important;padding-right:16px !important}
         <a href="noticias.html" aria-current="page" style="text-decoration: none; padding: 8px 14px; border-radius: 999px; background: #556A2F; color: #FFFAF0;">Notícias</a>
         <a href="streaming.html" style="text-decoration: none; padding: 8px 14px; border-radius: 999px;">Streaming</a>
         <a href="ferramentas.html" style="text-decoration: none; padding: 8px 14px; border-radius: 999px;">Recursos</a>
-        <a href="cursos.html" style="text-decoration: none; padding: 8px 14px; border-radius: 999px;">Academia</a>
+        <a href="academia.html" style="text-decoration: none; padding: 8px 14px; border-radius: 999px;">Academia</a>
         <a href="politicos.html" style="text-decoration: none; padding: 8px 14px; border-radius: 999px;">Wiki</a>
         <a href="dossies.html" style="text-decoration: none; padding: 8px 14px; border-radius: 999px;">Dossiês</a>
         <a href="publicacoes.html" style="text-decoration: none; padding: 8px 14px; border-radius: 999px;">Publicações</a>
+        <a href="arquivo.html" style="text-decoration: none; padding: 8px 14px; border-radius: 999px;">Arquivo</a>
       </nav>
       <a class="tc-buscar" href="#busca" style="display: flex; align-items: center; gap: 8px; text-decoration: none; border: 2px solid {{c.ink}}; border-radius: 999px; padding: 8px 16px; font-size: 14px; min-height: 44px; box-sizing: border-box;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>Buscar</a>
       <button type="button" class="tc-tema" onClick="{{alternarTema}}" aria-label="{{temaLabel}}" style="display: flex; align-items: center; gap: 8px; font: inherit; font-size: 14px; border: 2px solid {{c.ink}}; background: {{c.ink}}; color: {{c.bg}}; border-radius: 999px; padding: 8px 16px; min-height: 44px; box-sizing: border-box; cursor: pointer;">
@@ -79,10 +82,11 @@ footer>div{padding-left:16px !important;padding-right:16px !important}
         <a href="noticias.html" aria-current="page" style="text-decoration: none; display: block; padding: 14px 12px; font-size: 18px; border-bottom: 1px solid {{c.line}}; background: #556A2F; color: #FFFAF0;">Notícias</a>
         <a href="streaming.html" style="text-decoration: none; display: block; padding: 14px 12px; font-size: 18px; border-bottom: 1px solid {{c.line}};">Streaming</a>
         <a href="ferramentas.html" style="text-decoration: none; display: block; padding: 14px 12px; font-size: 18px; border-bottom: 1px solid {{c.line}};">Recursos</a>
-        <a href="cursos.html" style="text-decoration: none; display: block; padding: 14px 12px; font-size: 18px; border-bottom: 1px solid {{c.line}};">Academia</a>
+        <a href="academia.html" style="text-decoration: none; display: block; padding: 14px 12px; font-size: 18px; border-bottom: 1px solid {{c.line}};">Academia</a>
         <a href="politicos.html" style="text-decoration: none; display: block; padding: 14px 12px; font-size: 18px; border-bottom: 1px solid {{c.line}};">Wiki</a>
         <a href="dossies.html" style="text-decoration: none; display: block; padding: 14px 12px; font-size: 18px; border-bottom: 1px solid {{c.line}};">Dossiês</a>
         <a href="publicacoes.html" style="text-decoration: none; display: block; padding: 14px 12px; font-size: 18px; border-bottom: 1px solid {{c.line}};">Publicações</a>
+        <a href="arquivo.html" style="text-decoration: none; display: block; padding: 14px 12px; font-size: 18px; border-bottom: 1px solid {{c.line}};">Arquivo</a>
       </nav>
     </sc-if>
   </header>
@@ -140,7 +144,7 @@ footer>div{padding-left:16px !important;padding-right:16px !important}
           </figure>
         </sc-if>
 
-        <div style="display: flex; flex-direction: column; gap: 18px; font-size: 1.08rem; line-height: 1.7;">
+        <div class="tc-corpo" style="display: flex; flex-direction: column; gap: 18px; font-size: 1.08rem; line-height: 1.7;">
           <sc-for list="{{blocos}}" as="b" hint-placeholder-count="4">
             <sc-if value="{{b.h2}}" hint-placeholder-val="{{false}}"><h2 style="margin: 12px 0 0; font-size: 1.5rem; line-height: 1.2;"><sc-for list="{{b.segs}}" as="g" hint-placeholder-count="1"><sc-if value="{{g.link}}" hint-placeholder-val="{{false}}"><a href="{{g.href}}" target="{{g.alvo}}" rel="noopener noreferrer" style="text-underline-offset: 3px;">{{g.t}}</a></sc-if><sc-if value="{{g.forte}}" hint-placeholder-val="{{false}}"><strong style="font-weight: 500; background: {{c.surface}}; padding: 0 2px;">{{g.t}}</strong></sc-if><sc-if value="{{g.enfase}}" hint-placeholder-val="{{false}}"><em>{{g.t}}</em></sc-if><sc-if value="{{g.simples}}" hint-placeholder-val="{{true}}">{{g.t}}</sc-if></sc-for></h2></sc-if>
             <sc-if value="{{b.h3}}" hint-placeholder-val="{{false}}"><h3 style="margin: 8px 0 0; font-size: 1.2rem; line-height: 1.25;"><sc-for list="{{b.segs}}" as="g" hint-placeholder-count="1"><sc-if value="{{g.link}}" hint-placeholder-val="{{false}}"><a href="{{g.href}}" target="{{g.alvo}}" rel="noopener noreferrer" style="text-underline-offset: 3px;">{{g.t}}</a></sc-if><sc-if value="{{g.forte}}" hint-placeholder-val="{{false}}"><strong style="font-weight: 500; background: {{c.surface}}; padding: 0 2px;">{{g.t}}</strong></sc-if><sc-if value="{{g.enfase}}" hint-placeholder-val="{{false}}"><em>{{g.t}}</em></sc-if><sc-if value="{{g.simples}}" hint-placeholder-val="{{true}}">{{g.t}}</sc-if></sc-for></h3></sc-if>
@@ -189,10 +193,11 @@ footer>div{padding-left:16px !important;padding-right:16px !important}
         <a href="noticias.html" style="text-decoration: none;">Notícias</a>
         <a href="streaming.html" style="text-decoration: none;">Streaming</a>
         <a href="ferramentas.html" style="text-decoration: none;">Recursos</a>
-        <a href="cursos.html" style="text-decoration: none;">Academia</a>
+        <a href="academia.html" style="text-decoration: none;">Academia</a>
         <a href="politicos.html" style="text-decoration: none;">Wiki</a>
         <a href="dossies.html" style="text-decoration: none;">Dossiês</a>
         <a href="publicacoes.html" style="text-decoration: none;">Publicações</a>
+        <a href="arquivo.html" style="text-decoration: none;">Arquivo</a>
         <a href="index.html" style="text-decoration: none;">Início</a>
       </nav>
       <div style="display: flex; flex-direction: column; gap: 12px; align-content: start;">

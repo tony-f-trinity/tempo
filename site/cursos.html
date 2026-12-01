@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tempo Continuum — Academia</title>
+<title>Tempo Continuum — Cursos</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500&amp;display=swap">
 <style>
 body{margin:0;font-family:"Montserrat","Helvetica Neue",Arial,sans-serif;font-weight:500}
@@ -34,7 +34,7 @@ footer>div{padding-left:16px !important;padding-right:16px !important}
 .tc-nav{flex-wrap:nowrap !important;flex:1 1 auto !important;min-width:0}
 .tc-nav a{white-space:nowrap}
 @media (max-width: 1320px){.tc-nav{gap:2px !important}.tc-nav a{padding:8px 10px !important}.tc-buscar,.tc-menu-btn{font-size:0 !important;gap:0 !important;padding:8px 13px !important}.tc-tema-txt{display:none}.tc-tema{padding:8px 13px !important}}
-@media (max-width: 1100px){.tc-nav,.tc-buscar{display:none !important}.tc-logo{margin-right:auto;min-width:0}}
+@media (max-width: 1200px){.tc-nav,.tc-buscar{display:none !important}.tc-logo{margin-right:auto;min-width:0}}
 </style>
 <style>html,body{margin:0} #app > div{min-height:100vh}</style>
 </head>
@@ -59,10 +59,11 @@ footer>div{padding-left:16px !important;padding-right:16px !important}
         <a href="noticias.html" style="text-decoration: none; padding: 8px 14px; border-radius: 999px;">Notícias</a>
         <a href="streaming.html" style="text-decoration: none; padding: 8px 14px; border-radius: 999px;">Streaming</a>
         <a href="ferramentas.html" style="text-decoration: none; padding: 8px 14px; border-radius: 999px;">Recursos</a>
-        <a href="cursos.html" aria-current="page" style="text-decoration: none; padding: 8px 14px; border-radius: 999px; background: #556A2F; color: #FFFAF0;">Academia</a>
+        <a href="academia.html" aria-current="page" style="text-decoration: none; padding: 8px 14px; border-radius: 999px; background: #556A2F; color: #FFFAF0;">Academia</a>
         <a href="politicos.html" style="text-decoration: none; padding: 8px 14px; border-radius: 999px;">Wiki</a>
         <a href="dossies.html" style="text-decoration: none; padding: 8px 14px; border-radius: 999px;">Dossiês</a>
         <a href="publicacoes.html" style="text-decoration: none; padding: 8px 14px; border-radius: 999px;">Publicações</a>
+        <a href="arquivo.html" style="text-decoration: none; padding: 8px 14px; border-radius: 999px;">Arquivo</a>
       </nav>
       <a class="tc-buscar" href="noticias.html" style="display: flex; align-items: center; gap: 8px; text-decoration: none; border: 2px solid {{c.ink}}; border-radius: 999px; padding: 8px 16px; font-size: 14px; min-height: 44px; box-sizing: border-box;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>Buscar</a>
       <button type="button" class="tc-tema" onClick="{{alternarTema}}" aria-label="{{temaLabel}}" style="display: flex; align-items: center; gap: 8px; font: inherit; font-size: 14px; border: 2px solid {{c.ink}}; background: {{c.ink}}; color: {{c.bg}}; border-radius: 999px; padding: 8px 16px; min-height: 44px; box-sizing: border-box; cursor: pointer;">
@@ -79,10 +80,11 @@ footer>div{padding-left:16px !important;padding-right:16px !important}
         <a href="noticias.html" style="text-decoration: none; display: block; padding: 14px 12px; font-size: 18px; border-bottom: 1px solid {{c.line}};">Notícias</a>
         <a href="streaming.html" style="text-decoration: none; display: block; padding: 14px 12px; font-size: 18px; border-bottom: 1px solid {{c.line}};">Streaming</a>
         <a href="ferramentas.html" style="text-decoration: none; display: block; padding: 14px 12px; font-size: 18px; border-bottom: 1px solid {{c.line}};">Recursos</a>
-        <a href="cursos.html" aria-current="page" style="text-decoration: none; display: block; padding: 14px 12px; font-size: 18px; border-bottom: 1px solid {{c.line}}; background: #556A2F; color: #FFFAF0;">Academia</a>
+        <a href="academia.html" aria-current="page" style="text-decoration: none; display: block; padding: 14px 12px; font-size: 18px; border-bottom: 1px solid {{c.line}}; background: #556A2F; color: #FFFAF0;">Academia</a>
         <a href="politicos.html" style="text-decoration: none; display: block; padding: 14px 12px; font-size: 18px; border-bottom: 1px solid {{c.line}};">Wiki</a>
         <a href="dossies.html" style="text-decoration: none; display: block; padding: 14px 12px; font-size: 18px; border-bottom: 1px solid {{c.line}};">Dossiês</a>
         <a href="publicacoes.html" style="text-decoration: none; display: block; padding: 14px 12px; font-size: 18px; border-bottom: 1px solid {{c.line}};">Publicações</a>
+        <a href="arquivo.html" style="text-decoration: none; display: block; padding: 14px 12px; font-size: 18px; border-bottom: 1px solid {{c.line}};">Arquivo</a>
         <a href="noticias.html" onClick="{{fecharMenu}}" style="text-decoration: none; display: flex; align-items: center; gap: 10px; padding: 14px 12px; font-size: 18px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>Buscar</a>
       </nav>
     </sc-if>
@@ -90,9 +92,9 @@ footer>div{padding-left:16px !important;padding-right:16px !important}
 
   <main style="max-width: 1240px; margin: 0 auto; padding: 32px 24px 80px; display: flex; flex-direction: column; gap: 48px;">
     <div style="display: flex; flex-direction: column; gap: 14px;">
-      <p style="margin: 0; font-size: 13px; color: {{c.muted}};"><a href="index.html" style="text-underline-offset: 3px;">Início</a> / Academia</p>
-      <h1 style="margin: 0; font-size: clamp(2.4rem, 5vw, 3.6rem); line-height: 1; letter-spacing: -0.02em;"><span style="background: #556A2F; color: #FFFAF0; padding: 0 10px;">Academia</span></h1>
-      <p style="margin: 0; font-size: 1.1rem; line-height: 1.55; color: {{c.muted}}; max-width: 62ch;">Cursos em módulos, de formação política a saúde e autonomia, para estudar no seu ritmo ou em grupo. Alguns indicam leituras da biblioteca, todas gratuitas e em domínio público.</p>
+      <p style="margin: 0; font-size: 13px; color: {{c.muted}};"><a href="index.html" style="text-underline-offset: 3px;">Início</a> / <a href="academia.html" style="text-underline-offset: 3px;">Academia</a> / Cursos</p>
+      <h1 style="margin: 0; font-size: clamp(2.4rem, 5vw, 3.6rem); line-height: 1; letter-spacing: -0.02em;"><span style="background: #556A2F; color: #FFFAF0; padding: 0 10px;">Cursos</span></h1>
+      <p style="margin: 0; font-size: 1.1rem; line-height: 1.55; color: {{c.muted}}; max-width: 62ch;">Cursos em módulos, de formação política a saúde e autonomia, para estudar no seu ritmo ou em grupo. Alguns indicam leituras da <a href="livraria.html" style="text-underline-offset: 3px;">Livraria Digital</a>, todas gratuitas e em domínio público.</p>
     </div>
 
     <section aria-label="Cursos" style="display: flex; flex-direction: column; border-top: 2px solid {{c.ink}};">
@@ -104,7 +106,7 @@ footer>div{padding-left:16px !important;padding-right:16px !important}
             <span style="font-size: 13px; color: {{c.muted}};">{{k.meta}}</span>
           </div>
           <div style="display: flex; flex-wrap: wrap; gap: 10px;">
-            <sc-if value="{{k.temLeituras}}"><a href="#biblioteca" onClick="{{k.verLeituras}}" style="text-decoration: none; border: 2px solid {{c.ink}}; padding: 10px 18px; font-size: 14px;">Leituras do curso</a></sc-if>
+            <sc-if value="{{k.temLeituras}}"><a href="{{k.leiturasLink}}" style="text-decoration: none; border: 2px solid {{c.ink}}; padding: 10px 18px; font-size: 14px;">Leituras do curso</a></sc-if>
             <a href="{{k.link}}" style="text-decoration: none; background: #556A2F; color: #FFFAF0; padding: 12px 22px; font-size: 14px;">{{k.acao}}</a>
           </div>
         </article>
@@ -132,68 +134,6 @@ footer>div{padding-left:16px !important;padding-right:16px !important}
       <p style="margin: 0; font-size: 12px; color: {{c.muted}};">Lista conferida em 12 de novembro de 2026. As turmas, os prazos e a oferta de cursos mudam: confira no site de cada escola.</p>
     </section>
 
-    <section id="biblioteca" aria-labelledby="h-biblioteca" style="display: flex; flex-direction: column; gap: 22px; scroll-margin-top: 16px;">
-      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px 24px; border-top: 2px solid {{c.ink}}; padding-top: 20px;">
-        <div style="display: flex; flex-direction: column; gap: 8px; min-width: 0;">
-          <h2 id="h-biblioteca" style="margin: 0; font-size: 2rem; letter-spacing: -0.01em;"><span style="background: #556A2F; color: #FFFAF0; padding: 0 8px;">Biblioteca</span></h2>
-          <p style="margin: 0; font-size: 0.95rem; line-height: 1.55; color: {{c.muted}}; max-width: 64ch;">Acervo da Biblioteca dos Camaradas, do Coletivo Lufã: 148 livros em domínio público, de Marx a Machado de Assis. Os PDFs são edições do coletivo, hospedadas no site deles.</p>
-        </div>
-        <a href="https://coletivolufa.github.io/biblioteca.html" target="_blank" rel="noopener noreferrer" style="font-size: 14px; text-underline-offset: 4px;">Abrir a Biblioteca dos Camaradas ↗</a>
-      </div>
-
-      <div style="display: flex; flex-direction: column; gap: 14px;">
-        <div style="display: flex; flex-direction: column; gap: 6px; max-width: 640px;">
-          <label for="bq" style="font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: {{c.muted}};">Buscar na biblioteca</label>
-          <input id="bq" type="search" value="{{q}}" onChange="{{onQ}}" placeholder="Livro, autor ou assunto" autocomplete="off" style="font: inherit; font-size: 16px; padding: 12px 14px; border: 2px solid {{c.ink}}; background: {{c.bg}}; color: {{c.ink}}; border-radius: 0; min-width: 0;">
-        </div>
-        <div class="tc-chips" style="display: flex; flex-wrap: wrap; gap: 8px;">
-          <sc-for list="{{estantes}}" as="e" hint-placeholder-count="14">
-            <sc-if value="{{e.ativa}}" hint-placeholder-val="{{false}}"><button type="button" onClick="{{e.escolher}}" aria-pressed="true" title="{{e.descricao}}" style="font: inherit; font-size: 13px; padding: 6px 12px; border-radius: 999px; background: #556A2F; color: #FFFAF0; border: 1.5px solid #556A2F; cursor: pointer;">{{e.nome}} · {{e.n}}</button></sc-if>
-            <sc-if value="{{e.inativa}}" hint-placeholder-val="{{true}}"><button type="button" onClick="{{e.escolher}}" aria-pressed="false" title="{{e.descricao}}" style="font: inherit; font-size: 13px; padding: 6px 12px; border-radius: 999px; background: transparent; color: {{c.ink}}; border: 1.5px solid {{c.line}}; cursor: pointer;">{{e.nome}} · {{e.n}}</button></sc-if>
-          </sc-for>
-        </div>
-        <sc-if value="{{temCurso}}" hint-placeholder-val="{{false}}">
-          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; background: {{c.surface}}; border: 1px solid {{c.line}}; padding: 12px 16px; font-size: 14px;">
-            <span>Leituras sugeridas para o curso <b style="font-weight: 500; background: #556A2F; color: #FFFAF0; padding: 0 6px;">{{cursoNome}}</b></span>
-            <button type="button" onClick="{{limpar}}" style="font: inherit; font-size: 13px; background: none; border: 0; padding: 4px 0; color: {{c.ink}}; text-decoration: underline; text-underline-offset: 3px; cursor: pointer;">Ver toda a biblioteca</button>
-          </div>
-        </sc-if>
-        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; font-size: 13px; color: {{c.muted}};">
-          <span role="status">{{contagem}}</span>
-          <sc-if value="{{temFiltros}}" hint-placeholder-val="{{false}}"><button type="button" onClick="{{limpar}}" style="font: inherit; font-size: 13px; background: none; border: 0; padding: 0; color: {{c.ink}}; text-decoration: underline; text-underline-offset: 3px; cursor: pointer;">Limpar filtros</button></sc-if>
-        </div>
-      </div>
-
-      <sc-if value="{{vazio}}" hint-placeholder-val="{{false}}">
-        <div style="border: 1.5px dashed {{c.line}}; padding: 28px 24px; display: flex; flex-direction: column; gap: 6px;">
-          <strong style="font-size: 1.2rem; font-weight: 500;">Nenhum livro encontrado</strong>
-          <span style="color: {{c.muted}};">Tente outra palavra ou escolha outra estante.</span>
-        </div>
-      </sc-if>
-
-      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 20px;">
-        <sc-for list="{{livros}}" as="l" hint-placeholder-count="12">
-          <article style="background: {{c.surface}}; border: 1px solid {{c.line}}; padding: 20px; display: flex; flex-direction: column; gap: 10px;">
-            <div style="display: flex; flex-wrap: wrap; gap: 6px; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: {{c.muted}};">
-              <span>{{l.estantesTexto}}</span>
-              <sc-if value="{{l.ingles}}" hint-placeholder-val="{{false}}"><span style="border: 1px solid {{c.ink}}; color: {{c.ink}}; padding: 0 5px;">Em inglês</span></sc-if>
-            </div>
-            <h3 style="margin: 0; font-size: 1.15rem; line-height: 1.25; text-wrap: balance;">{{l.titulo}}</h3>
-            <p style="margin: 0; font-size: 0.85rem;">{{l.autor}} · {{l.ano}}</p>
-            <p style="margin: 0; font-size: 0.85rem; line-height: 1.5; color: {{c.muted}}; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;">{{l.resumo}}</p>
-            <div style="margin-top: auto; padding-top: 6px; display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px;">
-              <a href="{{l.link}}" target="_blank" rel="noopener noreferrer" style="text-decoration: none; background: #556A2F; color: #FFFAF0; padding: 8px 12px;">Ler online ↗</a>
-              <sc-if value="{{l.temPdf}}" hint-placeholder-val="{{true}}"><a href="{{l.pdf}}" target="_blank" rel="noopener noreferrer" style="text-decoration: none; border: 1.5px solid {{c.ink}}; padding: 7px 12px;">PDF · {{l.mbTexto}} ↗</a></sc-if>
-            </div>
-            <span style="font-size: 11px; color: {{c.muted}};">Texto: {{l.fonte}}</span>
-          </article>
-        </sc-for>
-      </div>
-      <sc-if value="{{temMais}}" hint-placeholder-val="{{true}}">
-        <button type="button" onClick="{{mostrarMais}}" style="align-self: center; font: inherit; font-size: 14px; background: transparent; color: {{c.ink}}; border: 2px solid {{c.ink}}; padding: 12px 24px; cursor: pointer;">Mostrar mais livros ({{restantes}})</button>
-      </sc-if>
-      <p style="margin: 0; font-size: 12px; color: {{c.muted}};">Acervo copiado da Biblioteca dos Camaradas em 4 de novembro de 2026. Textos em domínio público; leitura online pelo Projeto Gutenberg, Wikisource e Marxists Internet Archive.</p>
-    </section>
   </main>
 
   <footer style="background: #101010; color: #FFFAF0; border-top: 1px solid {{c.line}};">
@@ -206,10 +146,11 @@ footer>div{padding-left:16px !important;padding-right:16px !important}
         <a href="noticias.html" style="text-decoration: none;">Notícias</a>
         <a href="streaming.html" style="text-decoration: none;">Streaming</a>
         <a href="ferramentas.html" style="text-decoration: none;">Recursos</a>
-        <a href="cursos.html" style="text-decoration: none;">Academia</a>
+        <a href="academia.html" style="text-decoration: none;">Academia</a>
         <a href="politicos.html" style="text-decoration: none;">Wiki</a>
         <a href="dossies.html" style="text-decoration: none;">Dossiês</a>
         <a href="publicacoes.html" style="text-decoration: none;">Publicações</a>
+        <a href="arquivo.html" style="text-decoration: none;">Arquivo</a>
         <a href="index.html" style="text-decoration: none;">Início</a>
       </nav>
       <div style="display: flex; flex-direction: column; gap: 12px; align-content: start;">
@@ -239,7 +180,7 @@ class Component extends DCLogic {
       if (v === 'escuro' || v === 'claro') this.setState({ escuro: v === 'escuro' });
     } catch (e) {}
   }
-  cursos() { return [["Como construir o movimento estudantil na sua cidade", [], { descricao: "Do grêmio da escola à entidade municipal: como fundar ou reativar uma UMES, a lei que protege a organização estudantil, as pautas da cidade e a relação com a UBES e a UNE. Para secundaristas e grêmios.", meta: "7 módulos · leitura online · dados de novembro de 2026", link: "curso-movimento-estudantil.html", acao: "Começar o curso" }], ["Musculação gastando o mínimo", [], { descricao: "Como ganhar força e massa muscular com o peso do corpo, uma mochila e no máximo R$ 150 em equipamento: exercícios com progressões, programas prontos e alimentação barata. Para iniciantes e intermediários.", meta: "8 módulos · leitura online · preços de novembro de 2026", link: "curso-musculacao.html", acao: "Começar o curso" }],["Marxismo", ["comece", "marxismo"], { descricao: "Uma introdução às ideias de Marx e Engels: o método materialista, as classes sociais, como o capitalismo gera lucro e crises, o Estado e a revolução, e como o marxismo pensou o Brasil. Para iniciantes.", meta: "9 módulos · leitura online · plano de estudos de 12 semanas", link: "curso-marxismo.html", acao: "Começar o curso" }], ["Direitos dos trabalhadores", ["revolucao", "historia"]]]; }
+  cursos() { return [["Como construir o movimento estudantil na sua cidade", [], { descricao: "Do grêmio da escola à entidade municipal: como fundar ou reativar uma UMES, a lei que protege a organização estudantil, as pautas da cidade e a relação com a UBES e a UNE. Para secundaristas e grêmios.", meta: "7 módulos · leitura online · dados de novembro de 2026", link: "curso-movimento-estudantil.html", acao: "Começar o curso" }], ["Como organizar uma greve", [], { descricao: "Do problema no local de trabalho ao acordo assinado: o que a Lei de Greve exige, como construir a adesão, a assembleia, o piquete, o fundo de greve, a negociação e como proteger quem parou. Para trabalhadores e sindicalistas.", meta: "8 módulos · leitura online · legislação de novembro de 2026", link: "curso-greve.html", acao: "Começar o curso" }], ["Defesa pessoal", [], { descricao: "Como evitar a violência, sair de uma discussão sem brigar e, quando não houver outra saída, se defender para fugir: atenção, desescalada, legítima defesa, golpes simples, escapes e o que fazer depois. Para iniciantes.", meta: "8 módulos · leitura online · legislação de novembro de 2026", link: "curso-defesa-pessoal.html", acao: "Começar o curso" }], ["Musculação gastando o mínimo", [], { descricao: "Como ganhar força e massa muscular com o peso do corpo, uma mochila e no máximo R$ 150 em equipamento: exercícios com progressões, programas prontos e alimentação barata. Para iniciantes e intermediários.", meta: "8 módulos · leitura online · preços de novembro de 2026", link: "curso-musculacao.html", acao: "Começar o curso" }],["Marxismo", ["comece", "marxismo"], { descricao: "Uma introdução às ideias de Marx e Engels: o método materialista, as classes sociais, como o capitalismo gera lucro e crises, o Estado e a revolução, e como o marxismo pensou o Brasil. Para iniciantes.", meta: "9 módulos · leitura online · plano de estudos de 12 semanas", link: "curso-marxismo.html", acao: "Começar o curso" }], ["Direitos dos trabalhadores", ["revolucao", "historia"]]]; }
   escolas() { return [
     { nome: "Escult", orgao: "Ministério da Cultura", area: "Arte e cultura", link: "https://escult.cultura.gov.br/", descricao: "A escola do MinC: gestão de projetos culturais, curadoria em artes visuais, acessibilidade cultural, edição de vídeo, economia criativa e inteligência artificial na cultura." },
     { nome: "AEB Escola Virtual", orgao: "Agência Espacial Brasileira", area: "Ciência e espaço", link: "https://aebescolavirtual.aeb.gov.br/course/", descricao: "Astronomia e ciência espacial: foguetes, satélites e propulsão. Cursos sem tutoria, para fazer no seu ritmo, com certificado." },
@@ -271,7 +212,7 @@ class Component extends DCLogic {
       var n = ac.livros.filter(function (l) { return l.estantes.some(function (e) { return k[1].indexOf(e) >= 0; }); }).length;
       if (st.curso === k[0]) cursoAtual = k;
       var x = k[2] || {};
-      return { nome: k[0], nLivros: n, temLeituras: n > 0, descricao: x.descricao || '[Duas frases sobre o que o curso cobre e para quem ele é.]', meta: x.meta || ('[N] módulos · [N] aulas · [carga horária] · ' + n + ' leituras na biblioteca'), link: x.link || '#', acao: x.acao || 'Inscrever-se', verLeituras: function () { self.setState({ curso: k[0], estante: 'todas', q: '', limite: 12 }); } };
+      return { nome: k[0], nLivros: n, temLeituras: n > 0, descricao: x.descricao || '[Duas frases sobre o que o curso cobre e para quem ele é.]', meta: x.meta || ('[N] módulos · [N] aulas · [carga horária] · ' + n + ' leituras na biblioteca'), link: x.link || '#', leiturasLink: 'livraria.html?curso=' + encodeURIComponent(k[0]), acao: x.acao || 'Inscrever-se', verLeituras: function () { self.setState({ curso: k[0], estante: 'todas', q: '', limite: 12 }); } };
     });
     var palavras = norm(st.q).split(/\s+/).filter(Boolean);
     var base = ac.livros.filter(function (l) {
