@@ -1,5 +1,20 @@
 [
  {
+  "id": "2026-12-14-nana",
+  "titulo": "Nana",
+  "linha": "Haja",
+  "data": "2026-12-14T15:29:00",
+  "editoria": "Trabalho",
+  "tags": [
+   "Baha",
+   "Bnba",
+   "Hh"
+  ],
+  "autor": "Redação",
+  "foto": "",
+  "destaque": false
+ },
+ {
   "id": "2026-11-26-o-ganho-real-do-salario-minimo-agora-depende-de-cortar-gastos",
   "titulo": "O ganho real do salário mínimo agora depende de o governo cortar gastos",
   "linha": "A lei do ajuste fiscal colocou uma trava de 2% no artigo que segura o aumento do mínimo até 2030. O governo diz que nada muda, já a lei diz o contrário.",
@@ -15,19 +30,6 @@
   "autor": "David Carvalho",
   "foto": "https://outraspalavras.nyc3.cdn.digitaloceanspaces.com/media/2026/11/PHFWJBEV3RGCXHNYBL5PRXDR44.jpg",
   "destaque": true
- },
- {
-  "id": "2026-11-18-guerra-na-esquerda-ajuste-fiscal-e-o-que-vai-acontecer",
-  "titulo": " Guerra na Esquerda, Ajuste Fiscal e o que vai acontecer ",
-  "linha": "https://www.youtube.com/watch?v=XJLataMPe_s",
-  "data": "2026-11-18T12:41:00",
-  "editoria": "Trabalho",
-  "tags": [
-   "Opinião"
-  ],
-  "autor": "Redação",
-  "foto": "",
-  "destaque": false
  },
  {
   "id": "2026-11-15-morte-de-renee-good-dez-meses-depois-ninguem-foi-denunciado",
