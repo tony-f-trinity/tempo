@@ -9,7 +9,7 @@ ferramentas de tecnologia cívica. É um site estático, publicado no GitHub Pag
 |---|---|
 | [`site/`](site/) | O site (páginas, `js/`, `dados/`, `conteudo/`, imagens) e o editor local (`site/editor/`). Veja [site/README.md](site/README.md). |
 | [`motor-imagens/`](motor-imagens/) | Código em Rust do motor do Gerador de imagens. Compilado, vai para `site/js/motor/`. Veja [motor-imagens/README.md](motor-imagens/README.md). |
-| [`.github/workflows/`](.github/workflows/) | Publicação automática no GitHub Pages. |
+| [`.github/workflows/`](.github/workflows/) | Publicação automática no GitHub Pages e aplicação das propostas aprovadas do editor público. |
 | `LEIA-ME.md`, `tempocontinuum.code-workspace` | Guia e espaço de trabalho do VS Code. |
 
 ## Publicação no GitHub Pages
@@ -22,7 +22,8 @@ ferramentas de tecnologia cívica. É um site estático, publicado no GitHub Pag
    então ele funciona nesse subcaminho sem ajustes.
 
 No GitHub Pages, o editor de matérias (`site/editor/`) funciona em **modo público**: não grava nada e transforma
-cada mudança num pull request, que a equipe revisa (ver [site/README.md](site/README.md)). Para gravar direto, use o
+cada mudança numa issue no GitHub; quando a equipe põe o rótulo `aprovar`, a Action
+[`propostas.yml`](.github/workflows/propostas.yml) grava e publica (ver [site/README.md](site/README.md)). Para gravar direto, use o
 editor local, com o servidor (`site/scripts/servidor.py`), e publique com um push.
 
 ## Rodar no computador

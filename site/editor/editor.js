@@ -33,8 +33,8 @@
   // Endereço público do site (GitHub Pages): vai no rodapé e no QR code das imagens para redes
   var SITE_PUBLICO = 'https://tony-f-trinity.github.io/tempo/';
   // Editor público: o mesmo editor, publicado junto com o site (GitHub Pages), sem servidor. Lê os itens dos arquivos do
-  // site e, em vez de gravar, abre o GitHub com a mudança pronta: quem não é do repositório ganha uma cópia (fork) e
-  // abre um pull request, que a equipe revisa antes de ir ao ar. Ligado pelo scripts/publicar.py, que marca
+  // site e, em vez de gravar, abre uma issue no GitHub com a mudança pronta (qualquer conta pode abrir, sem fork). A
+  // equipe revisa e põe o rótulo "aprovar": a Action .github/workflows/propostas.yml grava e publica. Ligado pelo scripts/publicar.py, que marca
   // window.TC_EDITOR_PUBLICO na cópia publicada; para testar no computador, abra editor/?publico=1.
   var PUBLICO = !!window.TC_EDITOR_PUBLICO || /[?&]publico=1(&|$)/.test(location.search);
   var GITHUB = { repo: 'tony-f-trinity/tempo', ramo: 'main', pasta: 'site/conteudo' };
@@ -149,7 +149,7 @@
         return r.text().then(function (t) { return { id: id, formato: 'md', texto: t }; });
       });
     }
-    if (rota === 'imagem' || rota === 'imagens') return Promise.reject(new Error('no editor público não dá para enviar imagens. Use o link de uma imagem já publicada na internet.'));
+    if (rota === 'imagem' || rota === 'imagens') return Promise.reject(new Error('no editor público não dá para enviar imagens. Use o link de uma imagem já publicada na internet ou, ao enviar a matéria, arraste a foto para a issue no GitHub.'));
     return Promise.reject(new Error('isto só funciona no editor da equipe.'));
   }
 
@@ -179,7 +179,7 @@
     var dlg = $('github-dlg');
     if (!dlg) { dlg = h('dialog', { id: 'github-dlg', class: 'galeria github-dlg' }); document.body.appendChild(dlg); }
     dlg.innerHTML = '';
-    var area = texto ? h('textarea', { readonly: true, rows: 8, value: texto, 'aria-label': 'Texto do arquivo' }) : null;
+    var area = texto ? h('textarea', { readonly: true, rows: 8, value: texto, 'aria-label': 'Texto da proposta' }) : null;
     // O aviso comum ficaria atrás da janela: a confirmação aparece aqui dentro
     var situacao = h('p', { class: 'github-situacao', role: 'status' });
     var copiar = function () {
@@ -200,42 +200,67 @@
         h('ol', null, passos.map(function (p) { return h('li', null, p); })),
         h('div', { class: 'github-acoes' }, texto ? h('button', { type: 'button', class: 'botao', onclick: copiar }, 'Copiar o texto') : null, abrirGh),
         situacao,
-        h('p', { class: 'dica' }, 'Você precisa de uma conta no GitHub (é de graça). Nada vai ao ar antes de a equipe do Tempo Continuum revisar. Se o GitHub perguntar, aceite criar uma cópia do repositório ("fork").'),
-        area ? h('details', null, h('summary', null, 'Ver o texto do arquivo'), area) : null)
+        h('p', { class: 'dica' }, 'Você precisa de uma conta no GitHub (é de graça). A proposta vira uma "issue" pública no repositório do site; nada vai ao ar antes de a equipe do Tempo Continuum revisar.'),
+        area ? h('details', null, h('summary', null, 'Ver o texto da proposta'), area) : null)
     ]);
     if (!dlg.open) dlg.showModal();
   }
 
-  function proporNoGitHub(a, texto) {
-    var novoItem = !a.id, id = a.id || idNovoPublico(a.tipo, texto);
-    var base = 'https://github.com/' + GITHUB.repo, pasta = GITHUB.pasta + '/' + a.tipo;
-    var urlNova = base + '/new/' + GITHUB.ramo + '/' + pasta + '?filename=' + encodeURIComponent(id + '.md');
-    var cheia = urlNova + '&value=' + encodeURIComponent(texto);
-    var botaoGh = '"Commit changes…" (ou "Propose changes")';
-    if (novoItem && cheia.length <= MAX_URL_GITHUB) {
-      dialogoGitHub('Enviar para revisão', 'O GitHub vai abrir com o arquivo ' + id + '.md já preenchido.', [
-        'Clique em "Abrir no GitHub" e entre com a sua conta.',
-        'Confira o texto e clique em ' + botaoGh + '.',
-        'Na tela seguinte, clique em "Create pull request". Se quiser, deixe ali um recado para a revisão (fontes, contato).'
+  // A proposta vai como issue (qualquer conta do GitHub pode abrir, sem fork). O comentário tc-proposta diz à
+  // Action .github/workflows/propostas.yml o que fazer quando a equipe marcar a issue com o rótulo "aprovar".
+  var NOMES_TIPO = { noticias: 'notícia', politicos: 'ficha', votacoes: 'votação', videos: 'vídeo', curtos: 'curto',
+    dossies: 'dossiê', metadossies: 'metadossiê', casos: 'caso', publicacoes: 'publicação', arquivo: 'link do Arquivo' };
+  function cercaPara(texto) {
+    var maior = 0; (String(texto).match(/`+/g) || []).forEach(function (r) { maior = Math.max(maior, r.length); });
+    return new Array(Math.max(4, maior + 1) + 1).join('`');
+  }
+  function corpoProposta(acao, tipo, id, novo, texto) {
+    var arq = '`conteudo/' + tipo + '/' + id + '.md`';
+    var linhas = ['<!-- tc-proposta ' + JSON.stringify({ acao: acao, tipo: tipo, id: id, novo: !!novo }) + ' -->'];
+    if (acao === 'apagar') {
+      linhas.push('**Pedido de remoção** do arquivo ' + arq + '.', '', '**Motivo:** (explique aqui por que tirar do site)');
+      return linhas.join('\n');
+    }
+    var cerca = cercaPara(texto);
+    linhas.push('**Proposta para o site** (' + (NOMES_TIPO[tipo] || tipo) + ') · arquivo ' + arq, '',
+      '**Recado para a revisão** (opcional): fontes, contato, o que mudou.', '');
+    if (tipo === 'noticias') linhas.push('_Para mandar a foto da matéria, arraste a imagem para esta caixa, aqui em cima do texto._', '');
+    linhas.push(cerca + 'markdown', String(texto).replace(/\s+$/, ''), cerca);
+    return linhas.join('\n');
+  }
+  function urlIssue(titulo, corpo) {
+    return 'https://github.com/' + GITHUB.repo + '/issues/new?title=' + encodeURIComponent(titulo) +
+      (corpo != null ? '&body=' + encodeURIComponent(corpo) : '');
+  }
+  function abrirProposta(acao, a, id, nome, texto) {
+    var rotulo = acao === 'apagar' ? 'Remoção' : (a.id ? 'Correção' : 'Proposta');
+    var titulo = rotulo + ': ' + (nome || id);
+    var corpo = corpoProposta(acao, a.tipo, id, !a.id, texto);
+    var cheia = urlIssue(titulo, corpo);
+    var fim = acao === 'apagar' ? 'Escreva o motivo no lugar indicado e clique em "Create" (ou "Submit new issue").'
+      : 'Confira, deixe um recado se quiser e clique em "Create" (ou "Submit new issue").';
+    if (cheia.length <= MAX_URL_GITHUB) {
+      dialogoGitHub(acao === 'apagar' ? 'Propor a remoção' : 'Enviar para revisão', 'O GitHub vai abrir com a proposta já preenchida.', [
+        'Clique em "Abrir no GitHub" e entre com a sua conta.', fim,
+        'Pronto. A equipe revisa e, se aprovar, o site é atualizado sozinho. Você acompanha tudo pela issue.'
       ], cheia, null);
       return;
     }
-    dialogoGitHub('Enviar para revisão', novoItem
-      ? 'O texto é longo demais para ir pelo link: copie e cole no GitHub. O arquivo vai se chamar ' + id + '.md.'
-      : 'Você vai substituir o arquivo ' + id + '.md pelo texto do editor.', [
+    dialogoGitHub('Enviar para revisão', 'O texto é longo demais para ir pelo link: copie e cole no GitHub.', [
       'Clique em "Copiar o texto".',
       'Clique em "Abrir no GitHub" e entre com a sua conta.',
-      novoItem ? 'Clique na área de texto e cole (Ctrl+V).' : 'Clique na área de texto, selecione tudo (Ctrl+A) e cole por cima (Ctrl+V).',
-      'Clique em ' + botaoGh + ' e, na tela seguinte, em "Create pull request". Se quiser, explique ali o que mudou.'
-    ], novoItem ? urlNova : base + '/edit/' + GITHUB.ramo + '/' + pasta + '/' + id + '.md', texto);
+      'Clique na caixa de descrição ("Add a description") e cole (Ctrl+V).', fim
+    ], urlIssue(titulo, null), corpo);
   }
 
-  function proporApagar(a, nome) {
-    dialogoGitHub('Propor a remoção', 'Você vai propor tirar do site ' + nome + '.', [
-      'Clique em "Abrir no GitHub" e entre com a sua conta.',
-      'Clique em "Commit changes…" (ou "Propose changes").',
-      'Na tela seguinte, clique em "Create pull request" e explique o motivo.'
-    ], 'https://github.com/' + GITHUB.repo + '/delete/' + GITHUB.ramo + '/' + GITHUB.pasta + '/' + a.tipo + '/' + a.id + '.md', null);
+  function proporNoGitHub(a, texto) {
+    var id = a.id || idNovoPublico(a.tipo, texto), d = TCMarkdown.ler(texto).dados;
+    abrirProposta('salvar', a, id, d.titulo || d.nome || d.sigla, texto);
+  }
+
+  function proporApagar(a) {
+    var m = a.m || {};
+    abrirProposta('apagar', a, a.id, m.titulo || m.nome || m.sigla, null);
   }
 
   var temporizador = null;
@@ -657,7 +682,7 @@
       : a.tipo === 'casos' ? 'o caso "' + (a.m.titulo || a.id) + '"'
       : a.tipo === 'dossies' ? 'o dossiê "' + (a.m.titulo || a.id) + '" (e o PDF dele, se houver)'
       : a.tipo === 'publicacoes' ? (a.m.tipo === 'revista' ? 'a revista "' : 'o livro "') + (a.m.titulo || a.id) + '"' : 'a ficha de ' + (a.m.nome || a.id);
-    if (PUBLICO) { proporApagar(a, nome); return; }
+    if (PUBLICO) { proporApagar(a); return; }
     if (!confirm('Apagar ' + nome + '? O arquivo será removido da pasta conteudo e sai do site. Links já compartilhados param de funcionar.')) return;
     api('apagar', { corpo: { tipo: a.tipo, id: a.id } }).then(function () {
       aviso('Apagado.');
@@ -861,7 +886,7 @@
     function desenhar() {
       previa.innerHTML = '';
       if (m[chave]) previa.appendChild(h('img', { src: /^https?:/.test(m[chave]) ? m[chave] : '../' + TCMarkdown.caminhoImagem(m[chave]), alt: '', referrerpolicy: 'no-referrer' }));
-      else previa.textContent = PUBLICO ? 'Sem foto · use o link de uma imagem' : 'Sem foto · arraste uma imagem aqui';
+      else previa.textContent = PUBLICO ? 'Sem foto · use um link ou anexe a foto na issue' : 'Sem foto · arraste uma imagem aqui';
       caminho.textContent = m[chave] || '';
       remover.hidden = !m[chave];
     }

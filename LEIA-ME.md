@@ -47,7 +47,8 @@ python scripts/servidor.py
 ## Publicar
 Faça commit e push no `main`. O GitHub Actions monta o site com `site/scripts/publicar.py` e publica no GitHub
 Pages (é preciso escolher, uma vez, **Settings › Pages › Source = "GitHub Actions"**). O editor (`site/editor/`) vai
-junto, em modo público: lá ele não grava nada e transforma cada mudança numa proposta (pull request) no GitHub.
+junto, em modo público: lá ele não grava nada e transforma cada mudança numa proposta (issue) no GitHub. Para
+aprovar uma proposta, ponha nela o rótulo `aprovar` (detalhes em `site/README.md`).
 
 ## Histórico antigo
 O histórico completo do site e os ramos antigos (como `remover-ficticio-subtags`, do PR #12) estão em

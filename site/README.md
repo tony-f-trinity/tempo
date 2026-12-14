@@ -12,19 +12,23 @@ O botão **Arquivo Markdown** mostra e permite editar o arquivo inteiro, como el
 
 ## Editor público: matérias e correções enviadas por qualquer pessoa
 
-O editor (pasta `editor/`) também é publicado com o site, em **modo público** (`scripts/publicar.py` liga o modo na cópia publicada). Ele é o mesmo editor da equipe, com as mesmas telas, mas não grava nada: lê os itens dos arquivos do site e, no botão **Enviar para revisão**, abre o GitHub com a mudança pronta. Quem não é do repositório ganha do próprio GitHub uma cópia (fork) e abre um **pull request**. Nada vai ao ar sozinho.
+O editor (pasta `editor/`) também é publicado com o site, em **modo público** (`scripts/publicar.py` liga o modo na cópia publicada). É o mesmo editor da equipe, com as mesmas telas, mas não grava nada: lê os itens dos arquivos do site e, no botão **Enviar para revisão**, abre uma **issue** no GitHub com a proposta pronta. Basta uma conta no GitHub; não precisa de fork nem de pull request. Nada vai ao ar sozinho.
 
-- Entradas no site: "Propor uma matéria" em Notícias e no fim de cada matéria (abre `editor/#noticias/novo`) e "Propor correção" em cada matéria (abre a matéria no editor).
-- No modo público não há envio de imagens (só foto por link), PDF de dossiês, importação do e-Cidadania, Gerador de imagens nem Mapas do Movimento. "Apagar" vira "Propor remoção".
-- Matéria nova e curta vai preenchida pelo link. Texto longo e correções de itens que já existem vão por copiar e colar: o editor mostra o passo a passo.
+- Entradas no site: "Editor" no menu e no rodapé, "Propor uma matéria" em Notícias e no fim de cada matéria (abre `editor/#noticias/novo`) e "Propor correção" em cada matéria (abre a matéria no editor).
+- A issue traz um marcador escondido (`<!-- tc-proposta {...} -->`, com o tipo, o endereço do arquivo e se é novo) e o arquivo Markdown inteiro num bloco ` ````markdown `. "Propor remoção" abre uma issue só com o marcador e o motivo.
+- Texto curto vai preenchido pelo link. Texto longo vai por copiar e colar na caixa da issue: o editor mostra o passo a passo.
+- Foto de matéria: quem propõe pode arrastar a imagem para a caixa da issue. Se o campo `foto` estiver vazio, a primeira imagem anexada vira a foto da matéria (é baixada para `imagens/materias/`). Imagens anexadas dentro do texto também são baixadas.
+- No modo público não há envio de imagens pelo editor, PDF de dossiês, importação do e-Cidadania, Gerador de imagens nem Mapas do Movimento.
 - Para testar o modo público no computador: `http://localhost:8000/editor/?publico=1`.
 
-Para revisar: abra a aba **Pull requests** do repositório no GitHub, confira as mudanças em **Files changed**, comente ou peça ajustes se precisar, e clique em **Merge** para publicar (o workflow publica o site) ou em **Close** para recusar. Antes de aceitar:
+**Para revisar:** abra a aba **Issues** do repositório no GitHub e leia a proposta. Se precisar de ajuste (data da publicação, `destaque`, um erro no texto), edite a própria issue (menu `…` › **Edit**) ou peça a quem enviou. Para publicar, ponha o rótulo **`aprovar`**: a Action `.github/workflows/propostas.yml` (na raiz do repositório) grava o arquivo, refaz os índices, faz o commit no `main` com quem propôs como autor, publica o site, comenta na issue e a fecha. Para recusar, feche a issue com um comentário.
 
-- confira que o pull request só mexe em `site/conteudo/` (uma proposta pode alterar qualquer arquivo do repositório, inclusive scripts e o workflow);
-- ajuste a data no cabeçalho, se quiser que ela seja a da publicação, e marque `destaque` se for o caso.
+- Vale o texto da issue no momento em que o rótulo é posto: aprove logo depois de ler (e confira se ela não foi editada depois, no "edited" do topo).
+- A Action só escreve em `site/conteudo/<tipo>/<id>.md` (e em `site/imagens/materias/`), confere o tipo e o endereço do arquivo e não sobrescreve uma matéria existente com uma proposta de matéria nova (o novo arquivo ganha `-2`). Uma correção só é aplicada se o arquivo ainda existir.
+- Se algo der errado (texto cortado ao colar, imagem que não baixa), a Action explica numa resposta na issue e tira o rótulo; corrija a issue e ponha `aprovar` de novo.
+- Só quem tem permissão de triagem ou escrita no repositório consegue pôr rótulos: é isso que impede alguém de aprovar a própria proposta.
 
-O repositório, o ramo e a pasta usados nos links ficam em `GITHUB`, no começo de `editor/editor.js`.
+Uma vez só, no GitHub: crie o rótulo `aprovar` (**Issues › Labels › New label**) e confira que as Issues estão ligadas (**Settings › General › Features › Issues**). O repositório usado nos links fica em `GITHUB`, no começo de `editor/editor.js`.
 
 ## Onde fica cada coisa
 

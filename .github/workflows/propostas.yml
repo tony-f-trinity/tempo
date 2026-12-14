@@ -1,0 +1,63 @@
+# Propostas do editor público: quem visita o site abre uma issue pelo editor (site/editor/ no GitHub Pages).
+# Quando alguém da equipe põe o rótulo "aprovar" na issue, esta Action grava o arquivo em site/conteudo/,
+# refaz os índices, faz o commit no main (com quem propôs como autor), publica o site e fecha a issue.
+# Só quem tem permissão de triagem ou escrita no repositório consegue pôr rótulos: é isso que protege o site.
+# Requer (uma vez): criar o rótulo "aprovar" em Issues > Labels.
+name: Propostas do editor público
+
+on:
+  issues:
+    types: [labeled]
+
+permissions:
+  contents: write
+  issues: write
+  actions: write
+
+concurrency:
+  group: propostas
+  cancel-in-progress: false
+
+jobs:
+  aplicar:
+    if: github.event.label.name == 'aprovar' && contains(github.event.issue.body, 'tc-proposta')
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ISSUE: ${{ github.event.issue.number }}
+      AUTOR_LOGIN: ${{ github.event.issue.user.login }}
+      AUTOR_ID: ${{ github.event.issue.user.id }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Aplicar a proposta
+        run: python3 .github/scripts/aplicar_proposta.py
+      - name: Refazer os índices
+        run: python3 site/scripts/gerar-indice.py
+      - name: Commit e push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A site/conteudo site/imagens/materias site/dados
+          if git diff --cached --quiet; then
+            echo "Nada mudou: o site já estava igual à proposta." > "$RUNNER_TEMP/resposta.md"
+            exit 0
+          fi
+          git commit -q --author="$AUTOR_LOGIN <$AUTOR_ID+$AUTOR_LOGIN@users.noreply.github.com>" -F "$RUNNER_TEMP/mensagem.txt"
+          git pull -q --rebase origin main
+          git push -q origin HEAD:main
+      # Pushes feitos com o token da Action não disparam outras Actions: a publicação é chamada aqui
+      - name: Publicar o site
+        run: gh workflow run publicar-site.yml --ref main --repo "$GITHUB_REPOSITORY"
+      - name: Responder e fechar a issue
+        run: |
+          gh issue comment "$ISSUE" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/resposta.md"
+          gh issue close "$ISSUE" --repo "$GITHUB_REPOSITORY" --reason completed
+      - name: Avisar do problema
+        if: failure()
+        run: |
+          [ -s "$RUNNER_TEMP/resposta.md" ] || printf 'Não consegui aplicar esta proposta (erro na Action: %s/%s/actions/runs/%s). Ponha o rótulo `aprovar` de novo para tentar outra vez.\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" > "$RUNNER_TEMP/resposta.md"
+          gh issue comment "$ISSUE" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/resposta.md"
+          gh issue edit "$ISSUE" --repo "$GITHUB_REPOSITORY" --remove-label aprovar
