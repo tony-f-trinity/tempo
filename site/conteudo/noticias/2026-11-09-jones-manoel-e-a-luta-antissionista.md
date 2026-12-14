@@ -1,5 +1,5 @@
 ---
-titulo: "Jones Manoel e a luta antissionista: da defesa da Palestina à proposta de criminalizar o sionismo"
+titulo: "Jones Manoel (PSoL) e a luta antissionista: da defesa da Palestina à proposta de criminalizar o sionismo"
 linha: "Deputado federal eleito pelo PSOL promete levar ao Congresso, a partir de 2027, um debate que trava há anos nas redes, nos livros e nos debates públicos"
 data: "2026-11-09T22:30:00"
 editoria: "Política"
