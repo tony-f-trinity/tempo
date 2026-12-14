@@ -6,7 +6,7 @@
    Dossiê e meta-dossiê também ficam ligados quando o dossiê está na lista "dossies" do meta-dossiê.
    Hierarquia (do menor para o maior): matéria < caso < dossiê < meta-dossiê. Cada página mostra uma caixa só para
    os itens maiores ligados a ela; os menores aparecem nas "Fontes no Tempo Continuum".
-   Usado pelas páginas (materia.html, dossie.html, caso.html) e pelo editor (admin/editor.js). */
+   Usado pelas páginas (materia.html, dossie.html, caso.html) e pelo editor (editor/editor.js). */
 (function () {
   'use strict';
 

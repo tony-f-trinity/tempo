@@ -6,6 +6,7 @@
      titulo: "..."
      data: "2026-11-05T22:24:00"
      editado: "2026-11-06T09:10:00"     (opcional: última edição, mostrada como "Atualizada em …")
+     resumo: "..."                      (opcional: resumo/abstract, mostrado abaixo da foto principal)
      tags: ["trabalho", "violência/contra indígenas"]
      ...
      ---
@@ -26,7 +27,7 @@
    Dossiê (conteudo/dossies/<id>.md): cabeçalho parecido com o da matéria (titulo, linha, data, autor, capa, tags…);
    no texto, cada "## Título" abre um capítulo.
 
-   Usado pelas páginas (materia.html, ficha.html, dossie.html) e pelo editor (admin/). */
+   Usado pelas páginas (materia.html, ficha.html, dossie.html) e pelo editor (editor/). */
 (function () {
   'use strict';
 
@@ -210,7 +211,8 @@
   // Matérias
   // =========================================================================
   // "editado" (opcional): data e hora da última edição, mostrada na matéria como "Atualizada em …"
-  var ORDEM_MATERIA = ['titulo', 'linha', 'data', 'editado', 'editoria', 'tags', 'autor', 'foto', 'legenda', 'credito', 'destaque'];
+  // "resumo" (opcional): o resumo (abstract) da matéria, mostrado logo abaixo da foto principal
+  var ORDEM_MATERIA = ['titulo', 'linha', 'data', 'editado', 'editoria', 'tags', 'autor', 'foto', 'legenda', 'credito', 'resumo', 'destaque'];
 
   function lerMateria(texto) {
     var r = ler(texto), m = r.dados;
@@ -226,6 +228,7 @@
       if (k === 'tags') dados.tags = (m.tags || []).filter(Boolean);
       else if (k === 'destaque') dados.destaque = !!m.destaque;
       else if (k === 'editado') { if (m.editado) dados.editado = String(m.editado); }   // só grava se houver
+      else if (k === 'resumo') { if (String(m.resumo || '').trim()) dados.resumo = String(m.resumo).trim(); }   // idem
       else dados[k] = m[k] == null ? '' : String(m[k]);
     });
     return escrever(dados, m.corpo || '', ORDEM_MATERIA);

@@ -144,6 +144,13 @@ footer>div{padding-left:16px !important;padding-right:16px !important}
           </figure>
         </sc-if>
 
+        <sc-if value="{{m.temResumo}}" hint-placeholder-val="{{false}}">
+          <section aria-label="Resumo" style="display: flex; flex-direction: column; gap: 10px; padding: 16px 18px; background: {{c.surface}}; border-left: 4px solid #556A2F;">
+            <h2 style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: {{c.muted}};">Resumo</h2>
+            <sc-for list="{{m.resumo}}" as="rp" hint-placeholder-count="1"><p style="margin: 0; font-size: 1.02rem; line-height: 1.6;">{{rp.t}}</p></sc-for>
+          </section>
+        </sc-if>
+
         <div class="tc-corpo" style="display: flex; flex-direction: column; gap: 18px; font-size: 1.08rem; line-height: 1.7;">
           <sc-for list="{{blocos}}" as="b" hint-placeholder-count="4">
             <sc-if value="{{b.h2}}" hint-placeholder-val="{{false}}"><h2 style="margin: 12px 0 0; font-size: 1.5rem; line-height: 1.2;"><sc-for list="{{b.segs}}" as="g" hint-placeholder-count="1"><sc-if value="{{g.link}}" hint-placeholder-val="{{false}}"><a href="{{g.href}}" target="{{g.alvo}}" rel="noopener noreferrer" style="text-underline-offset: 3px;">{{g.t}}</a></sc-if><sc-if value="{{g.forte}}" hint-placeholder-val="{{false}}"><strong style="font-weight: 500; background: {{c.surface}}; padding: 0 2px;">{{g.t}}</strong></sc-if><sc-if value="{{g.enfase}}" hint-placeholder-val="{{false}}"><em>{{g.t}}</em></sc-if><sc-if value="{{g.simples}}" hint-placeholder-val="{{true}}">{{g.t}}</sc-if></sc-for></h2></sc-if>
@@ -179,7 +186,14 @@ footer>div{padding-left:16px !important;padding-right:16px !important}
           </section>
         </sc-if>
       </article>
-      <a href="noticias.html" style="align-self: flex-start; text-decoration: none; border: 2px solid {{c.ink}}; padding: 12px 20px; font-size: 14px;">← Todas as notícias</a>
+      <aside class="tc-nao-imprimir" aria-label="Propor correção" style="display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; padding: 14px 16px; border: 1.5px dashed {{c.line}}; font-size: 15px; line-height: 1.45;">
+        <p style="margin: 0; flex: 1 1 280px;">Viu um erro ou tem algo a acrescentar? Proponha uma correção no editor. Ela só entra no ar depois de revisada pela equipe.</p>
+        <a href="{{urlCorrecao}}" style="text-decoration: none; border: 2px solid {{c.ink}}; padding: 8px 14px; font-size: 14px; white-space: nowrap;">Propor correção</a>
+      </aside>
+      <div style="display: flex; flex-wrap: wrap; gap: 12px;">
+        <a href="noticias.html" style="text-decoration: none; border: 2px solid {{c.ink}}; padding: 12px 20px; font-size: 14px;">← Todas as notícias</a>
+        <a href="editor/#noticias/novo" class="tc-nao-imprimir" style="text-decoration: none; border: 2px solid #556A2F; padding: 12px 20px; font-size: 14px;">Propor uma matéria</a>
+      </div>
     </sc-if>
   </main>
 
@@ -272,11 +286,14 @@ class Component extends DCLogic {
     // Só mostra a última edição se ela for posterior à publicação
     var editado = mat && mat.editado && String(mat.editado) > String(mat.data || '') ? String(mat.editado) : '';
     var rel = function (u) { u = String(u || '').trim(); return /^https?:/i.test(u) ? u : u.replace(/^\/+/, '').replace(/^tempocontinuum\//, ''); };
+    // Resumo (abstract): parágrafos separados por linha em branco
+    var resumoPars = String(mat && mat.resumo || '').trim().split(/\n\s*\n/).map(function (p) { return { t: p.replace(/\s*\n\s*/g, ' ').trim() }; }).filter(function (p) { return p.t; });
     var m = mat ? {
       titulo: mat.titulo || '', linha: mat.linha || '', temLinha: !!mat.linha, editoria: mat.editoria || 'Notícia',
       dataTexto: fmt(mat.data), autor: mat.autor || '', temAutor: !!mat.autor,
       temEditado: !!editado, editadoTexto: fmtHora(editado), editadoIso: editado,
-      foto: rel(mat.foto), temFoto: !!mat.foto, legenda: mat.legenda || '', credito: mat.credito || '', temCredito: !!mat.credito
+      foto: rel(mat.foto), temFoto: !!mat.foto, legenda: mat.legenda || '', credito: mat.credito || '', temCredito: !!mat.credito,
+      resumo: resumoPars, temResumo: resumoPars.length > 0
     } : {};
     var tags = (mat && mat.tags || []).map(function (t) {
       return { nome: TCTags.rotulo(t), ir: function () { try { window.localStorage.setItem('tc-busca-tag', TCTags.limpa(t)); } catch (e) {} } };
@@ -306,7 +323,8 @@ class Component extends DCLogic {
         try { window.localStorage.setItem('tc-tema', novo ? 'escuro' : 'claro'); } catch (e) {}
       },
       carregando: st.status === 'carregando', naoEncontrada: st.status === 'erro', temMateria: st.status === 'ok' && !!mat,
-      m: m, blocos: mat ? TCMarkdown.blocos(mat.corpo) : [], tags: tags, temTags: tags.length > 0
+      m: m, blocos: mat ? TCMarkdown.blocos(mat.corpo) : [], tags: tags, temTags: tags.length > 0,
+      urlCorrecao: mat ? 'editor/#noticias/' + encodeURIComponent(mat.id) : ''
     });
   }
 }

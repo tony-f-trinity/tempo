@@ -32,6 +32,13 @@
   ];
   // Endereço público do site (GitHub Pages): vai no rodapé e no QR code das imagens para redes
   var SITE_PUBLICO = 'https://tony-f-trinity.github.io/tempo/';
+  // Editor público: o mesmo editor, publicado junto com o site (GitHub Pages), sem servidor. Lê os itens dos arquivos do
+  // site e, em vez de gravar, abre o GitHub com a mudança pronta: quem não é do repositório ganha uma cópia (fork) e
+  // abre um pull request, que a equipe revisa antes de ir ao ar. Ligado pelo scripts/publicar.py, que marca
+  // window.TC_EDITOR_PUBLICO na cópia publicada; para testar no computador, abra editor/?publico=1.
+  var PUBLICO = !!window.TC_EDITOR_PUBLICO || /[?&]publico=1(&|$)/.test(location.search);
+  var GITHUB = { repo: 'tony-f-trinity/tempo', ramo: 'main', pasta: 'site/conteudo' };
+  var MAX_URL_GITHUB = 7500;   // acima disso o texto não vai pelo link: a pessoa copia e cola
   var COLECAO = {};
   GRUPOS.forEach(function (g) { g.tipos.forEach(function (x) { COLECAO[x[0]] = { nome: x[1], um: x[2], varios: x[3] }; }); });
   function contagemTexto(tipo, n) { var c = COLECAO[tipo]; return n == null ? '…' : n + ' ' + (n === 1 ? c.um : c.varios); }
@@ -96,6 +103,7 @@
   }
 
   function api(url, opcoes) {
+    if (PUBLICO) return apiPublica(url);
     opcoes = opcoes || {};
     var cab = Object.assign({ 'X-TC-Editor': '1' }, opcoes.headers || {});
     var corpo = opcoes.corpo;
@@ -110,6 +118,124 @@
           return j;
         });
       }, function () { throw new Error('não consegui falar com o servidor. Ele está rodando (python scripts/servidor.py)?'); });
+  }
+
+  // ---- Modo público: as mesmas respostas do servidor, tiradas dos arquivos do site
+  function apiPublica(url) {
+    var u = new URL(url, 'http://x/'), rota = u.pathname.slice(1), tipo = u.searchParams.get('tipo') || '';
+    if (rota === 'itens') {
+      return fetch('../dados/' + tipo + '.json', { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; })
+        .then(function (lista) {
+          // publicacoes.json vem separado em { livros: [...], revistas: [...] }
+          if (lista && !Array.isArray(lista)) lista = [].concat(lista.livros || [], lista.revistas || []);
+          var itens = (Array.isArray(lista) ? lista : []).filter(function (d) { return d && d.id; }).map(function (d) {
+            var detalhe = d.editoria || d.criador || [d.cargo_curto, d.partido].filter(Boolean).join(' · ') ||
+              [d.status, d.etapa].filter(Boolean).join(' · ') || d.sigla || '';
+            return { id: d.id, titulo: String(d.titulo || d.nome || d.sigla || '(sem título)'),
+              data: String(d.data || d.atualizado || d.aberto || d.arquivado || d.ano || ''), editoria: String(detalhe),
+              destaque: d.destaque === true, imagem: d.foto || d.capa || '', formato: 'md' };
+          });
+          itens.sort(tipo === 'politicos'
+            ? function (a, b) { return a.titulo.localeCompare(b.titulo, 'pt-BR'); }
+            : function (a, b) { return a.data < b.data ? 1 : a.data > b.data ? -1 : 0; });
+          return { itens: itens };
+        });
+    }
+    if (rota === 'item') {
+      var id = u.searchParams.get('id') || '';
+      return fetch('../conteudo/' + tipo + '/' + encodeURIComponent(id) + '.md', { cache: 'no-store' }).then(function (r) {
+        if (!r.ok) throw new Error('não encontrei esse item no site');
+        return r.text().then(function (t) { return { id: id, formato: 'md', texto: t }; });
+      });
+    }
+    if (rota === 'imagem' || rota === 'imagens') return Promise.reject(new Error('no editor público não dá para enviar imagens. Use o link de uma imagem já publicada na internet.'));
+    return Promise.reject(new Error('isto só funciona no editor da equipe.'));
+  }
+
+  function slugPublico(texto, limite) {
+    return String(texto || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, limite).replace(/-+$/, '');
+  }
+  // Endereço de um item novo: a mesma regra do servidor (api_salvar em scripts/servidor.py)
+  function idNovoPublico(tipo, texto) {
+    var d = TCMarkdown.ler(texto).dados, base;
+    if (tipo === 'noticias') base = String(d.data || '').slice(0, 10) + '-' + slugPublico(d.titulo, 60);
+    else if (tipo === 'dossies' || tipo === 'metadossies' || tipo === 'casos') base = slugPublico(d.titulo, 70);
+    else if (tipo === 'videos' || tipo === 'curtos' || tipo === 'arquivo') base = slugPublico(d.titulo, 60);
+    else if (tipo === 'publicacoes') base = slugPublico(d.tipo === 'revista' ? d.titulo + ' ' + (d.edicao || '') : d.titulo, 70);
+    else if (tipo === 'votacoes') base = slugPublico(d.sigla || d.titulo, 60) || 'consulta-' + d.ecidadania_id;
+    else base = slugPublico(d.nome, 80);
+    base = base.replace(/^-+|-+$/g, '') || 'item';
+    var usados = {};
+    estado.itens.forEach(function (i) { usados[i.id] = true; });
+    var id = base, n = 2;
+    while (usados[id]) { id = base + '-' + n; n++; }
+    return id;
+  }
+
+  // Janela com o passo a passo para terminar a proposta no GitHub
+  function dialogoGitHub(titulo, intro, passos, url, texto) {
+    var dlg = $('github-dlg');
+    if (!dlg) { dlg = h('dialog', { id: 'github-dlg', class: 'galeria github-dlg' }); document.body.appendChild(dlg); }
+    dlg.innerHTML = '';
+    var area = texto ? h('textarea', { readonly: true, rows: 8, value: texto, 'aria-label': 'Texto do arquivo' }) : null;
+    // O aviso comum ficaria atrás da janela: a confirmação aparece aqui dentro
+    var situacao = h('p', { class: 'github-situacao', role: 'status' });
+    var copiar = function () {
+      var feito = function () { situacao.textContent = 'Texto copiado. Agora abra o GitHub.'; };
+      var manual = function () {
+        area.parentNode.open = true; area.focus(); area.select();
+        try { if (document.execCommand('copy')) { feito(); return; } } catch (e) {}
+        situacao.textContent = 'Não consegui copiar sozinho: o texto abaixo está selecionado, use Ctrl+C.';
+      };
+      try { navigator.clipboard.writeText(texto).then(feito, manual); } catch (e) { manual(); }
+    };
+    var abrirGh = h('a', { class: 'botao principal', href: url, target: '_blank', rel: 'noopener',
+      onclick: function () { marcarSujo(false); var el = document.querySelector('.barra .estado'); if (el) el.textContent = 'Enviado ao GitHub'; } }, 'Abrir no GitHub ↗');
+    acrescentar(dlg, [
+      h('header', null, h('strong', null, titulo), h('button', { type: 'button', class: 'botao-texto', onclick: function () { dlg.close(); } }, 'Fechar')),
+      h('div', { class: 'github-corpo' },
+        h('p', null, intro),
+        h('ol', null, passos.map(function (p) { return h('li', null, p); })),
+        h('div', { class: 'github-acoes' }, texto ? h('button', { type: 'button', class: 'botao', onclick: copiar }, 'Copiar o texto') : null, abrirGh),
+        situacao,
+        h('p', { class: 'dica' }, 'Você precisa de uma conta no GitHub (é de graça). Nada vai ao ar antes de a equipe do Tempo Continuum revisar. Se o GitHub perguntar, aceite criar uma cópia do repositório ("fork").'),
+        area ? h('details', null, h('summary', null, 'Ver o texto do arquivo'), area) : null)
+    ]);
+    if (!dlg.open) dlg.showModal();
+  }
+
+  function proporNoGitHub(a, texto) {
+    var novoItem = !a.id, id = a.id || idNovoPublico(a.tipo, texto);
+    var base = 'https://github.com/' + GITHUB.repo, pasta = GITHUB.pasta + '/' + a.tipo;
+    var urlNova = base + '/new/' + GITHUB.ramo + '/' + pasta + '?filename=' + encodeURIComponent(id + '.md');
+    var cheia = urlNova + '&value=' + encodeURIComponent(texto);
+    var botaoGh = '"Commit changes…" (ou "Propose changes")';
+    if (novoItem && cheia.length <= MAX_URL_GITHUB) {
+      dialogoGitHub('Enviar para revisão', 'O GitHub vai abrir com o arquivo ' + id + '.md já preenchido.', [
+        'Clique em "Abrir no GitHub" e entre com a sua conta.',
+        'Confira o texto e clique em ' + botaoGh + '.',
+        'Na tela seguinte, clique em "Create pull request". Se quiser, deixe ali um recado para a revisão (fontes, contato).'
+      ], cheia, null);
+      return;
+    }
+    dialogoGitHub('Enviar para revisão', novoItem
+      ? 'O texto é longo demais para ir pelo link: copie e cole no GitHub. O arquivo vai se chamar ' + id + '.md.'
+      : 'Você vai substituir o arquivo ' + id + '.md pelo texto do editor.', [
+      'Clique em "Copiar o texto".',
+      'Clique em "Abrir no GitHub" e entre com a sua conta.',
+      novoItem ? 'Clique na área de texto e cole (Ctrl+V).' : 'Clique na área de texto, selecione tudo (Ctrl+A) e cole por cima (Ctrl+V).',
+      'Clique em ' + botaoGh + ' e, na tela seguinte, em "Create pull request". Se quiser, explique ali o que mudou.'
+    ], novoItem ? urlNova : base + '/edit/' + GITHUB.ramo + '/' + pasta + '/' + id + '.md', texto);
+  }
+
+  function proporApagar(a, nome) {
+    dialogoGitHub('Propor a remoção', 'Você vai propor tirar do site ' + nome + '.', [
+      'Clique em "Abrir no GitHub" e entre com a sua conta.',
+      'Clique em "Commit changes…" (ou "Propose changes").',
+      'Na tela seguinte, clique em "Create pull request" e explique o motivo.'
+    ], 'https://github.com/' + GITHUB.repo + '/delete/' + GITHUB.ramo + '/' + GITHUB.pasta + '/' + a.tipo + '/' + a.id + '.md', null);
   }
 
   var temporizador = null;
@@ -205,23 +331,23 @@
       })));
     });
     nav.appendChild(h('p', { class: 'colecoes-grupo' }, 'Ferramentas'));
-    nav.appendChild(h('ul', { class: 'lista' }, FERRAMENTAS.filter(function (f) { return !f.existe || f.existe(); }).map(function (f) {
+    nav.appendChild(h('ul', { class: 'lista' }, FERRAMENTAS.filter(function (f) { return !PUBLICO && (!f.existe || f.existe()); }).map(function (f) {
       return h('li', null, h('button', { type: 'button', 'aria-current': estado.ferramenta === f.chave ? 'true' : 'false', onclick: function () { abrirFerramenta(f.chave); } },
         h('span', { class: 't' }, f.nome), h('span', { class: 'm' }, f.resumo)));
     })));
   }
 
-  // Ferramentas da lateral. Os Mapas do Movimento ficam em admin/mapas/.
+  // Ferramentas da lateral. Os Mapas do Movimento ficam em editor/mapas/.
   var FERRAMENTAS = [
     { chave: 'gerador', nome: 'Gerador de imagens', resumo: 'posts e prévias de link',
       dica: 'Monte imagens para redes sociais e prévias de link, com título que se ajusta sozinho, foto de fundo, logos, camadas e QR code. Para a imagem de uma matéria, abra a matéria: lá o gerador já vem preenchido.',
       montar: function (lugar) { TCGerador.montar(lugar, { chave: 'tc-gerador-imagens' }); } },
     { chave: 'mapas', nome: 'Mapas do Movimento', resumo: 'planos do coletivo', existe: function () { return !!window.TCPlanos; },
-      dica: 'Os dois planos lado a lado: o do Tempo Continuum como coletivo e a proposta de movimento político. Clique em qualquer ponto do mapa para ver o que ele recebe e entrega; no fim de cada aba, o plano inteiro pode ser editado em Markdown. "Baixar texto (.docx)" gera o plano da aba aberta em texto corrido, para ler ou revisar no Word ou no Google Docs. O texto fica em admin/mapas/; no editor online, salvar deixa a mudança pendente até um revisor publicar.',
+      dica: 'Os dois planos lado a lado: o do Tempo Continuum como coletivo e a proposta de movimento político. Clique em qualquer ponto do mapa para ver o que ele recebe e entrega; no fim de cada aba, o plano inteiro pode ser editado em Markdown. "Baixar texto (.docx)" gera o plano da aba aberta em texto corrido, para ler ou revisar no Word ou no Google Docs. O texto fica em editor/mapas/; no editor online, salvar deixa a mudança pendente até um revisor publicar.',
       montar: function (lugar, sub) { lugar.classList.add('pl-lugar'); TCPlanos.montar(lugar, sub); } }
   ];
   function abrirFerramenta(chave, sub) {
-    var f = FERRAMENTAS.filter(function (x) { return x.chave === chave && (!x.existe || x.existe()); })[0];
+    var f = FERRAMENTAS.filter(function (x) { return !PUBLICO && x.chave === chave && (!x.existe || x.existe()); })[0];
     if (!f || estado.ferramenta === chave || !podeSair()) return;
     estado.ferramenta = chave;
     estado.atual = null;
@@ -391,7 +517,7 @@
       ? { titulo: '', sigla: '', identificacao: '', autoria: '', ementa: '', ecidadania_id: '', recomendacao: '',
           votos_sim: '', votos_nao: '', apurado_em: '', data: hoje(), corpo: '' }
       : tipo === 'noticias'
-      ? { titulo: '', linha: '', data: agoraLocal(), editoria: EDITORIAS[0], tags: [], autor: 'Redação', foto: '', legenda: '', credito: '', destaque: false, corpo: '' }
+      ? { titulo: '', linha: '', data: agoraLocal(), editoria: EDITORIAS[0], tags: [], autor: 'Redação', foto: '', legenda: '', credito: '', resumo: '', destaque: false, corpo: '' }
       : { nome: '', iniciais: '', foto: '', categoria: CATEGORIAS[2], cargo_curto: '', partido: '', uf: '', chamada: '', subtitulo: '', atualizado: hoje(),
           selos: [], dados: ROTULOS_DADOS.map(function (r) { return { rotulo: r, valor: '' }; }), eleicoes: [], nota_eleicoes: '', corpo: TCMarkdown.MODELO_FICHA };
     estado.ferramenta = null;
@@ -496,6 +622,7 @@
         .filter(function (t) { return (texto + '\n').indexOf(t) >= 0; });
       if (restos.length && !confirm('O texto da ficha ainda tem trechos do modelo de exemplo (como "' + restos[0].replace(/\n/g, '').trim() + '"). Salvar mesmo assim?')) return Promise.resolve(false);
     }
+    if (PUBLICO) { proporNoGitHub(a, texto); return Promise.resolve(false); }
     var botao = document.querySelector('[data-acao="salvar"]');
     if (botao) botao.disabled = true;
     return api('salvar', { corpo: { tipo: a.tipo, id: a.id || '', texto: texto } }).then(function (r) {
@@ -530,6 +657,7 @@
       : a.tipo === 'casos' ? 'o caso "' + (a.m.titulo || a.id) + '"'
       : a.tipo === 'dossies' ? 'o dossiê "' + (a.m.titulo || a.id) + '" (e o PDF dele, se houver)'
       : a.tipo === 'publicacoes' ? (a.m.tipo === 'revista' ? 'a revista "' : 'o livro "') + (a.m.titulo || a.id) + '"' : 'a ficha de ' + (a.m.nome || a.id);
+    if (PUBLICO) { proporApagar(a, nome); return; }
     if (!confirm('Apagar ' + nome + '? O arquivo será removido da pasta conteudo e sai do site. Links já compartilhados param de funcionar.')) return;
     api('apagar', { corpo: { tipo: a.tipo, id: a.id } }).then(function () {
       aviso('Apagado.');
@@ -733,7 +861,7 @@
     function desenhar() {
       previa.innerHTML = '';
       if (m[chave]) previa.appendChild(h('img', { src: /^https?:/.test(m[chave]) ? m[chave] : '../' + TCMarkdown.caminhoImagem(m[chave]), alt: '', referrerpolicy: 'no-referrer' }));
-      else previa.textContent = 'Sem foto · arraste uma imagem aqui';
+      else previa.textContent = PUBLICO ? 'Sem foto · use o link de uma imagem' : 'Sem foto · arraste uma imagem aqui';
       caminho.textContent = m[chave] || '';
       remover.hidden = !m[chave];
     }
@@ -742,7 +870,7 @@
     }
     ['dragenter', 'dragover'].forEach(function (t) { previa.addEventListener(t, function (e) { e.preventDefault(); previa.classList.add('arrastando'); }); });
     ['dragleave', 'drop'].forEach(function (t) { previa.addEventListener(t, function (e) { e.preventDefault(); previa.classList.remove('arrastando'); }); });
-    previa.addEventListener('drop', function (e) { if (e.dataTransfer.files[0]) usar(e.dataTransfer.files[0]); });
+    previa.addEventListener('drop', function (e) { if (!PUBLICO && e.dataTransfer.files[0]) usar(e.dataTransfer.files[0]); });
     // Foto por link (endereço de uma imagem em outro site)
     var link = h('input', { type: 'url', placeholder: 'https://… (link direto da imagem)', 'aria-label': 'Link da foto',
       onkeydown: function (e) { if (e.key === 'Enter') { e.preventDefault(); usarLink(); } } });
@@ -755,8 +883,8 @@
     }
     desenhar();
     return h('div', { class: 'foto' }, previa, h('div', { class: 'foto-acoes' },
-      h('button', { type: 'button', class: 'botao', onclick: function () { escolherArquivo().then(function (a) { if (a) usar(a); }); } }, 'Enviar imagem'),
-      h('button', { type: 'button', class: 'botao-texto', onclick: function () { galeria(pasta).then(function (c) { if (c) { m[chave] = c; marcarSujo(); desenhar(); } }); } }, 'Escolher uma já enviada'),
+      PUBLICO ? null : h('button', { type: 'button', class: 'botao', onclick: function () { escolherArquivo().then(function (a) { if (a) usar(a); }); } }, 'Enviar imagem'),
+      PUBLICO ? null : h('button', { type: 'button', class: 'botao-texto', onclick: function () { galeria(pasta).then(function (c) { if (c) { m[chave] = c; marcarSujo(); desenhar(); } }); } }, 'Escolher uma já enviada'),
       h('div', { class: 'foto-link' }, link, h('button', { type: 'button', class: 'botao-mini', onclick: usarLink }, 'Usar link')),
       remover, caminho, opcoes.dica ? h('small', { class: 'dica' }, opcoes.dica) : null));
   }
@@ -930,9 +1058,9 @@
       h('button', { type: 'button', class: 'botao-texto voltar', onclick: voltarParaGrade, title: 'Voltar para a lista' }, '← ' + COLECAO[a.tipo].nome),
       h('span', { class: 'estado' }),
       modos, verSite,
-      a.tipo === 'dossies' || a.tipo === 'metadossies' ? h('button', { type: 'button', class: 'botao', 'data-acao': 'pdf', title: 'Salva e gera o PDF', onclick: gerarPdf }, 'Gerar PDF') : null,
-      a.id ? h('button', { type: 'button', class: 'botao perigo', onclick: apagar }, 'Apagar') : null,
-      h('button', { type: 'button', class: 'botao principal', 'data-acao': 'salvar', title: 'Ctrl+S', onclick: salvar }, a.id ? 'Salvar' : 'Criar')));
+      !PUBLICO && (a.tipo === 'dossies' || a.tipo === 'metadossies') ? h('button', { type: 'button', class: 'botao', 'data-acao': 'pdf', title: 'Salva e gera o PDF', onclick: gerarPdf }, 'Gerar PDF') : null,
+      a.id ? h('button', { type: 'button', class: 'botao perigo', onclick: apagar }, PUBLICO ? 'Propor remoção' : 'Apagar') : null,
+      h('button', { type: 'button', class: 'botao principal', 'data-acao': 'salvar', title: 'Ctrl+S', onclick: salvar }, PUBLICO ? 'Enviar para revisão' : a.id ? 'Salvar' : 'Criar')));
     marcarSujo(estado.sujo);
 
     if (a.modo === 'md') {
@@ -1009,6 +1137,9 @@
           campo('Legenda', texto(m, 'legenda', { placeholder: 'O que aparece na foto' }), { dica: 'Também é lida por leitores de tela.' }),
           campo('Crédito', texto(m, 'credito', { placeholder: 'Nome / Tempo Continuum' })))),
       h('section', { class: 'secao' },
+        h('h2', null, 'Resumo'),
+        campo('Resumo da matéria', areaTexto(m, 'resumo', 4), { largo: true, dica: 'Opcional. Um parágrafo curto com os pontos principais da matéria. Aparece logo abaixo da foto principal. Uma linha em branco separa parágrafos.' })),
+      h('section', { class: 'secao' },
         h('h2', null, 'Texto'),
         h('p', { class: 'dica' }, 'Escrito em Markdown. Use T2 para os intertítulos, citação para falas de entrevistados e parágrafos curtos, de 2 a 4 frases. Uma linha em branco separa os parágrafos.'),
         campoMarkdown(m, 'corpo', { rotulo: 'Texto da matéria' })),
@@ -1034,6 +1165,7 @@
     };
   }
   function secaoImagem(a) {
+    if (PUBLICO) return null;   // o gerador de imagens não vai para o site publicado
     var lugar = h('div');
     a.gerador = a.gerador || {};
     var g = TCGerador.montar(lugar, { automatico: true, memoria: a.gerador, item: a.id ? a.tipo + '/' + a.id : null, rotulo: 'da matéria' });
@@ -1755,6 +1887,13 @@
   // =========================================================================
   // Início
   // =========================================================================
+  if (PUBLICO) {
+    document.body.classList.add('publico');
+    var faixa = h('p', { class: 'faixa-publico' },
+      h('strong', null, 'Editor aberto ao público. '),
+      'Escreva ou corrija à vontade: ao clicar em "Enviar para revisão", sua mudança vira uma proposta no GitHub e só vai ao ar depois de revisada pela equipe. Fotos só por link.');
+    document.querySelector('.topo').insertAdjacentElement('afterend', faixa);
+  }
   var hash = location.hash.replace(/^#/, '').split('/');
   if (COLECAO[hash[0]]) estado.tipo = hash[0];
   desenharColecoes();
@@ -1764,7 +1903,8 @@
   carregarContagens();
   carregarIndices();
   Promise.all([carregarLista(), carregarTags()]).then(function () {
-    if (hash[1]) abrir(estado.tipo, hash[1]);
+    if (hash[1] === 'novo') novo(estado.tipo);
+    else if (hash[1]) abrir(estado.tipo, hash[1]);
   });
 
   // Editor online: quem está logado, botão Sair e o painel "Publicar" (pendências com revisão).
@@ -1859,7 +1999,7 @@
     }).catch(function () {});
   }
 
-  fetch('/api/eu', { headers: { 'X-TC-Editor': '1' }, cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+  if (!PUBLICO) fetch('/api/eu', { headers: { 'X-TC-Editor': '1' }, cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
     if (!j || !j.online) return;
     var acoes = document.querySelector('.topo-acoes');
     if (!acoes) return;

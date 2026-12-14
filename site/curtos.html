@@ -214,7 +214,7 @@ footer>div{padding-left:16px !important;padding-right:16px !important}
 <script src="js/runtime.js"></script>
 <script src="js/tags.js"></script>
 <script>
-// Plataforma pelo endereço do vídeo, quando o índice não diz (a mesma regra de admin/editor.js e scripts/gerar-indice.py)
+// Plataforma pelo endereço do vídeo, quando o índice não diz (a mesma regra de editor/editor.js e scripts/gerar-indice.py)
 function plataformaDoLink(link) {
   var m = /^https?:\/\/([^\/:?#]+)/i.exec(String(link || '').trim());
   var host = m ? m[1].toLowerCase().replace(/^www\./, '') : '';

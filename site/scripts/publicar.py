@@ -5,8 +5,10 @@
 O que faz:
 - refaz os índices de dados/ (scripts/gerar-indice.py);
 - copia para _site/ só o que o público usa: as páginas, js/, dados/, conteudo/, imagens/, logos/ e arquivos/;
-- deixa de fora o editor (admin/, que só funciona com o servidor local), os scripts, o .github e os textos
-  de documentação.
+- leva o editor (editor/) no modo público: no site publicado ele não grava nada, abre o GitHub com a mudança pronta
+  para virar um pull request (ver editor/editor.js). Ficam de fora os Mapas do Movimento (editor/mapas/), a tela de
+  login do editor online (editor/entrar.html) e o motor do Gerador de imagens;
+- deixa de fora os scripts, o .github e os textos de documentação.
 
 Todos os dossiês são publicados, inclusive os que ainda estão com o texto-modelo do editor.
 
@@ -26,6 +28,21 @@ PASTAS = ["js", "dados", "conteudo", "imagens", "logos", "arquivos"]
 # js/motor/ é o motor do Gerador de imagens, que só o editor usa: fica de fora do site publicado
 IGNORAR = shutil.ignore_patterns("__pycache__", "*.pyc", ".DS_Store", "Thumbs.db", "desktop.ini", "motor")
 
+def copiar_editor_publico():
+    """editor/ no modo público: sem os Mapas do Movimento e sem o login do editor online."""
+    destino = SAIDA / "editor"
+    shutil.copytree(RAIZ / "editor", destino, ignore=shutil.ignore_patterns("__pycache__", "*.pyc", "mapas", "entrar.html"))
+    pagina = destino / "index.html"
+    html = pagina.read_text(encoding="utf-8")
+    html = html.replace('  <link rel="stylesheet" href="mapas/mapas.css">\n', "")
+    html = html.replace('  <script src="mapas/mapas.js"></script>\n', "")
+    marca = '<script src="editor.js"></script>'
+    if marca not in html:
+        sys.exit("publicar.py: não achei editor.js em editor/index.html para ligar o modo público")
+    html = html.replace(marca, "<script>window.TC_EDITOR_PUBLICO = true;</script>\n  " + marca)
+    pagina.write_text(html, encoding="utf-8")
+
+
 def main():
     subprocess.run([sys.executable, str(RAIZ / "scripts" / "gerar-indice.py")], check=True)
 
@@ -38,6 +55,8 @@ def main():
     for pasta in PASTAS:
         if (RAIZ / pasta).exists():
             shutil.copytree(RAIZ / pasta, SAIDA / pasta, ignore=IGNORAR)
+
+    copiar_editor_publico()
 
     # Sem isto, o GitHub Pages passaria o site pelo Jekyll quando publicado a partir de um branch.
     (SAIDA / ".nojekyll").write_text("", encoding="utf-8")

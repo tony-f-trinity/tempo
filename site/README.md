@@ -6,9 +6,25 @@ O site roda localmente para edição (veja "Rodar no computador") e é publicado
 
 ## Como lançar matérias
 
-Com o servidor local rodando (`python scripts/servidor.py`), abra http://localhost:8000/admin/ em qualquer navegador deste computador. O editor é próprio do site. Na lateral ficam as coleções (Matérias, Dossiês, Meta-dossiês, Publicações, Políticos, Casos, Vídeos, Curtos e Votações), com a contagem de cada uma; ao escolher uma, os itens aparecem em cartões, com a foto ou a capa, uma busca e o botão **+ Novo**. Clicar num cartão abre o formulário de edição (o botão **←** volta para os cartões). O editor sugere as tags e subtags que já existem, reduz as fotos ao enviar e mostra a prévia do texto enquanto você escreve. Cada matéria é gravada como um arquivo Markdown em `conteudo/noticias/`, e o servidor atualiza o índice sozinho. Não há etapa de revisão: salvou, aparece no site.
+Com o servidor local rodando (`python scripts/servidor.py`), abra http://localhost:8000/editor/ em qualquer navegador deste computador. O editor é próprio do site. Na lateral ficam as coleções (Matérias, Dossiês, Meta-dossiês, Publicações, Políticos, Casos, Vídeos, Curtos e Votações), com a contagem de cada uma; ao escolher uma, os itens aparecem em cartões, com a foto ou a capa, uma busca e o botão **+ Novo**. Clicar num cartão abre o formulário de edição (o botão **←** volta para os cartões). O editor sugere as tags e subtags que já existem, reduz as fotos ao enviar e mostra a prévia do texto enquanto você escreve. Cada matéria é gravada como um arquivo Markdown em `conteudo/noticias/`, e o servidor atualiza o índice sozinho. Não há etapa de revisão: salvou, aparece no site.
 
 O botão **Arquivo Markdown** mostra e permite editar o arquivo inteiro, como ele fica gravado.
+
+## Editor público: matérias e correções enviadas por qualquer pessoa
+
+O editor (pasta `editor/`) também é publicado com o site, em **modo público** (`scripts/publicar.py` liga o modo na cópia publicada). Ele é o mesmo editor da equipe, com as mesmas telas, mas não grava nada: lê os itens dos arquivos do site e, no botão **Enviar para revisão**, abre o GitHub com a mudança pronta. Quem não é do repositório ganha do próprio GitHub uma cópia (fork) e abre um **pull request**. Nada vai ao ar sozinho.
+
+- Entradas no site: "Propor uma matéria" em Notícias e no fim de cada matéria (abre `editor/#noticias/novo`) e "Propor correção" em cada matéria (abre a matéria no editor).
+- No modo público não há envio de imagens (só foto por link), PDF de dossiês, importação do e-Cidadania, Gerador de imagens nem Mapas do Movimento. "Apagar" vira "Propor remoção".
+- Matéria nova e curta vai preenchida pelo link. Texto longo e correções de itens que já existem vão por copiar e colar: o editor mostra o passo a passo.
+- Para testar o modo público no computador: `http://localhost:8000/editor/?publico=1`.
+
+Para revisar: abra a aba **Pull requests** do repositório no GitHub, confira as mudanças em **Files changed**, comente ou peça ajustes se precisar, e clique em **Merge** para publicar (o workflow publica o site) ou em **Close** para recusar. Antes de aceitar:
+
+- confira que o pull request só mexe em `site/conteudo/` (uma proposta pode alterar qualquer arquivo do repositório, inclusive scripts e o workflow);
+- ajuste a data no cabeçalho, se quiser que ela seja a da publicação, e marque `destaque` se for o caso.
+
+O repositório, o ramo e a pasta usados nos links ficam em `GITHUB`, no começo de `editor/editor.js`.
 
 ## Onde fica cada coisa
 
@@ -23,8 +39,8 @@ O botão **Arquivo Markdown** mostra e permite editar o arquivo inteiro, como el
 - `conteudo/curtos/*.md`: um vídeo curto por arquivo (cabeçalho com `titulo`, `link`, `plataforma`, `criador`, `data`, `capa` e `tags`; o texto, opcional, é a descrição). Indexado em `dados/curtos.json`, que `curtos.html` (Recursos › Repositório de Vídeos Curtos) lê.
 - `conteudo/arquivo/*.md`: um link do Arquivo por arquivo (cabeçalho com `titulo`, `link` original, `copia` preservada, `formato`, `origem`, `data`, `arquivado` e `tags`; o texto, opcional, é a descrição). Indexado em `dados/arquivo.json`, que `arquivo.html` (aba Arquivo) lê.
 - `imagens/materias/`, `imagens/politicos/` `imagens/videos/` e `imagens/curtos/`: fotos e capas enviadas pelo editor.
-- `admin/`: o editor de matérias e fichas (`index.html`, `editor.js`, `editor.css`). Ele grava pelos endereços `/api/...` do servidor local, que só aceitam pedidos do próprio computador.
-- `admin/gerador.js`: o Gerador de imagens, que fica no editor. Na matéria, ele se preenche sozinho com título, editoria, foto e link; em Ferramentas (lateral do editor), é usado livre. Monta a imagem no navegador. Fotos de outros sites passam pelo servidor local (`/api/imagem-externa`), porque o navegador não deixa desenhar imagem de outro site. Os formatos e as áreas de cada um ficam em `dados/layouts-imagens.json`. O desenho é feito por um motor em Rust compilado para WebAssembly (`js/motor/`; o código-fonte fica fora do site, em `../motor-imagens/`).
+- `editor/`: o editor de matérias e fichas (`index.html`, `editor.js`, `editor.css`). Ele grava pelos endereços `/api/...` do servidor local, que só aceitam pedidos do próprio computador.
+- `editor/gerador.js`: o Gerador de imagens, que fica no editor. Na matéria, ele se preenche sozinho com título, editoria, foto e link; em Ferramentas (lateral do editor), é usado livre. Monta a imagem no navegador. Fotos de outros sites passam pelo servidor local (`/api/imagem-externa`), porque o navegador não deixa desenhar imagem de outro site. Os formatos e as áreas de cada um ficam em `dados/layouts-imagens.json`. O desenho é feito por um motor em Rust compilado para WebAssembly (`js/motor/`; o código-fonte fica fora do site, em `../motor-imagens/`).
 - `js/tags.js`: tags com subtag ("violência/contra indígenas"), usadas por Home, Notícias, Matéria e Casos.
 - `scripts/servidor.py`: servidor local que refaz os índices sozinho.
 - `scripts/publicar.py`: monta a versão publicável do site em `_site/` (veja "Publicar o site").
@@ -110,7 +126,7 @@ Para adicionar: no editor, abra **Curtos** e clique em **+ Novo vídeo curto**. 
 python scripts/servidor.py
 ```
 
-Depois abra http://localhost:8000 (site) e http://localhost:8000/admin/ (editor). Com `--rede`, outros aparelhos do mesmo Wi-Fi também abrem o site.
+Depois abra http://localhost:8000 (site) e http://localhost:8000/editor/ (editor). Com `--rede`, outros aparelhos do mesmo Wi-Fi também abrem o site.
 
 ## Publicar o site
 
@@ -118,7 +134,7 @@ Depois abra http://localhost:8000 (site) e http://localhost:8000/admin/ (editor)
 python scripts/publicar.py
 ```
 
-Monta em `_site/` a versão para a internet: refaz os índices de `dados/` e copia só o que o público usa (páginas, `js/`, `dados/`, `conteudo/`, `imagens/`, `logos/`, `arquivos/`). Fica de fora o editor (`admin/`), que só funciona com o servidor local: no site publicado não há como editar nada, e o conteúdo continua sendo lançado pelo editor local e publicado de novo. Todos os dossiês são publicados, inclusive os que ainda estão com o texto-modelo do editor.
+Monta em `_site/` a versão para a internet: refaz os índices de `dados/` e copia só o que o público usa (páginas, `js/`, `dados/`, `conteudo/`, `imagens/`, `logos/`, `arquivos/`). O editor (`editor/`) vai em modo público, sem os Mapas do Movimento, a tela de login do editor online e o motor do Gerador de imagens (ver "Editor público" acima). Os scripts e a documentação ficam de fora. Todos os dossiês são publicados, inclusive os que ainda estão com o texto-modelo do editor.
 
 `_site/` é um site estático comum (não está no Git) e pode ir para qualquer hospedagem:
 

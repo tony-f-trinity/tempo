@@ -43,7 +43,7 @@
         },
         "isBackground": true,
         "problemMatcher": [],
-        "detail": "Site em http://localhost:8000 e editor em http://localhost:8000/admin/"
+        "detail": "Site em http://localhost:8000 e editor em http://localhost:8000/editor/"
       },
       {
         "label": "Site: servidor local acessível na rede (celular, outros PCs)",

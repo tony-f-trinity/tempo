@@ -4,7 +4,7 @@
 - Sempre entrega a versão mais nova dos arquivos (sem cache), para ver as mudanças ao recarregar.
 - Refaz os índices (dados/noticias.json, dados/politicos.json, dados/votacoes.json e dados/videos.json)
   sozinho quando uma matéria, ficha, votação ou vídeo em conteudo/ é criado, alterado ou apagado.
-- Atende o editor do site (/admin/): rotas /api/... para listar, abrir, salvar e apagar matérias,
+- Atende o editor do site (/editor/): rotas /api/... para listar, abrir, salvar e apagar matérias,
   fichas, votações, vídeos, vídeos curtos, publicações, dossiês, meta-dossiês, casos e links do Arquivo (arquivos .md), enviar imagens, importar consultas do
   e-Cidadania e gerar o PDF de um dossiê ou meta-dossiê (com o Edge ou o Chrome, sem abrir janela). Por segurança, só aceita pedidos do próprio computador.
 
@@ -283,8 +283,8 @@ def api_salvar(pedido):
 # Arquivos só deste computador (site/local/ fica fora do git e da publicação)
 PASTA_LOCAL = RAIZ / "local"
 
-# Texto dos Mapas do Movimento (admin/mapas/, no git; fora do site publicado, como todo o admin/)
-PASTA_MAPAS = RAIZ / "admin" / "mapas"
+# Texto dos Mapas do Movimento (editor/mapas/, no git; fora do site publicado, como todo o editor/)
+PASTA_MAPAS = RAIZ / "editor" / "mapas"
 ARQUIVOS_MAPAS = {"plano-tc.md", "plano.md"}
 
 
@@ -698,7 +698,7 @@ def main():
 
     atualizar_indices(forcar=True)
     print(f"\nSite:   http://localhost:{args.porta}/")
-    print(f"Editor: http://localhost:{args.porta}/admin/")
+    print(f"Editor: http://localhost:{args.porta}/editor/")
     if args.rede:
         ip = ip_da_rede()
         if ip:

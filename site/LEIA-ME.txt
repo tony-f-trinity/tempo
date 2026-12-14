@@ -11,7 +11,7 @@ Jeito recomendado (servidor local)
     python scripts/servidor.py
 
   e abra http://localhost:8000 no navegador. O editor de matérias fica
-  em http://localhost:8000/admin/.
+  em http://localhost:8000/editor/.
 
 O que funciona
   - Navegação entre as 10 páginas, com a página atual marcada no menu.

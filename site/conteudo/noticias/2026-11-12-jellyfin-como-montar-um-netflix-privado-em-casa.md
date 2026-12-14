@@ -8,6 +8,7 @@ autor: "Redação"
 foto: "https://i.ytimg.com/vi/vWUWZpDP63E/maxresdefault.jpg"
 legenda: "Miniatura do vídeo “Jellyfin: crie seu próprio servidor de mídia”, do canal Tecnologia e Classe"
 credito: "Reprodução / YouTube, Tecnologia e Classe (TeClas)"
+resumo: "Em tutorial publicado em 12 de novembro, o canal Tecnologia e Classe (TeClas) ensina a instalar o Jellyfin, um servidor de mídia livre e gratuito que organiza filmes, séries e músicas guardados em casa, sem assinatura, propaganda nem coleta de dados. Basta um computador antigo, um minicomputador ou um Raspberry Pi. O vídeo mostra a instalação, a criação de contas e a escolha de aplicativos, e recomenda VPNs como Netbird ou Tailscale para acessar o acervo fora de casa, além de plugins para letras, legendas e outras funções."
 destaque: false
 ---
 

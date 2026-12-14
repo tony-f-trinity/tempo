@@ -1,5 +1,5 @@
-/* Mapas do Movimento (antes "Planos de Fundação"), dentro do editor (admin/mapas/).
-   Gerado a partir das partes do plano; o texto de cada plano é salvo em admin/mapas/plano-tc.md e admin/mapas/plano.md
+/* Mapas do Movimento (antes "Planos de Fundação"), dentro do editor (editor/mapas/).
+   Gerado a partir das partes do plano; o texto de cada plano é salvo em editor/mapas/plano-tc.md e editor/mapas/plano.md
    (pela rota /api/mapa do servidor; no editor online, a mudança fica pendente até um revisor publicar). */
 // ===== Dados do plano =====
 var COLS=[
@@ -1359,7 +1359,7 @@ function criarPlano(cfg) {
     '</section>' +
     '<section class="pl-sec" id="' + K + '-editor" aria-labelledby="' + K + '-h-ed">' +
       '<div class="pl-shead"><h2 id="' + K + '-h-ed"><span class="pl-hl">Editar em Markdown</span></h2>' +
-      '<p>O plano inteiro em texto: camadas, pontos, setas, percursos e seções. O mapa muda enquanto você escreve; "Salvar" grava em admin/mapas/' + esc(ARQUIVO) + ' (no editor online, vai para o GitHub quando um revisor publicar).</p></div>' +
+      '<p>O plano inteiro em texto: camadas, pontos, setas, percursos e seções. O mapa muda enquanto você escreve; "Salvar" grava em editor/mapas/' + esc(ARQUIVO) + ' (no editor online, vai para o GitHub quando um revisor publicar).</p></div>' +
       '<div class="pl-ed-barra">' +
         '<button type="button" class="pl-btn prim" data-ed="salvar">Salvar</button>' +
         '<button type="button" class="pl-btn" data-ed="recarregar">Voltar ao que está salvo</button>' +
@@ -1592,7 +1592,7 @@ function criarPlano(cfg) {
   function mostrarStatus(t, ruim) { status.textContent = t; status.classList.toggle('pl-ed-ruim', !!ruim); }
   function marcar() {
     sujo = texto.value !== salvo;
-    mostrarStatus(sujo ? (salvo === null ? 'Plano original, ainda não salvo' + (texto.value !== ORIGINAL ? ' (com alterações)' : '') : 'Alterações não salvas') : 'Salvo em admin/mapas/' + ARQUIVO, false);
+    mostrarStatus(sujo ? (salvo === null ? 'Plano original, ainda não salvo' + (texto.value !== ORIGINAL ? ' (com alterações)' : '') : 'Alterações não salvas') : 'Salvo em editor/mapas/' + ARQUIVO, false);
   }
   texto.addEventListener('input', function () {
     marcar();

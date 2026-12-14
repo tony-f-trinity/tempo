@@ -7,7 +7,7 @@ ferramentas de tecnologia cívica. É um site estático, publicado no GitHub Pag
 
 | Pasta | O que é |
 |---|---|
-| [`site/`](site/) | O site (páginas, `js/`, `dados/`, `conteudo/`, imagens) e o editor local (`site/admin/`). Veja [site/README.md](site/README.md). |
+| [`site/`](site/) | O site (páginas, `js/`, `dados/`, `conteudo/`, imagens) e o editor local (`site/editor/`). Veja [site/README.md](site/README.md). |
 | [`motor-imagens/`](motor-imagens/) | Código em Rust do motor do Gerador de imagens. Compilado, vai para `site/js/motor/`. Veja [motor-imagens/README.md](motor-imagens/README.md). |
 | [`.github/workflows/`](.github/workflows/) | Publicação automática no GitHub Pages. |
 | `LEIA-ME.md`, `tempocontinuum.code-workspace` | Guia e espaço de trabalho do VS Code. |
@@ -17,12 +17,13 @@ ferramentas de tecnologia cívica. É um site estático, publicado no GitHub Pag
 1. No GitHub: **Settings › Pages › Build and deployment › Source = "GitHub Actions"** (uma vez só).
 2. Cada push no `main` que mude algo em `site/` roda [`publicar-site.yml`](.github/workflows/publicar-site.yml):
    ele executa `site/scripts/publicar.py`, que refaz os índices de `site/dados/` e monta `site/_site/` só com o
-   que é público. O editor (`admin/`), os scripts e a documentação ficam de fora.
+   que é público. Os scripts e a documentação ficam de fora; o editor (`site/editor/`) vai em modo público.
 3. O endereço fica em `https://<usuário>.github.io/<repositório>/`. Todos os caminhos do site são relativos,
    então ele funciona nesse subcaminho sem ajustes.
 
-O editor de matérias (`site/admin/`) **não funciona no GitHub Pages**, porque grava os arquivos pelo servidor
-local (`site/scripts/servidor.py`). O conteúdo é escrito no computador e publicado com um push.
+No GitHub Pages, o editor de matérias (`site/editor/`) funciona em **modo público**: não grava nada e transforma
+cada mudança num pull request, que a equipe revisa (ver [site/README.md](site/README.md)). Para gravar direto, use o
+editor local, com o servidor (`site/scripts/servidor.py`), e publique com um push.
 
 ## Rodar no computador
 
@@ -30,7 +31,7 @@ local (`site/scripts/servidor.py`). O conteúdo é escrito no computador e publi
 python3 site/scripts/servidor.py
 ```
 
-Site em http://localhost:8000/ e editor em http://localhost:8000/admin/.
+Site em http://localhost:8000/ e editor em http://localhost:8000/editor/.
 
 Para ver exatamente o que vai para o GitHub Pages:
 
@@ -53,7 +54,7 @@ O mesmo editor, num servidor na internet, para os voluntários escreverem de cas
   (`python3 site/scripts/usuarios.py revisor <usuario> sim`) pode descartar cada uma ou publicar tudo, num commit só
   com o nome do revisor e de quem editou cada item, e push para o ramo configurado.
 - Segurança: no modo online, `site/local/`, `site/scripts/` e a rota `/api/local` ficam fechadas para a internet.
-- Mapas do Movimento (`site/admin/mapas/`): ferramenta do editor, no git. Salvar o texto de um mapa (`plano-tc.md`,
+- Mapas do Movimento (`site/editor/mapas/`): ferramenta do editor, no git. Salvar o texto de um mapa (`plano-tc.md`,
   `plano.md`) também vira pendência e vai para o GitHub quando um revisor publica.
-- Código: `site/scripts/online.py` (login, sessões, git), `site/scripts/usuarios.py`, `site/admin/entrar.html` e
-  poucas linhas em `servidor.py` e `admin/editor.js`.
+- Código: `site/scripts/online.py` (login, sessões, git), `site/scripts/usuarios.py`, `site/editor/entrar.html` e
+  poucas linhas em `servidor.py` e `editor/editor.js`.

@@ -8,6 +8,7 @@ autor: "Redação"
 foto: "https://f.i.uol.com.br/fotografia/2026/10/06/17912992306ac50e9eae446_1791299230_3x2_rt.jpg"
 legenda: ""
 credito: ""
+resumo: "O deputado federal eleito Jones Manoel (PSOL-PE) anunciou que pretende levar ao Congresso, a partir de 2027, uma proposta para tratar o sionismo como forma de racismo, nos termos da Resolução 3379 da ONU, revogada em 1991. Nenhum projeto foi apresentado até agora. A ideia foi atacada por entidades pró-Israel, que a chamam de antissemita, e reacendeu o debate sobre a diferença entre antissionismo e antissemitismo. A matéria retoma a trajetória de Jones na defesa da Palestina, que ele trata como luta anticolonial, e mostra que as críticas vêm também da esquerda, como as do PCO."
 destaque: false
 ---
 

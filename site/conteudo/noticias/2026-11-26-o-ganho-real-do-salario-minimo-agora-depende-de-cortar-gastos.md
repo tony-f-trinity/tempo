@@ -8,6 +8,7 @@ autor: "David Carvalho"
 foto: "https://outraspalavras.nyc3.cdn.digitaloceanspaces.com/media/2026/11/PHFWJBEV3RGCXHNYBL5PRXDR44.jpg"
 legenda: ""
 credito: ""
+resumo: "Lula prometeu que o ajuste fiscal não mexeria no salário mínimo, mas sancionou sem vetos a Lei Complementar 239/2026, que reduz de 2,5% para 2% o limite de crescimento real do gasto nos anos de contingenciamento. Como a Lei 15.077/2024 amarra o ganho real do mínimo a esse limite até 2030, e o Tesouro projeta metas apertadas nos próximos anos, o aumento do mínimo pode ficar menor. O governo diz que nada muda, mas emendas para proteger o mínimo foram rejeitadas. O efeito atinge também aposentadorias do INSS, BPC, seguro-desemprego e abono salarial."
 destaque: true
 ---
 

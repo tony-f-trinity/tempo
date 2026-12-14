@@ -1,6 +1,6 @@
 # Publica o site no GitHub Pages a cada mudança no branch main.
 # O site fica em site/: antes de publicar, site/scripts/publicar.py refaz os índices de dados/ e monta
-# site/_site/ só com o que é público (sem o editor admin/, os scripts e a documentação).
+# site/_site/ só com o que é público (sem os scripts e a documentação; o editor vai em modo público).
 # Requer (uma vez): Settings > Pages > Build and deployment > Source = "GitHub Actions".
 name: Publicar site
 

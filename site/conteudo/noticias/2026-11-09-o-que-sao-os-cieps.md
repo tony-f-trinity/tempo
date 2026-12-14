@@ -8,6 +8,7 @@ autor: "Redação"
 foto: "https://rioonwatch.org.br/wp-content/uploads/2026/01/CIEP-Nelson-Rodrigues.png"
 legenda: "Centro Integrado de Educação Pública"
 credito: "RioOnWatch"
+resumo: "Os CIEPs, os \"Brizolões\", foram criados no governo de Leonel Brizola no Rio de Janeiro (1983–1987), com projeto pedagógico de Darcy Ribeiro e prédios de Oscar Niemeyer. Inspirados na Escola-Parque de Anísio Teixeira, ofereciam escola em tempo integral, com refeições, atendimento médico, esporte, biblioteca e cultura. Cerca de 500 unidades foram erguidas com concreto pré-moldado nos dois governos de Brizola. Acusado de caro e eleitoreiro, o projeto não teve continuidade, mas os prédios seguem de pé e a experiência influenciou programas federais de educação integral."
 destaque: true
 ---
 

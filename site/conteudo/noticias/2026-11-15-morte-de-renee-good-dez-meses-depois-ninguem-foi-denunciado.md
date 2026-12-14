@@ -8,6 +8,7 @@ autor: "Redação"
 foto: "https://media-cldnry.s-nbcnews.com/image/upload/t_fit-1000w,f_avif,q_auto:best/rockcms/2026-01/260121-renee-good-jg-6634fb.jpg"
 legenda: ""
 credito: ""
+resumo: "Em 7 de janeiro de 2026, a poeta americana Renée Good, de 37 anos, foi morta dentro do carro pelo agente do ICE Jonathan Ross, em Minneapolis, um dia depois do anúncio da Operação Metro Surge. O governo Trump alegou legítima defesa, mas vídeos e análises da imprensa contradizem essa versão. O governo federal travou a investigação, e o estado de Minnesota precisou ir à Justiça para obter as provas. Dez meses depois, ninguém foi denunciado, e a família processa o governo e altos funcionários por conspiração contra direitos civis."
 destaque: false
 ---
 

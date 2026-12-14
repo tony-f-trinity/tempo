@@ -360,3 +360,15 @@ details.gr-grupo > div { display: flex; flex-direction: column; gap: 12px; margi
   .gr-quadro { padding: 10px; min-height: 0; }
   .gr-dupla { grid-template-columns: 1fr; }
 }
+
+/* Editor público (site publicado, sem servidor): faixa de explicação e janela de envio pelo GitHub */
+.faixa-publico { margin: 0; padding: 10px 20px; background: var(--surface); border-bottom: 1px solid var(--line); border-left: 4px solid var(--verde); font-size: 14px; line-height: 1.45; }
+.github-dlg { width: min(620px, 94vw); }
+.github-corpo { padding: 16px; display: flex; flex-direction: column; gap: 12px; line-height: 1.5; }
+.github-corpo p, .github-corpo ol { margin: 0; }
+.github-corpo ol { padding-left: 22px; display: flex; flex-direction: column; gap: 4px; }
+.github-acoes { display: flex; flex-wrap: wrap; gap: 10px; }
+.github-acoes a { text-decoration: none; }
+.github-corpo textarea { width: 100%; box-sizing: border-box; margin-top: 8px; font: 13px/1.45 ui-monospace, monospace; }
+.github-situacao { margin: 0; color: var(--verde); font-weight: 600; }
+.github-situacao:empty { display: none; }

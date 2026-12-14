@@ -1,11 +1,11 @@
 # Motor do Gerador de imagens (Rust → WebAssembly)
 
-Desenha as imagens do Gerador de imagens, que fica no editor (`site/admin/`, na matéria e em Ferramentas).
+Desenha as imagens do Gerador de imagens, que fica no editor (`site/editor/`, na matéria e em Ferramentas).
 Roda no navegador: nenhuma foto, logo ou texto é enviado a outro lugar.
 
 - **Entrada:** o formato (um item de `site/dados/layouts-imagens.json`) e o que a pessoa preencheu.
 - **Saída:** os pixels da imagem pronta, mais um relatório (tamanho do título, avisos).
-- **A interface** (campos, botões, prévia, download) continua em `site/admin/gerador.js`,
+- **A interface** (campos, botões, prévia, download) continua em `site/editor/gerador.js`,
   que só chama o motor.
 
 ## Pastas

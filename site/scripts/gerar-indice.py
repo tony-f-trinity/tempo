@@ -302,7 +302,7 @@ def gerar_dossies():
     return problemas
 
 
-# Plataforma pelo endereço do vídeo, quando o arquivo não diz qual é (a mesma regra de admin/editor.js e curtos.html)
+# Plataforma pelo endereço do vídeo, quando o arquivo não diz qual é (a mesma regra de editor/editor.js e curtos.html)
 PLATAFORMAS = (
     (r"(^|\.)(youtube\.com|youtu\.be)$", "YouTube"),
     (r"(^|\.)tiktok\.com$", "TikTok"),
