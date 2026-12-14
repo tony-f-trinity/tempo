@@ -145,10 +145,41 @@ main{overflow-wrap:break-word}
               <sc-for list="{{f.dados}}" as="d"><div><dt style="font-size: 12px; color: {{c.muted}};">{{d.rotulo}}</dt><dd style="margin: 2px 0 0;"><sc-for list="{{d.segs}}" as="g"><sc-if value="{{g.link}}"><a href="{{g.href}}" target="{{g.alvo}}" rel="noopener noreferrer" style="text-underline-offset: 3px;">{{g.t}}</a></sc-if><sc-if value="{{g.forte}}"><b>{{g.t}}</b></sc-if><sc-if value="{{g.enfase}}"><i>{{g.t}}</i></sc-if><sc-if value="{{g.simples}}">{{g.t}}</sc-if></sc-for></dd></div></sc-for>
             </dl>
           </div>
+          <sc-if value="{{f.temCargos}}">
+          <div style="background: {{c.surface}}; border: 1px solid {{c.line}}; padding: 22px;">
+            <h2 style="margin: 0 0 14px; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: {{c.muted}};">Cargos eletivos</h2>
+            <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; font-size: 0.92rem;">
+              <sc-for list="{{f.cargos}}" as="k"><li><span style="display: block;">{{k.titulo}}</span><span style="font-size: 12px; color: {{c.muted}};">{{k.detalhe}}</span></li></sc-for>
+            </ul>
+          </div>
+          </sc-if>
+          <sc-if value="{{temContato}}">
+          <div style="background: {{c.surface}}; border: 1px solid {{c.line}}; padding: 22px; display: flex; flex-direction: column; gap: 14px;">
+            <h2 style="margin: 0; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: {{c.muted}};">Contatos oficiais</h2>
+            <dl style="margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; font-size: 0.92rem;">
+              <sc-if value="{{k.temEmail}}"><div><dt style="font-size: 12px; color: {{c.muted}};">E-mail</dt><dd style="margin: 2px 0 0; overflow-wrap: anywhere;"><sc-for list="{{k.emails}}" as="e"><a href="mailto:{{e}}" style="display: block; text-underline-offset: 3px;">{{e}}</a></sc-for></dd></div></sc-if>
+              <sc-if value="{{k.temTel}}"><div><dt style="font-size: 12px; color: {{c.muted}};">Telefone</dt><dd style="margin: 2px 0 0; display: flex; flex-wrap: wrap; gap: 4px 14px;"><sc-for list="{{k.tels}}" as="t"><a href="tel:{{t.href}}" style="white-space: nowrap; text-underline-offset: 3px;">{{t.txt}}</a></sc-for></dd></div></sc-if>
+              <sc-if value="{{k.endereco}}"><div><dt style="font-size: 12px; color: {{c.muted}};">Gabinete</dt><dd style="margin: 2px 0 0;">{{k.endereco}}</dd></div></sc-if>
+            </dl>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px;">
+              <sc-if value="{{k.pagina}}"><a href="{{k.pagina}}" target="_blank" rel="noopener noreferrer" style="text-decoration: none; border: 1.5px solid {{c.ink}}; padding: 6px 10px;">Página oficial ↗</a></sc-if>
+              <sc-for list="{{k.redes}}" as="r"><a href="{{r.href}}" target="_blank" rel="noopener noreferrer" style="text-decoration: none; border: 1.5px solid {{c.line}}; padding: 6px 10px;">{{r.nome}} ↗</a></sc-for>
+            </div>
+            <a href="{{k.plenario}}" style="align-self: flex-start; text-decoration: none; background: #556A2F; color: #FFFAF0; padding: 8px 14px; font-size: 14px;">Ver no plenário →</a>
+            <p style="margin: 0; font-size: 0.8rem; line-height: 1.5; color: {{c.muted}};">Dos dados oficiais {{k.fonte}}, coletados em {{k.atualizado}}.</p>
+          </div>
+          </sc-if>
           <p style="margin: 0; font-size: 0.85rem; line-height: 1.5; color: {{c.muted}};">Atualizada em {{f.atualizadoTexto}}</p>
         </aside>
 
         <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 36px;">
+          <sc-if value="{{f.semResumo}}">
+          <div role="note" style="border: 1.5px dashed {{c.line}}; padding: 22px 24px; display: flex; flex-direction: column; gap: 10px;">
+            <strong style="font-size: 1.2rem; font-weight: 500;">Ficha em construção</strong>
+            <p style="margin: 0; line-height: 1.6; color: {{c.muted}}; max-width: 62ch;">{{f.avisoConstrucao}}</p>
+            <a href="{{f.propor}}" style="align-self: flex-start; text-decoration: none; border: 2px solid {{c.ink}}; padding: 8px 14px; font-size: 14px;">Ajudar a escrever esta ficha →</a>
+          </div>
+          </sc-if>
           <sc-if value="{{f.temResumo}}">
           <section style="display: flex; flex-direction: column; gap: 10px;">
             <h2 style="margin: 0; font-size: 1.4rem;">Resumo</h2>
@@ -192,7 +223,7 @@ main{overflow-wrap:break-word}
             </ul>
             </sc-if>
             <sc-if value="{{f.semFontes}}"><p style="margin: 0; font-size: 0.88rem; color: {{c.muted}};">Fontes ainda não informadas.</p></sc-if>
-            <p style="margin: 0; font-size: 0.82rem; color: {{c.muted}};">Ficha atualizada em {{f.atualizadoTexto}}..</p>
+            <p style="margin: 0; font-size: 0.82rem; color: {{c.muted}};">Ficha atualizada em {{f.atualizadoTexto}}.</p>
           </section>
         </div>
       </div>
@@ -253,8 +284,39 @@ class Component extends DCLogic {
         f.id = id;
         self.setState({ ficha: f, status: 'ok' });
         try { document.title = 'Tempo Continuum — Ficha de ' + f.nome; } catch (e) {}
+        if (f.parlamentar) self.carregarContato(String(f.parlamentar));
       })
       .catch(function () { self.setState({ status: 'erro' }); });
+  }
+  // Contatos do mandato: lidos de dados/parlamentares.json (scripts/parlamentares.py), pela chave "casa-id" da ficha
+  carregarContato(ref) {
+    var self = this;
+    fetch('dados/parlamentares.json')
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (d) {
+        var p = ((d && d.parlamentares) || []).filter(function (x) { return x.casa + '-' + x.id === ref; })[0];
+        if (p) self.setState({ contato: p, contatoData: d.atualizado_em || '' });
+      })
+      .catch(function () {});
+  }
+  contatoVals() {
+    var p = this.state && this.state.contato;
+    if (!p) return null;
+    var url = function (u) { u = String(u || '').trim(); if (u && !/^https?:\/\//i.test(u)) u = 'https://' + u.replace(/^\/+/, ''); return /^https?:\/\/[^\s"'<>]+$/i.test(u) ? u : ''; };
+    var REDES = [[/instagram\.com/i, 'Instagram'], [/facebook\.com|fb\.com/i, 'Facebook'], [/(^|\.|\/)(twitter|x)\.com/i, 'X (Twitter)'],
+      [/youtube\.com|youtu\.be/i, 'YouTube'], [/tiktok\.com/i, 'TikTok'], [/threads\.(net|com)/i, 'Threads'], [/linkedin\.com/i, 'LinkedIn'], [/bsky\.app/i, 'Bluesky'], [/t\.me\//i, 'Telegram']];
+    var nomeRede = function (u) { for (var i = 0; i < REDES.length; i++) if (REDES[i][0].test(u)) return REDES[i][1]; return 'Site'; };
+    var emails = [p.email].concat(p.emails_extras || []).filter(function (e) { return e && /^[^\s@<>"']+@[^\s@<>"']+$/.test(e); });
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(this.state.contatoData || ''));
+    return {
+      emails: emails, temEmail: emails.length > 0,
+      tels: (p.telefones || []).map(function (t) { return { txt: t, href: '+55' + String(t).replace(/\D/g, '') }; }), temTel: !!(p.telefones && p.telefones.length),
+      endereco: p.endereco || '', pagina: url(p.pagina),
+      redes: (p.redes || []).map(url).filter(Boolean).map(function (u) { return { href: u, nome: nomeRede(u) }; }),
+      plenario: 'contatos.html#plenario=' + p.casa + (p.casa === 'estadual' ? '-' + p.uf : ''),
+      fonte: p.casa === 'camara' ? 'da Câmara dos Deputados' : p.casa === 'senado' ? 'do Senado Federal' : 'da ' + (p.assembleia || 'Assembleia Legislativa'),
+      atualizado: m ? m[3] + '/' + m[2] + '/' + m[1] : 'data não informada'
+    };
   }
   // Lê conteudo/<pasta>/<id>.md; se não existir, o .json antigo
   carregar(pasta, id, lerMd) {
@@ -307,7 +369,16 @@ class Component extends DCLogic {
       foto: rel(x.foto), temFoto: !!x.foto, semFoto: !x.foto,
       selos: lista(x.selos).map(function (s) { return { texto: s.texto || '', destaque: !!s.destaque, comum: !s.destaque }; }),
       dados: lista(x.dados).map(function (d) { return { rotulo: d.rotulo || '', segs: self.inline(d.valor) }; }),
-      resumo: this.inline(x.resumo), temResumo: !!x.resumo,
+      cargos: lista(x.cargos).filter(function (k) { return k && k.cargo; }).sort(function (a, b) { return ({ atual: 0, eleito: 1, ex: 2 }[a.situacao] || 3) - ({ atual: 0, eleito: 1, ex: 2 }[b.situacao] || 3); }).map(function (k) {
+        var sit = { atual: 'Mandato atual', eleito: 'Próximo mandato (eleição já decidida)', ex: 'Mandato encerrado' }[k.situacao] || '';
+        return { titulo: k.cargo + (k.local ? ' · ' + k.local : ''), detalhe: [sit, k.periodo].filter(Boolean).join(' · ') };
+      }),
+      temCargos: lista(x.cargos).length > 0,
+      resumo: this.inline(x.resumo), temResumo: !!x.resumo, semResumo: !x.resumo || x.incompleta === true || x.incompleta === 'true',
+      avisoConstrucao: x.resumo
+        ? 'Esta ficha ainda está incompleta: faltam partes da trajetória, da atuação ou das fontes. Leia com isso em mente.'
+        : 'Por enquanto, esta ficha traz só os dados oficiais do mandato e os contatos. Resumo, trajetória, atuação, posições e processos ainda vão ser escritos, sempre com fontes.',
+      propor: 'editor/#politicos/' + encodeURIComponent(x.id || ''),
       trajetoria: lista(x.trajetoria).map(function (t) { return { quando: t.quando || '', segs: self.inline(t.fato) }; }),
       temTrajetoria: lista(x.trajetoria).length > 0,
       eleicoes: eleicoes, temEleicoes: eleicoes.length > 0,
@@ -344,7 +415,8 @@ class Component extends DCLogic {
       carregando: st.status === 'carregando',
       naoEncontrada: st.status === 'erro',
       temFicha: ok,
-      f: ok ? this.montar(st.ficha) : {}
+      f: ok ? this.montar(st.ficha) : {},
+      k: this.contatoVals() || {}, temContato: ok && !!this.contatoVals()
     };
   }
 }

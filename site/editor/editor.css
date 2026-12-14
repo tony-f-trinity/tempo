@@ -373,3 +373,5 @@ details.gr-grupo > div { display: flex; flex-direction: column; gap: 12px; margi
 .github-situacao { margin: 0; color: var(--verde); font-weight: 600; }
 .github-situacao:empty { display: none; }
 @media (max-width: 760px) { .faixa-publico { font-size: 13px; padding: 8px 16px; } }
+.marcas { display: flex; flex-direction: column; gap: 8px; padding-top: 4px; }
+.marcas-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 8px 16px; }

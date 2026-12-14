@@ -8,7 +8,14 @@ partido: "PSOL"
 uf: "PE"
 chamada: "Eleito em 2026 · mandato 2027–2031"
 subtitulo: "Deputado federal eleito por Pernambuco · PSOL"
+incompleta: true
 atualizado: "2026-11-02"
+cargos:
+  - cargo: "Deputado federal"
+    local: "PE"
+    situacao: "eleito"
+    periodo: "2027–2031"
+perfil: ["Comunicador ou influenciador", "Acadêmico"]
 selos:
   - texto: "Eleito em 2026"
     destaque: true

@@ -43,7 +43,7 @@ PASTA = RAIZ / "conteudo" / "noticias"
 SAIDA = RAIZ / "dados" / "noticias.json"
 PASTA_POLITICOS = RAIZ / "conteudo" / "politicos"
 SAIDA_POLITICOS = RAIZ / "dados" / "politicos.json"
-CAMPOS_POLITICOS = ("nome", "iniciais", "foto", "categoria", "cargo_curto", "partido", "uf", "chamada")
+CAMPOS_POLITICOS = ("nome", "iniciais", "foto", "categoria", "cargo_curto", "partido", "uf", "chamada", "parlamentar")
 PASTA_VOTACOES = RAIZ / "conteudo" / "votacoes"
 SAIDA_VOTACOES = RAIZ / "dados" / "votacoes.json"
 CAMPOS_VOTACOES = ("titulo", "sigla", "identificacao", "autoria", "ementa", "recomendacao", "data", "apurado_em")
@@ -142,12 +142,48 @@ def main():
         print(f"Aviso: {problema}", file=sys.stderr)
 
 
+CARGO_DA_CASA = {"camara": "Deputado federal", "senado": "Senador"}
+
+
+def cargos_da_ficha(dados, item, em_exercicio, ex_parlamentar):
+    """Lista curta [{c: cargo, s: atual|eleito|ex}] para os filtros da Wiki.
+
+    Junta os cargos escritos na ficha (campo `cargos`) com o mandato de parlamentar ligado pelo campo `parlamentar`
+    (em exercício se ainda estiver em dados/parlamentares.json; encerrado se tiver saído)."""
+    saida = []
+    for c in dados.get("cargos") or []:
+        if isinstance(c, dict) and c.get("cargo"):
+            s = str(c.get("situacao") or "ex")
+            saida.append({"c": str(c["cargo"]), "s": s if s in ("atual", "eleito", "ex") else "ex"})
+    ref = item.get("parlamentar") or ""
+    if ref:
+        casa = ref.split("-", 1)[0]
+        cargo = CARGO_DA_CASA.get(casa) or ("Deputado distrital" if item.get("uf") == "DF" else "Deputado estadual")
+        saida.append({"c": cargo, "s": "atual" if em_exercicio is None or ref in em_exercicio else "ex"})
+    elif ex_parlamentar and item.get("categoria"):
+        saida.append({"c": item["categoria"], "s": "ex"})
+    unicos = []
+    for c in saida:
+        if c not in unicos:
+            unicos.append(c)
+    return unicos
+
+
 def gerar_politicos():
     """Grava dados/politicos.json e devolve a lista de avisos."""
     fichas, problemas = [], []
+    # Mandatos em exercício (contatos de scripts/parlamentares.py): definem "parlamentar atual" e, para quem saiu, "ex"
+    try:
+        em_exercicio = {f"{p['casa']}-{p['id']}" for p in json.loads(
+            (RAIZ / "dados" / "parlamentares.json").read_text(encoding="utf-8")).get("parlamentares", [])}
+    except (OSError, ValueError):
+        em_exercicio = None
     for arquivo in arquivos(PASTA_POLITICOS):
         try:
-            dados = ler(arquivo)
+            if arquivo.suffix == ".md":
+                dados, corpo = cabecalho.ler(arquivo.read_text(encoding="utf-8"))
+            else:
+                dados, corpo = ler(arquivo), ""
         except (OSError, ValueError) as erro:
             problemas.append(f"{arquivo.name}: arquivo inválido ({erro})")
             continue
@@ -158,9 +194,23 @@ def gerar_politicos():
         for campo in CAMPOS_POLITICOS:
             item[campo] = str(dados.get(campo) or "")
         item["foto"] = caminho_relativo(item["foto"])
+        # Ficha completa = tem Resumo escrito; as fichas-esqueleto (scripts/esqueletos-politicos.py) ainda não têm
+        m = re.search(r"^##\s+Resumo\s*$(.*?)(?=^##\s|\Z)", corpo, re.M | re.S)
+        marcada = lambda campo: dados.get(campo) is True or str(dados.get(campo)).lower() == "true"
+        item["texto"] = bool(m and m.group(1).strip()) or arquivo.suffix == ".json"
+        item["tamanho"] = arquivo.stat().st_size
+        item["completa"] = item["texto"] and not marcada("incompleta")
+        item["cargos"] = cargos_da_ficha(dados, item, em_exercicio, marcada("ex_parlamentar"))
+        item["perfil"] = [str(p) for p in (dados.get("perfil") or []) if p] if isinstance(dados.get("perfil"), list) else (
+            [str(dados["perfil"])] if dados.get("perfil") else [])
+        # Atalhos (usados pelos contatos e por páginas antigas)
+        item["atual"] = any(c["s"] == "atual" for c in item["cargos"])
+        item["ex"] = any(c["s"] == "ex" for c in item["cargos"]) and not item["atual"]
         fichas.append(item)
 
-    fichas.sort(key=lambda f: f["nome"].casefold())
+    # Completas primeiro; depois as que já têm texto (marcadas como incompletas); por último os esqueletos
+    # Da ficha mais completa (maior) para a menor; em empate, pelo nome
+    fichas.sort(key=lambda f: (-f["tamanho"], f["nome"].casefold()))
     SAIDA_POLITICOS.write_text(json.dumps(fichas, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
     print(f"{len(fichas)} fichas em {SAIDA_POLITICOS.relative_to(RAIZ)}")
     return problemas

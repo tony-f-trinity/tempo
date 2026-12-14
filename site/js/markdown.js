@@ -239,8 +239,15 @@
   // =========================================================================
   // Fichas de políticos
   // =========================================================================
+  // parlamentar: liga a ficha ao registro de contatos em dados/parlamentares.json ("camara-<id>", "senado-<id>", "estadual-<id>")
   var ORDEM_FICHA = ['nome', 'iniciais', 'foto', 'categoria', 'cargo_curto', 'partido', 'uf', 'chamada', 'subtitulo',
-    'atualizado', 'selos', 'dados', 'eleicoes', 'nota_eleicoes'];
+    'parlamentar', 'ex_parlamentar', 'incompleta', 'atualizado', 'cargos', 'perfil', 'selos', 'dados', 'eleicoes', 'nota_eleicoes'];
+  // Cargos eletivos que a pessoa ocupa, ocupou ou vai ocupar (filtros da Wiki) e perfis de quem não é eleito
+  var CARGOS_ELETIVOS = ['Presidente', 'Vice-presidente', 'Governador', 'Vice-governador', 'Senador', 'Deputado federal',
+    'Deputado estadual', 'Deputado distrital', 'Prefeito', 'Vice-prefeito', 'Vereador'];
+  var SITUACOES_CARGO = [['atual', 'Em exercício'], ['eleito', 'Eleito, aguardando posse'], ['ex', 'Encerrado']];
+  var PERFIS = ['Candidato', 'Dirigente partidário', 'Ativista ou movimento social', 'Comunicador ou influenciador', 'Jornalista',
+    'Jurista ou magistrado', 'Empresário', 'Ministro ou secretário (cargo nomeado)', 'Militar ou policial', 'Líder religioso', 'Acadêmico', 'Outro'];
   var SECOES = { resumo: 'Resumo', trajetoria: 'Trajetória', posicoes: 'Posições declaradas', controversias: 'Controvérsias e processos', fontes: 'Fontes' };
 
   function chave(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim(); }
@@ -258,9 +265,11 @@
 
   function lerFicha(texto) {
     var r = ler(texto), f = r.dados;
-    ['selos', 'dados', 'eleicoes'].forEach(function (k) { if (!Array.isArray(f[k])) f[k] = []; });
+    ['selos', 'dados', 'eleicoes', 'cargos', 'perfil'].forEach(function (k) { if (!Array.isArray(f[k])) f[k] = f[k] && k === 'perfil' ? [String(f[k])] : []; });
     f.selos.forEach(function (s) { s.destaque = s.destaque === true; });
     f.eleicoes.forEach(function (e) { e.destaque = e.destaque === true; });
+    f.incompleta = f.incompleta === true || f.incompleta === 'true';
+    f.ex_parlamentar = f.ex_parlamentar === true || f.ex_parlamentar === 'true';
     var secoes = {}, atual = null;
     r.corpo.split('\n').forEach(function (l) {
       var m = /^##\s+(.*)$/.exec(l.trim());
@@ -321,6 +330,16 @@
         var ano = parseInt(e.ano, 10);
         return { ano: isNaN(ano) ? String(e.ano || '') : ano, cargo: e.cargo || '', partido: e.partido || '', votos: e.votos || '', resultado: e.resultado || '', destaque: !!e.destaque };
       });
+      // Marcas da Wiki: só gravadas quando ligadas
+      else if (k === 'ex_parlamentar' || k === 'incompleta') { if (f[k] === true || f[k] === 'true') dados[k] = true; }
+      else if (k === 'parlamentar') { if (f[k]) dados[k] = String(f[k]); }
+      else if (k === 'cargos') {
+        var cargos = (f.cargos || []).filter(function (c) { return c && c.cargo; }).map(function (c) {
+          return { cargo: String(c.cargo), local: String(c.local || ''), situacao: String(c.situacao || 'ex'), periodo: String(c.periodo || '') };
+        });
+        if (cargos.length) dados.cargos = cargos;
+      }
+      else if (k === 'perfil') { var pf = (f.perfil || []).filter(Boolean).map(String); if (pf.length) dados.perfil = pf; }
       else dados[k] = f[k] == null ? '' : String(f[k]);
     });
     return escrever(dados, corpo == null ? corpoFicha(f) : corpo, ORDEM_FICHA);
@@ -578,7 +597,7 @@
     lerPublicacao: lerPublicacao, escreverPublicacao: escreverPublicacao,
     ler: ler, escrever: escrever, inline: inline, blocos: blocos, html: html, caminhoImagem: caminhoImagem,
     lerMateria: lerMateria, escreverMateria: escreverMateria,
-    lerFicha: lerFicha, escreverFicha: escreverFicha, corpoFicha: corpoFicha, MODELO_FICHA: MODELO_FICHA,
+    lerFicha: lerFicha, escreverFicha: escreverFicha, CARGOS_ELETIVOS: CARGOS_ELETIVOS, SITUACOES_CARGO: SITUACOES_CARGO, PERFIS: PERFIS, corpoFicha: corpoFicha, MODELO_FICHA: MODELO_FICHA,
     lerVotacao: lerVotacao, escreverVotacao: escreverVotacao,
     lerVideo: lerVideo, escreverVideo: escreverVideo
   };

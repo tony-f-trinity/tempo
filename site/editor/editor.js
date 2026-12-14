@@ -6,7 +6,7 @@
   'use strict';
 
   var EDITORIAS = ['Trabalho', 'Política', 'Economia', 'Cidades', 'Campo', 'Educação', 'Memória', 'Formação', 'Cultura', 'Internacional'];
-  var CATEGORIAS = ['Presidente', 'Senador', 'Deputado federal', 'Governador', 'Prefeito', 'Deputado estadual', 'Vereador', 'Outro'];
+  var CATEGORIAS = ['Presidente', 'Senador', 'Deputado federal', 'Governador', 'Prefeito', 'Deputado estadual', 'Deputado distrital', 'Vereador', 'Outro'];
   var ROTULOS_DADOS = ['Nome completo', 'Nascimento', 'Naturalidade', 'Formação', 'Profissão', 'Partido atual', 'Cargo'];
   var MAX_TAGS = 8;
   var NOMES = {
@@ -503,6 +503,7 @@
       return f;
     }
     var j = Object.assign({}, r.dados);
+    ['cargos', 'perfil', 'selos', 'dados', 'eleicoes'].forEach(function (k) { if (!Array.isArray(j[k])) j[k] = []; });
     j.corpo = TCMarkdown.corpoFicha(j);
     return j;
   }
@@ -544,7 +545,7 @@
       : tipo === 'noticias'
       ? { titulo: '', linha: '', data: agoraLocal(), editoria: EDITORIAS[0], tags: [], autor: 'Redação', foto: '', legenda: '', credito: '', resumo: '', destaque: false, corpo: '' }
       : { nome: '', iniciais: '', foto: '', categoria: CATEGORIAS[2], cargo_curto: '', partido: '', uf: '', chamada: '', subtitulo: '', atualizado: hoje(),
-          selos: [], dados: ROTULOS_DADOS.map(function (r) { return { rotulo: r, valor: '' }; }), eleicoes: [], nota_eleicoes: '', corpo: TCMarkdown.MODELO_FICHA };
+          cargos: [], perfil: [], selos: [], dados: ROTULOS_DADOS.map(function (r) { return { rotulo: r, valor: '' }; }), eleicoes: [], nota_eleicoes: '', corpo: TCMarkdown.MODELO_FICHA };
     estado.ferramenta = null;
     estado.atual = { tipo: tipo, id: null, m: m, modo: 'form' };
     if (tipo === 'votacoes') {
@@ -925,6 +926,8 @@
         caixa.appendChild(h('div', { class: 'linha', style: 'grid-template-columns:' + molde },
           colunas.map(function (c) {
             if (c.tipo === 'marcar') return marcar(item, c.chave, c.rotuloMarcar || 'Sim');
+            if (c.opcoes) return h('select', { 'aria-label': c.rotulo, onchange: function (e) { item[c.chave] = e.target.value; marcarSujo(); } },
+              c.opcoes.map(function (o) { var v = Array.isArray(o) ? o[0] : o; return h('option', { value: v, selected: v === item[c.chave] ? 'selected' : null }, Array.isArray(o) ? o[1] : o); }));
             return h('input', { type: c.tipo === 'numero' ? 'number' : 'text', value: item[c.chave] == null ? '' : item[c.chave], placeholder: c.exemplo || '',
               'aria-label': c.rotulo, list: c.lista || null,
               oninput: function (e) { item[c.chave] = c.tipo === 'numero' ? e.target.value : e.target.value; marcarSujo(); } });
@@ -1228,7 +1231,29 @@
           campo('Estado (UF)', uf),
           campo('Linha do cartão', texto(m, 'chamada', { placeholder: 'Eleito em 2026 · mandato 2027–2035' }), { largo: true }),
           campo('Subtítulo da ficha', texto(m, 'subtitulo', { placeholder: 'Senador eleito pelo Rio Grande do Sul · Novo' }), { largo: true }),
-          campo('Data da última revisão', h('input', { type: 'date', value: String(m.atualizado || '').slice(0, 10), oninput: function (e) { m.atualizado = e.target.value; marcarSujo(); } })))),
+          campo('Data da última revisão', h('input', { type: 'date', value: String(m.atualizado || '').slice(0, 10), oninput: function (e) { m.atualizado = e.target.value; marcarSujo(); } })),
+          campo('Situação na Wiki', h('div', { class: 'marcas' },
+            marcar(m, 'incompleta', 'Ficha incompleta (aparece como "em construção")')),
+            { largo: true, dica: m.parlamentar ? 'Ligada ao mandato de parlamentar ' + m.parlamentar + ': contatos e plenário vêm daí, e esse mandato já entra sozinho nos filtros.' : '' }))),
+      h('section', { class: 'secao' },
+        h('h2', null, 'Cargos eletivos'),
+        h('p', { class: 'dica' }, 'Todo cargo eletivo que a pessoa ocupa, já ocupou ou vai ocupar (eleita, aguardando a posse). É o que alimenta os filtros "Em exercício", "Eleitos" e "Ex" da Wiki. Quem nunca foi eleito fica sem nenhuma linha aqui.'),
+        campoLinhas(m.cargos, [
+          { chave: 'cargo', rotulo: 'Cargo', largura: 'minmax(130px, 1fr)', opcoes: TCMarkdown.CARGOS_ELETIVOS },
+          { chave: 'local', rotulo: 'Local', largura: 'minmax(80px, 0.8fr)', exemplo: 'SP ou Dois Irmãos (RS)' },
+          { chave: 'situacao', rotulo: 'Situação', largura: 'minmax(120px, 1fr)', opcoes: TCMarkdown.SITUACOES_CARGO },
+          { chave: 'periodo', rotulo: 'Período', largura: 'minmax(90px, 0.8fr)', exemplo: '2023–2026' }
+        ], function () { return { cargo: 'Governador', local: m.uf || '', situacao: 'atual', periodo: '' }; })),
+      h('section', { class: 'secao' },
+        h('h2', null, 'Perfil'),
+        h('p', { class: 'dica' }, 'Para classificar quem não é ou nunca foi eleito (e também quem é, se fizer sentido). Aparece no filtro "Perfil" da Wiki.'),
+        h('div', { class: 'marcas marcas-grade' }, TCMarkdown.PERFIS.map(function (p) {
+          return h('label', { class: 'marcar' }, h('input', { type: 'checkbox', checked: (m.perfil || []).indexOf(p) >= 0, onchange: function (e) {
+            m.perfil = (m.perfil || []).filter(function (x) { return x !== p; });
+            if (e.target.checked) m.perfil.push(p);
+            marcarSujo();
+          } }), p);
+        }))),
       h('section', { class: 'secao' },
         h('h2', null, 'Foto'),
         campoFoto(m, 'foto', 'politicos', { quadrada: true, maxL: 600, maxA: 600, dica: 'Quadrada. Use só fotos que vocês podem publicar (ex.: oficiais da Câmara ou do Senado, com crédito nas fontes).' })),

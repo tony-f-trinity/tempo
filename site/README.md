@@ -54,6 +54,41 @@ Uma vez só, no GitHub: crie o rótulo `aprovar` (**Issues › Labels › New la
 
 No editor, abra **Políticos** e crie uma ficha nova ou edite uma existente. Como as matérias, a ficha é gravada direto em `conteudo/politicos/`. Toda informação precisa estar nas fontes da ficha. O link "Ver histórico de edições" de cada ficha mostra todas as mudanças feitas nela.
 
+### Fichas-esqueleto: todos os parlamentares em exercício
+
+Todo deputado federal, senador e deputado estadual ou distrital em exercício tem ficha na Wiki. Elas são criadas por
+
+```
+python scripts/esqueletos-politicos.py            # cria as que faltam
+python scripts/esqueletos-politicos.py --simular  # só mostra o que faria
+```
+
+a partir de `dados/parlamentares.json` (ver "Parlamentares" abaixo). Cada esqueleto traz nome, partido, estado, casa, foto oficial, a página oficial como fonte e o campo `parlamentar` (`camara-<id>`, `senado-<id>` ou `estadual-<id>`), que liga a ficha aos contatos: a página da ficha mostra e-mail, telefone, gabinete e redes lidos na hora de `dados/parlamentares.json` e o botão "Ver no plenário". Os textos são neutros quanto a gênero ("Mandato no Senado Federal pelo Acre"), porque os dados oficiais não informam.
+
+- Enquanto a ficha não tiver a seção **Resumo** escrita, ou tiver `incompleta: true` no cabeçalho (caixa "Ficha incompleta" no editor), a Wiki a mostra como "Ficha em construção" (o índice marca `completa: false`). Na lista, as completas vêm primeiro, depois as que já têm texto e por último os esqueletos. Para completar, escreva as seções com fontes e desmarque "Ficha incompleta".
+- Filtros da Wiki: **Situação** (Em exercício, Eleitos aguardando posse, Ex-ocupantes, Nunca eleitos), **Cargo eletivo que ocupa, ocupou ou vai ocupar** (Presidentes, Governadores, Vice-governadores, Senadores, Deputados federais, Deputados estaduais e distritais, Prefeitos, Vereadores) e **Perfil**. Situação e cargo valem juntos para o mesmo cargo: "Ex-ocupantes" + "Governadores" mostra quem já foi governador.
+- Também há filtro por **Partido** (as siglas são unificadas: PODE e Podemos, PC do B e PCdoB, "S/Partido" vira "Sem partido") e por **Estado**. Acima dos filtros, as abas **Mapa do Brasil** (a cor de cada estado mostra quantas fichas ele tem com os filtros escolhidos; clicar filtra pelo estado) e **Plenário** (Câmara, Senado ou uma Assembleia, com as cadeiras das fichas ligadas a mandatos em exercício; passar o mouse mostra quem é, clicar abre a ficha, a legenda filtra pelo partido e as cadeiras fora dos filtros ficam apagadas). O desenho do plenário é o mesmo da página Parlamentares e fica em `js/plenario.js`.
+- Os filtros vêm do campo `cargos` da ficha (seção "Cargos eletivos" no editor: cargo, local, situação `atual`/`eleito`/`ex` e período), mais o mandato de parlamentar ligado pelo campo `parlamentar` (em exercício enquanto estiver em `dados/parlamentares.json`, encerrado quando sair). Quem nunca teve cargo eletivo fica sem `cargos` e é classificado pelo campo `perfil` (seção "Perfil": candidato, dirigente partidário, ativista, comunicador, jornalista, jurista, empresário, cargo nomeado, militar, líder religioso, acadêmico, outro).
+
+### Governadores
+
+```
+python scripts/governadores.py            # cria ou atualiza as fichas
+python scripts/governadores.py --simular  # só mostra o que faria
+```
+
+Cria fichas para quem governou no mandato 2023–2026 e para quem foi eleito governador em 2026, a partir dos dados do TSE (candidaturas de 2022 e 2026 do Portal de Dados Abertos, guardadas em `../privado/tse/`, e resultados e fotos de resultados.tse.jus.br). Regras:
+
+- Governador eleito em 2022 que se candidatou a outro cargo em 2026 renunciou (a lei exige) e o vice assumiu. O vice só entra como governador se ele mesmo não se candidatou a outro cargo; senão o script avisa para conferir à mão (foi o caso do Amazonas).
+- Quem governa e foi reeleito (ou eleito, no caso do vice que assumiu) fica "em exercício" e "eleito para 2027–2030". Quem não foi reeleito fica como ex-governador, mesmo que o mandato só termine em 6 de janeiro de 2027. Quem foi eleito em 2026 sem governar hoje fica como "eleito".
+- Também entram os outros cargos para os quais essas pessoas foram eleitas em 2026 (por exemplo, ex-governadores eleitos senadores).
+- Ficha que já existe (de um senador ou deputado eleito governador) só ganha as linhas novas em `cargos`. Rodar de novo não duplica nada.
+- Avisos que o script dá para conferir à mão: estados sem governador eleito em 2026 registrado no TSE (Roraima, por enquanto) e estados com eleição suplementar no ciclo 2022 (Roraima).
+- Textos com gênero (Governadora, eleita) usam o gênero informado ao TSE.
+- O script nunca sobrescreve uma ficha. Uma ficha escrita à mão para quem é parlamentar (mesmo nome e estado) só ganha a linha `parlamentar:`.
+- Rode de novo depois de atualizar os contatos (`scripts/parlamentares.py`): ele cria as fichas de quem assumiu e lista as de quem saiu, que continuam na Wiki para a redação decidir o que fazer.
+- Nomes iguais: o segundo ganha a sigla do estado no endereço (`daniel-almeida-am`).
+
 ## Como lançar votações do e-Cidadania
 
 No editor, abra **Votações** e clique em **+ Nova votação**. Cole o link da consulta pública no e-Cidadania (por exemplo `https://www12.senado.leg.br/ecidadania/visualizacaomateria?id=173618`) ou só o número dela e clique em **Trazer do e-Cidadania**: o editor traz a sigla, a autoria, a ementa e o placar (o servidor lê a página do Senado, por isso precisa de internet). Depois escreva um título em linguagem simples, escolha a recomendação (**Vote SIM** ou **Vote NÃO**) e escreva a descrição em Markdown. Cada votação é gravada em `conteudo/votacoes/` e aparece em `votacoes.html` (link em Ferramentas), com o botão para votar no e-Cidadania.
@@ -71,9 +106,11 @@ No editor, abra **Arquivo** (último grupo da lateral) e clique em **+ Novo link
 
 Cada link é gravado em `conteudo/arquivo/` e aparece em `arquivo.html`, com número de catálogo, busca e filtros por formato e tags. Sem cópia, o site mostra um botão para procurar o link no Wayback Machine.
 
-## Contatos de parlamentares
+## Parlamentares: contatos e plenário
 
-A página `contatos.html` (link em Recursos) mostra e-mail, telefone, gabinete, página oficial e redes sociais dos deputados federais, senadores e deputados estaduais e distritais em exercício, com busca e filtros por casa (Câmara, Senado, Assembleias), estado e partido. Quem usa pode copiar os e-mails da lista filtrada ou baixar uma planilha CSV.
+A página `contatos.html` faz parte da Wiki (link "Parlamentares: contatos e plenário" no alto de `politicos.html`) e mostra e-mail, telefone, gabinete, página oficial e redes sociais dos deputados federais, senadores e deputados estaduais e distritais em exercício, com busca e filtros por casa (Câmara, Senado, Assembleias), estado e partido. Quem usa pode copiar os e-mails da lista filtrada ou baixar uma planilha CSV. Cada cartão tem o link para a ficha da pessoa na Wiki.
+
+A aba **Plenário** desenha as cadeiras da casa escolhida (Câmara, Senado ou a Assembleia de um estado), agrupadas por partido (a maior bancada primeiro) ou por estado. Passar o mouse numa cadeira mostra quem senta nela e acende a bancada inteira; clicar escolhe ou tira a pessoa, e a legenda escolhe a bancada toda. Os escolhidos aparecem embaixo, com os botões de copiar e-mails e baixar a planilha. O Senado segue a planta do plenário (Mesa em cima, dois blocos de 7 cadeiras por fileira e corredor no meio; as cadeiras que sobram aparecem tracejadas). Endereços diretos: `contatos.html#plenario=camara`, `#plenario=senado`, `#plenario=estadual-RJ`.
 
 A aba **Mapa por estado** tem um mapa do Brasil clicável (também funciona pelo teclado: Tab até o estado e Enter) e mostra, de um estado só, os senadores, os deputados federais e os deputados estaduais (ou distritais), separados por casa. Dá para passar de um estado ao outro pelas setas da página, pela faixa de siglas ou pelas setas ← → do teclado; o endereço `contatos.html#estado=SP` abre direto num estado. O desenho do mapa fica em `dados/mapa-ufs.json`, gerado por `scripts/gerar-mapa.py` a partir da malha oficial de estados do IBGE (só precisa rodar de novo para mudar o desenho).
 

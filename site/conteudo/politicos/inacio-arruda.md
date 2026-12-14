@@ -1,0 +1,31 @@
+---
+nome: "Inácio Arruda"
+iniciais: "IA"
+foto: "https://www.camara.leg.br/internet/deputado/bandep/74295.jpg"
+categoria: "Deputado federal"
+cargo_curto: "Câmara dos Deputados"
+partido: "PCdoB"
+uf: "CE"
+chamada: ""
+subtitulo: "Mandato na Câmara dos Deputados pelo Ceará · PCdoB"
+parlamentar: "camara-74295"
+atualizado: "2026-12-14"
+selos:
+  - texto: "Mandato em exercício"
+    destaque: true
+dados:
+  - rotulo: "Nome parlamentar"
+    valor: "Inácio Arruda"
+  - rotulo: "Casa"
+    valor: "Câmara dos Deputados"
+  - rotulo: "Estado"
+    valor: "Ceará (CE)"
+  - rotulo: "Partido atual"
+    valor: "PCdoB"
+eleicoes: []
+nota_eleicoes: ""
+---
+
+## Fontes
+
+- [Página oficial — Câmara dos Deputados](https://www.camara.leg.br/deputados/74295)

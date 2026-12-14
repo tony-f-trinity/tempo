@@ -2,13 +2,27 @@
 nome: "Jair Bolsonaro"
 iniciais: ""
 foto: ""
-categoria: "Deputado federal"
-cargo_curto: ""
+categoria: "Presidente"
+cargo_curto: "Ex-presidente"
 partido: ""
 uf: ""
 chamada: ""
 subtitulo: ""
+incompleta: true
 atualizado: "2026-11-17"
+cargos:
+  - cargo: "Presidente"
+    local: "Brasil"
+    situacao: "ex"
+    periodo: "2019–2022"
+  - cargo: "Deputado federal"
+    local: "RJ"
+    situacao: "ex"
+    periodo: "1991–2018"
+  - cargo: "Vereador"
+    local: "Rio de Janeiro (RJ)"
+    situacao: "ex"
+    periodo: "1989–1991"
 selos: []
 dados: []
 eleicoes: []
