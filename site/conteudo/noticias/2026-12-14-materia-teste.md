@@ -1,5 +1,5 @@
 ---
-titulo: "Matéria Teste"
+titulo: "Matéria Testada e aprovada "
 linha: "Teste "
 data: "2026-12-14T15:34:00"
 editoria: "Trabalho"
@@ -13,3 +13,4 @@ destaque: false
 ---
 
 Teste
+Essa matéria é muito gostosa
