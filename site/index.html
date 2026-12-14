@@ -35,6 +35,23 @@ footer>div{padding-left:16px !important;padding-right:16px !important}
 .tc-nav a{white-space:nowrap}
 @media (max-width: 1320px){.tc-nav{gap:2px !important}.tc-nav a{padding:8px 10px !important}.tc-buscar,.tc-menu-btn{font-size:0 !important;gap:0 !important;padding:8px 13px !important}.tc-tema-txt{display:none}.tc-tema{padding:8px 13px !important}}
 @media (max-width: 1200px){.tc-nav,.tc-buscar{display:none !important}.tc-logo{margin-right:auto;min-width:0}}
+/* Celular: leitura e toque (telas estreitas e dedos) */
+@media (max-width: 760px){
+.tc-corpo p,.tc-corpo li,.tc-corpo blockquote{text-align:left !important;hyphens:manual !important;-webkit-hyphens:manual !important}
+[style*="font-size: 10px"],[style*="font-size: 11px"]{font-size:12px !important}
+nav[aria-label="Rodapé"]{gap:0 24px !important}
+nav[aria-label="Rodapé"] a{display:flex;align-items:center;min-height:44px}
+}
+@media (pointer: coarse){
+.tc-chips>button,.tc-chips>a{min-height:44px;display:inline-flex;align-items:center}
+.tc-painel a{min-height:48px;box-sizing:border-box}
+/* Pílulas (tags, filtros) e contatos: área de toque maior, sem mudar o desenho */
+main a[style*="border-radius: 999px"]:not([style*="position"]),main button[style*="border-radius: 999px"]:not([style*="position"]),main dd a{position:relative}
+main a[style*="border-radius: 999px"]:not([style*="position"])::after,main button[style*="border-radius: 999px"]:not([style*="position"])::after,main dd a::after{content:"";position:absolute;inset:-9px -3px}
+}
+/* Endereços e palavras muito longas quebram de linha em vez de alargar a página */
+main{overflow-wrap:break-word}
+.tc-corpo,.tc-corpo a{overflow-wrap:anywhere}
 </style>
 <style>html,body{margin:0} #app > div{min-height:100vh}</style>
 </head>
@@ -89,6 +106,7 @@ footer>div{padding-left:16px !important;padding-right:16px !important}
         <a href="publicacoes.html" style="text-decoration: none; display: block; padding: 14px 12px; font-size: 18px; border-bottom: 1px solid {{c.line}};">Publicações</a>
         <a href="arquivo.html" style="text-decoration: none; display: block; padding: 14px 12px; font-size: 18px; border-bottom: 1px solid {{c.line}};">Arquivo</a>
         <a href="noticias.html" onClick="{{fecharMenu}}" style="text-decoration: none; display: flex; align-items: center; gap: 10px; padding: 14px 12px; font-size: 18px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>Buscar</a>
+        <a href="editor/" style="text-decoration: none; display: flex; flex-direction: column; gap: 2px; margin-top: 16px; padding: 14px 12px; font-size: 18px; border: 2px solid #556A2F;">Editor<span style="font-size: 13px; color: {{c.muted}};">Propor matérias e correções</span></a>
       </nav>
     </sc-if>
   </header>
@@ -140,7 +158,7 @@ footer>div{padding-left:16px !important;padding-right:16px !important}
         <h2 id="h-noticias" style="margin: 0; font-size: 2rem; letter-spacing: -0.01em;"><span style="background: #556A2F; color: #FFFAF0; padding: 0 8px;">Notícias</span></h2>
         <a href="noticias.html" style="font-size: 14px; text-underline-offset: 4px;">Todas as notícias</a>
       </div>
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 32px 28px;">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 32px 28px;">
         <sc-for list="{{ultimas}}" as="n" hint-placeholder-count="4">
           <article style="display: flex; flex-direction: column; gap: 10px;">
             <sc-if value="{{n.temFoto}}" hint-placeholder-val="{{false}}"><a href="{{n.link}}" tabindex="-1" aria-hidden="true" style="display: block;"><img src="{{n.foto}}" referrerpolicy="no-referrer" alt="" loading="lazy" style="display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border: 1px solid {{c.line}}; box-sizing: border-box;"></a></sc-if>
@@ -163,7 +181,7 @@ footer>div{padding-left:16px !important;padding-right:16px !important}
         </div>
         <a href="streaming.html" style="font-size: 14px; text-underline-offset: 4px;">Ver tudo em Streaming</a>
       </div>
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 28px;">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 28px;">
         <sc-for list="{{videos}}" as="v" hint-placeholder-count="4">
           <article style="display: flex; flex-direction: column; gap: 10px;">
             <a href="{{v.link}}" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true" style="position: relative; display: block; aspect-ratio: 16 / 9; background: #101010; overflow: hidden;">
@@ -186,7 +204,7 @@ footer>div{padding-left:16px !important;padding-right:16px !important}
         </div>
         <a href="ferramentas.html" style="font-size: 14px; text-underline-offset: 4px;">Todas as ferramentas</a>
       </div>
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 20px;">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr)); gap: 20px;">
         <sc-for list="{{ferramentas}}" as="f" hint-placeholder-count="4">
           <article style="background: {{c.surface}}; border: 1px solid {{c.line}}; padding: 22px; display: flex; flex-direction: column; gap: 10px;">
             <span style="font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: {{c.muted}};">{{f.categoria}}</span>
@@ -202,7 +220,7 @@ footer>div{padding-left:16px !important;padding-right:16px !important}
             <h3 style="margin: 0; font-size: 1.3rem;">Vídeos curtos recentes</h3>
             <a href="curtos.html" style="font-size: 14px; text-underline-offset: 4px;">Todos os vídeos curtos</a>
           </div>
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;">
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 16px;">
             <sc-for list="{{curtos}}" as="v" hint-placeholder-count="4">
               <a href="{{v.endereco}}" style="text-decoration: none; border: 1px solid {{c.line}}; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px;">
                 <span style="align-self: flex-start; background: #101010; color: #FFFAF0; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; padding: 2px 8px;">{{v.plataforma}}</span>
@@ -223,7 +241,7 @@ footer>div{padding-left:16px !important;padding-right:16px !important}
         </div>
         <a href="cursos.html" style="font-size: 14px; text-underline-offset: 4px;">Todos os cursos</a>
       </div>
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px;">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 20px;">
         <sc-for list="{{cursos}}" as="k" hint-placeholder-count="3">
           <article style="border: 2px solid {{c.ink}}; padding: 22px; display: flex; flex-direction: column; gap: 12px;">
             <span style="font-size: 12px; color: {{c.muted}};">{{k.meta}}</span>
@@ -247,7 +265,7 @@ footer>div{padding-left:16px !important;padding-right:16px !important}
           <a href="politicos.html" style="text-underline-offset: 4px;">Todos os perfis</a>
         </div>
       </div>
-      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 20px;">
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr)); gap: 20px;">
         <sc-for list="{{perfis}}" as="p" hint-placeholder-count="4">
           <article style="background: {{c.surface}}; border: 1px solid {{c.line}}; padding: 20px; display: flex; flex-direction: column; gap: 10px;">
             <sc-if value="{{p.temFoto}}" hint-placeholder-val="{{false}}"><img src="{{p.foto}}" referrerpolicy="no-referrer" alt="" loading="lazy" style="width: 64px; height: 64px; border-radius: 50%; object-fit: cover; display: block;"></sc-if>
@@ -301,7 +319,7 @@ footer>div{padding-left:16px !important;padding-right:16px !important}
         </div>
         <a href="publicacoes.html" style="font-size: 14px; text-underline-offset: 4px;">Todas as publicações</a>
       </div>
-      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 24px;">
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(170px, 100%), 1fr)); gap: 24px;">
         <sc-for list="{{publicacoes}}" as="p" hint-placeholder-count="4">
           <a href="{{p.endereco}}" style="text-decoration: none; display: flex; flex-direction: column; gap: 8px;">
             <sc-if value="{{p.temCapa}}" hint-placeholder-val="{{true}}"><img src="{{p.capa}}" referrerpolicy="no-referrer" alt="" loading="lazy" style="display: block; width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border: 1px solid {{c.line}}; box-sizing: border-box;"></sc-if>
@@ -331,6 +349,7 @@ footer>div{padding-left:16px !important;padding-right:16px !important}
         <a href="dossies.html" style="text-decoration: none;">Dossiês</a>
         <a href="publicacoes.html" style="text-decoration: none;">Publicações</a>
         <a href="arquivo.html" style="text-decoration: none;">Arquivo</a>
+        <a href="editor/" style="text-decoration: none;">Editor</a>
       </nav>
       <div style="display: flex; flex-direction: column; gap: 12px; align-content: start;">
         <p style="margin: 0; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: #DDD5CA;">Siga o Tempo Continuum</p>

@@ -35,6 +35,23 @@ footer>div{padding-left:16px !important;padding-right:16px !important}
 .tc-nav a{white-space:nowrap}
 @media (max-width: 1320px){.tc-nav{gap:2px !important}.tc-nav a{padding:8px 10px !important}.tc-buscar,.tc-menu-btn{font-size:0 !important;gap:0 !important;padding:8px 13px !important}.tc-tema-txt{display:none}.tc-tema{padding:8px 13px !important}}
 @media (max-width: 1200px){.tc-nav,.tc-buscar{display:none !important}.tc-logo{margin-right:auto;min-width:0}}
+/* Celular: leitura e toque (telas estreitas e dedos) */
+@media (max-width: 760px){
+.tc-corpo p,.tc-corpo li,.tc-corpo blockquote{text-align:left !important;hyphens:manual !important;-webkit-hyphens:manual !important}
+[style*="font-size: 10px"],[style*="font-size: 11px"]{font-size:12px !important}
+nav[aria-label="Rodapé"]{gap:0 24px !important}
+nav[aria-label="Rodapé"] a{display:flex;align-items:center;min-height:44px}
+}
+@media (pointer: coarse){
+.tc-chips>button,.tc-chips>a{min-height:44px;display:inline-flex;align-items:center}
+.tc-painel a{min-height:48px;box-sizing:border-box}
+/* Pílulas (tags, filtros) e contatos: área de toque maior, sem mudar o desenho */
+main a[style*="border-radius: 999px"]:not([style*="position"]),main button[style*="border-radius: 999px"]:not([style*="position"]),main dd a{position:relative}
+main a[style*="border-radius: 999px"]:not([style*="position"])::after,main button[style*="border-radius: 999px"]:not([style*="position"])::after,main dd a::after{content:"";position:absolute;inset:-9px -3px}
+}
+/* Endereços e palavras muito longas quebram de linha em vez de alargar a página */
+main{overflow-wrap:break-word}
+.tc-corpo,.tc-corpo a{overflow-wrap:anywhere}
 </style>
 <style>html,body{margin:0} #app > div{min-height:100vh}</style>
 </head>
@@ -86,6 +103,7 @@ footer>div{padding-left:16px !important;padding-right:16px !important}
         <a href="publicacoes.html" style="text-decoration: none; display: block; padding: 14px 12px; font-size: 18px; border-bottom: 1px solid {{c.line}};">Publicações</a>
         <a href="arquivo.html" style="text-decoration: none; display: block; padding: 14px 12px; font-size: 18px; border-bottom: 1px solid {{c.line}};">Arquivo</a>
         <a href="noticias.html" onClick="{{fecharMenu}}" style="text-decoration: none; display: flex; align-items: center; gap: 10px; padding: 14px 12px; font-size: 18px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>Buscar</a>
+        <a href="editor/" style="text-decoration: none; display: flex; flex-direction: column; gap: 2px; margin-top: 16px; padding: 14px 12px; font-size: 18px; border: 2px solid #556A2F;">Editor<span style="font-size: 13px; color: {{c.muted}};">Propor matérias e correções</span></a>
       </nav>
     </sc-if>
   </header>
@@ -301,14 +319,14 @@ footer>div{padding-left:16px !important;padding-right:16px !important}
           <p style="margin: 0; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: {{c.muted}};">Módulo 8</p>
           <h2 style="margin: 0; font-size: 1.6rem; line-height: 1.15;">Greves que fizeram história</h2>
           <p style="margin: 0; font-size: 1.02rem; line-height: 1.65; max-width: 66ch;">Boa parte dos direitos trabalhistas no Brasil, das férias ao 13º salário, veio depois de greves e mobilizações. Quatro marcos:</p>
-          <ol style="margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;">
+          <ol style="margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 12px;">
             <li style="border: 1px solid {{c.line}}; padding: 16px; display: flex; flex-direction: column; gap: 8px;"><span style="font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: {{c.muted}};">1917</span><strong style="font-weight: 500; font-size: 1.1rem;">Greve geral de São Paulo</strong><span style="font-size: 0.9rem; line-height: 1.5;">Começou em fábricas têxteis em junho e se espalhou pela cidade em julho, com bairros operários inteiros parados. Terminou com promessa de reajuste e de libertação dos presos. Marco da organização operária no Brasil.</span></li>
             <li style="border: 1px solid {{c.line}}; padding: 16px; display: flex; flex-direction: column; gap: 8px;"><span style="font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: {{c.muted}};">1978 a 1980</span><strong style="font-weight: 500; font-size: 1.1rem;">Greves do ABC paulista</strong><span style="font-size: 0.9rem; line-height: 1.5;">Em maio de 1978, metalúrgicos da Scania, em São Bernardo do Campo, cruzaram os braços dentro da fábrica, em plena ditadura. Seguiram-se greves com assembleias de dezenas de milhares de pessoas. Em 1980, o governo interveio no sindicato e prendeu lideranças.</span></li>
             <li style="border: 1px solid {{c.line}}; padding: 16px; display: flex; flex-direction: column; gap: 8px;"><span style="font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: {{c.muted}};">1989</span><strong style="font-weight: 500; font-size: 1.1rem;">Lei de Greve</strong><span style="font-size: 0.9rem; line-height: 1.5;">Um ano depois de a Constituição garantir o direito de greve, a Lei 7.783 fixou as regras que valem até hoje.</span></li>
             <li style="border: 1px solid {{c.line}}; padding: 16px; display: flex; flex-direction: column; gap: 8px;"><span style="font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: {{c.muted}};">2017</span><strong style="font-weight: 500; font-size: 1.1rem;">Greve geral de 28 de abril</strong><span style="font-size: 0.9rem; line-height: 1.5;">Convocada pelas centrais sindicais contra as reformas trabalhista e da Previdência, parou transporte, escolas e indústrias em várias capitais.</span></li>
           </ol>
           <h3 style="margin: 6px 0 0; font-size: 1.1rem;">Checklist da greve</h3>
-          <ul style="margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0 24px; font-size: 0.95rem; line-height: 1.45;">
+          <ul style="margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 0 24px; font-size: 0.95rem; line-height: 1.45;">
             <li style="display: flex; gap: 10px; padding: 9px 0; border-top: 1px solid {{c.line}};"><span aria-hidden="true">☐</span>Problema comum mapeado em todos os setores</li>
             <li style="display: flex; gap: 10px; padding: 9px 0; border-top: 1px solid {{c.line}};"><span aria-hidden="true">☐</span>Lideranças de cada setor convencidas</li>
             <li style="display: flex; gap: 10px; padding: 9px 0; border-top: 1px solid {{c.line}};"><span aria-hidden="true">☐</span>Pauta construída com a categoria</li>
@@ -361,6 +379,7 @@ footer>div{padding-left:16px !important;padding-right:16px !important}
         <a href="publicacoes.html" style="text-decoration: none;">Publicações</a>
         <a href="arquivo.html" style="text-decoration: none;">Arquivo</a>
         <a href="index.html" style="text-decoration: none;">Início</a>
+        <a href="editor/" style="text-decoration: none;">Editor</a>
       </nav>
       <div style="display: flex; flex-direction: column; gap: 12px; align-content: start;">
         <p style="margin: 0; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: #DDD5CA;">Siga o Tempo Continuum</p>

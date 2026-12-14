@@ -37,6 +37,23 @@ footer>div{padding-left:16px !important;padding-right:16px !important}
 @media (max-width: 1200px){.tc-nav,.tc-buscar{display:none !important}.tc-logo{margin-right:auto;min-width:0}}
 /* Texto da matéria justificado */
 .tc-corpo p,.tc-corpo li,.tc-corpo blockquote{text-align:justify;hyphens:auto;-webkit-hyphens:auto}
+/* Celular: leitura e toque (telas estreitas e dedos) */
+@media (max-width: 760px){
+.tc-corpo p,.tc-corpo li,.tc-corpo blockquote{text-align:left !important;hyphens:manual !important;-webkit-hyphens:manual !important}
+[style*="font-size: 10px"],[style*="font-size: 11px"]{font-size:12px !important}
+nav[aria-label="Rodapé"]{gap:0 24px !important}
+nav[aria-label="Rodapé"] a{display:flex;align-items:center;min-height:44px}
+}
+@media (pointer: coarse){
+.tc-chips>button,.tc-chips>a{min-height:44px;display:inline-flex;align-items:center}
+.tc-painel a{min-height:48px;box-sizing:border-box}
+/* Pílulas (tags, filtros) e contatos: área de toque maior, sem mudar o desenho */
+main a[style*="border-radius: 999px"]:not([style*="position"]),main button[style*="border-radius: 999px"]:not([style*="position"]),main dd a{position:relative}
+main a[style*="border-radius: 999px"]:not([style*="position"])::after,main button[style*="border-radius: 999px"]:not([style*="position"])::after,main dd a::after{content:"";position:absolute;inset:-9px -3px}
+}
+/* Endereços e palavras muito longas quebram de linha em vez de alargar a página */
+main{overflow-wrap:break-word}
+.tc-corpo,.tc-corpo a{overflow-wrap:anywhere}
 </style>
 <style>html,body{margin:0} #app > div{min-height:100vh}</style>
 </head>
@@ -87,6 +104,7 @@ footer>div{padding-left:16px !important;padding-right:16px !important}
         <a href="dossies.html" style="text-decoration: none; display: block; padding: 14px 12px; font-size: 18px; border-bottom: 1px solid {{c.line}};">Dossiês</a>
         <a href="publicacoes.html" style="text-decoration: none; display: block; padding: 14px 12px; font-size: 18px; border-bottom: 1px solid {{c.line}};">Publicações</a>
         <a href="arquivo.html" style="text-decoration: none; display: block; padding: 14px 12px; font-size: 18px; border-bottom: 1px solid {{c.line}};">Arquivo</a>
+        <a href="editor/" style="text-decoration: none; display: flex; flex-direction: column; gap: 2px; margin-top: 16px; padding: 14px 12px; font-size: 18px; border: 2px solid #556A2F;">Editor<span style="font-size: 13px; color: {{c.muted}};">Propor matérias e correções</span></a>
       </nav>
     </sc-if>
   </header>
@@ -213,6 +231,7 @@ footer>div{padding-left:16px !important;padding-right:16px !important}
         <a href="publicacoes.html" style="text-decoration: none;">Publicações</a>
         <a href="arquivo.html" style="text-decoration: none;">Arquivo</a>
         <a href="index.html" style="text-decoration: none;">Início</a>
+        <a href="editor/" style="text-decoration: none;">Editor</a>
       </nav>
       <div style="display: flex; flex-direction: column; gap: 12px; align-content: start;">
         <p style="margin: 0; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: #DDD5CA;">Siga o Tempo Continuum</p>

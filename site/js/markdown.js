@@ -143,7 +143,8 @@
   }
 
   function inline(texto) {
-    var segs = [], re = /\*\*([^*]+)\*\*|__([^_]+)__|\*([^*]+)\*|_([^_]+)_|\[([^\]]+)\]\(([^)\s]+)\)/g, ultimo = 0, m;
+    // O último padrão é o endereço solto (https://…): vira link e protege os "_" de dentro dele, que não são itálico
+    var segs = [], re = /\*\*([^*]+)\*\*|__([^_]+)__|\*([^*]+)\*|_([^_]+)_|\[([^\]]+)\]\(([^)\s]+)\)|(https?:\/\/[^\s<>()\[\]]*[^\s<>()\[\].,;:!?"'])/g, ultimo = 0, m;
     var seguro = function (h) { return /^(https?:|mailto:|#|[a-z0-9._\/?=&-]+$)/i.test(h) ? h : '#'; };
     var simples = function (t) { if (t) segs.push({ t: t, simples: true, link: false, forte: false, enfase: false }); };
     texto = String(texto || '');
@@ -151,6 +152,7 @@
       simples(texto.slice(ultimo, m.index));
       if (m[1] || m[2]) segs.push({ t: m[1] || m[2], forte: true, link: false, enfase: false, simples: false });
       else if (m[3] || m[4]) segs.push({ t: m[3] || m[4], enfase: true, link: false, forte: false, simples: false });
+      else if (m[7]) segs.push({ t: m[7], href: m[7], alvo: '_blank', link: true, forte: false, enfase: false, simples: false });
       else { var h = seguro(m[6]); segs.push({ t: m[5], href: h, alvo: /^https?:/i.test(h) ? '_blank' : '_self', link: true, forte: false, enfase: false, simples: false }); }
       ultimo = re.lastIndex;
     }
