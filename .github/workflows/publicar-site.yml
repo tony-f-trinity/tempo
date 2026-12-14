@@ -21,12 +21,11 @@ concurrency:
   group: pages
   cancel-in-progress: false
 
+# Dois jobs (o modelo oficial do GitHub Pages): com tudo num job só, a publicação às vezes procurava o pacote do site
+# um segundo depois de enviado, antes de o GitHub registrá-lo, e falhava com "No artifacts named github-pages".
 jobs:
-  publicar:
+  montar:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v5
@@ -38,5 +37,13 @@ jobs:
       - uses: actions/upload-pages-artifact@v4
         with:
           path: site/_site
+
+  publicar:
+    needs: montar
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
       - id: deploy
         uses: actions/deploy-pages@v4
