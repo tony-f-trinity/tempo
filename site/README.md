@@ -30,6 +30,14 @@ O editor (pasta `editor/`) também é publicado com o site, em **modo público**
 
 Uma vez só, no GitHub: crie o rótulo `aprovar` (**Issues › Labels › New label**) e confira que as Issues estão ligadas (**Settings › General › Features › Issues**). O repositório usado nos links fica em `GITHUB`, no começo de `editor/editor.js`.
 
+## Citações com nota numerada, como na Wikipédia
+
+Em qualquer texto em Markdown (matérias, dossiês, votações), uma fonte pode ser citada com uma nota: `[^1]` logo depois do trecho e, numa linha à parte no fim do texto, `[^1]: [Título da matéria — Veículo, 4 out. 2026](https://…)`. Na página, a nota vira um [1] pequeno e clicável que leva à lista "Referências" no fim do texto; a seta ↑ volta ao ponto da leitura (com "a", "b"… quando a mesma fonte é citada mais de uma vez).
+
+- No editor, o botão **[1] Fonte** (ou Ctrl+Shift+F) pergunta a fonte, põe a nota no cursor e a definição no fim do texto. Colar título e link juntos ("Título — Veículo, data https://…") já vira um link. Para citar de novo uma fonte, responda só com o número dela.
+- O rótulo pode ser qualquer palavra (`[^ibge]`). Na página, as notas são numeradas pela ordem em que aparecem no texto, então o número mostrado pode ser diferente do rótulo escrito.
+- Uma nota citada sem definição aparece como "Fonte ainda não informada"; uma definição que ninguém cita também entra na lista, no fim.
+
 ## Onde fica cada coisa
 
 - `*.html` e `js/runtime.js`: as páginas do site.

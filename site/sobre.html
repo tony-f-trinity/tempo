@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tempo Continuum — Sobre e ajuda</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500&amp;display=swap">
+<style>
+body{margin:0;font-family:"Montserrat","Helvetica Neue",Arial,sans-serif;font-weight:500}
+h1,h2,h3,h4,p,dt,dd{font-weight:500}
+a{color:inherit}a:hover{text-decoration-thickness:2px}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+@media (max-width: 760px){
+.tc-header-row{flex-wrap:nowrap !important;gap:8px !important;padding:10px 16px !important}
+.tc-nav,.tc-buscar{display:none !important}
+.tc-logo{margin-right:auto;min-width:0}
+.tc-tema-txt{display:none}
+.tc-tema{padding:8px 12px !important}
+.tc-chips{flex-wrap:nowrap !important;overflow-x:auto;padding-bottom:8px;margin-right:-16px;padding-right:16px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.tc-chips>*{flex:none}
+main{padding-left:16px !important;padding-right:16px !important;gap:32px !important}
+footer>div{padding-left:16px !important;padding-right:16px !important}
+}
+
+/* Cabeçalho fixo e menu lateral */
+.tc-topo{position:sticky;top:0;z-index:50}
+.tc-menu-btn{display:flex !important}
+.tc-painel{display:block !important;position:fixed;top:0;left:0;bottom:0;width:min(340px,86vw);overflow-y:auto;z-index:70;box-shadow:8px 0 32px rgba(16,16,16,.35);padding:12px 16px 24px !important;border-top:0 !important;box-sizing:border-box}
+.tc-fundo{position:fixed;inset:0;z-index:60;background:rgba(16,16,16,.45);border:0;padding:0;cursor:pointer}
+.tc-painel-topo{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 4px 14px;font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+.tc-painel-topo button{font:inherit;font-size:14px;letter-spacing:0;text-transform:none;background:none;border:2px solid currentColor;color:inherit;border-radius:999px;padding:6px 14px;cursor:pointer}
+/* Cabeçalho em uma linha só: ocupa a largura toda da janela */
+.tc-header-row{max-width:none !important;flex-wrap:nowrap !important;gap:12px 20px !important}
+.tc-nav{flex-wrap:nowrap !important;flex:1 1 auto !important;min-width:0}
+.tc-nav a{white-space:nowrap}
+@media (max-width: 1320px){.tc-nav{gap:2px !important}.tc-nav a{padding:8px 10px !important}.tc-buscar,.tc-menu-btn{font-size:0 !important;gap:0 !important;padding:8px 13px !important}.tc-tema-txt{display:none}.tc-tema{padding:8px 13px !important}}
+@media (max-width: 1200px){.tc-nav,.tc-buscar{display:none !important}.tc-logo{margin-right:auto;min-width:0}}
+/* Sobre e ajuda */
+.tc-secao,.tc-tarefa{transition:background-color .15s,border-color .15s}
+.tc-secao:hover,.tc-secao:focus-visible{border-color:currentColor !important}
+.tc-tarefa:hover,.tc-tarefa:focus-visible{background:rgba(85,106,47,.12)}
+.tc-pergunta summary::marker{color:#556A2F}
+/* Celular: leitura e toque (telas estreitas e dedos) */
+@media (max-width: 760px){
+.tc-corpo p,.tc-corpo li,.tc-corpo blockquote{text-align:left !important;hyphens:manual !important;-webkit-hyphens:manual !important}
+[style*="font-size: 10px"],[style*="font-size: 11px"]{font-size:12px !important}
+nav[aria-label="Rodapé"]{gap:0 24px !important}
+nav[aria-label="Rodapé"] a{display:flex;align-items:center;min-height:44px}
+}
+@media (pointer: coarse){
+.tc-chips>button,.tc-chips>a{min-height:44px;display:inline-flex;align-items:center}
+.tc-painel a{min-height:48px;box-sizing:border-box}
+/* Pílulas (tags, filtros) e contatos: área de toque maior, sem mudar o desenho */
+main a[style*="border-radius: 999px"]:not([style*="position"]),main button[style*="border-radius: 999px"]:not([style*="position"]),main dd a{position:relative}
+main a[style*="border-radius: 999px"]:not([style*="position"])::after,main button[style*="border-radius: 999px"]:not([style*="position"])::after,main dd a::after{content:"";position:absolute;inset:-9px -3px}
+}
+/* Endereços e palavras muito longas quebram de linha em vez de alargar a página */
+main{overflow-wrap:break-word}
+.tc-corpo,.tc-corpo a{overflow-wrap:anywhere}
+</style>
+<style>html,body{margin:0} #app > div{min-height:100vh}</style>
+</head>
+<body>
+<div id="app"></div>
+<template id="tpl">
+
+<div style="background: {{c.bg}}; color: {{c.ink}}; min-height: 100%; font-family: &quot;Montserrat&quot;, Arial, sans-serif; font-weight: 500;">
+
+  <header class="tc-topo" style="background: {{c.bg}}; color: {{c.ink}}; border-bottom: 2px solid {{c.ink}};">
+    <div class="tc-header-row" style="max-width: 1240px; margin: 0 auto; padding: 14px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 40px;">
+      <button type="button" class="tc-menu-btn" onClick="{{alternarMenu}}" aria-expanded="{{menuAbertoTxt}}" aria-controls="tc-painel" style="align-items: center; gap: 8px; font: inherit; font-size: 14px; border: 2px solid {{c.ink}}; background: transparent; color: {{c.ink}}; border-radius: 999px; padding: 8px 14px; min-height: 44px; box-sizing: border-box; cursor: pointer;">
+        <sc-if value="{{menuFechado}}" hint-placeholder-val="{{true}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></sc-if>
+        <sc-if value="{{menuAberto}}" hint-placeholder-val="{{false}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></sc-if>
+        Menu
+      </button>
+      <a class="tc-logo" href="index.html" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit;" aria-label="Tempo Continuum, início">
+        <sc-if value="{{claro}}" hint-placeholder-val="{{true}}"><img src="logos/logo-claro.svg" alt="" width="48" height="48" style="display: block; width: 48px; height: 48px; border-radius: 50%; object-fit: cover; flex: none;"></sc-if><sc-if value="{{escuro}}" hint-placeholder-val="{{false}}"><img src="logos/logo-escuro.svg" alt="" width="48" height="48" style="display: block; width: 48px; height: 48px; border-radius: 50%; object-fit: cover; flex: none;"></sc-if>
+        <span style="font-size: 13px; line-height: 1.05; letter-spacing: 0.08em; text-transform: uppercase;">Tempo<br>Continuum</span>
+      </a>
+      <nav class="tc-nav" aria-label="Seções" style="display: flex; flex-wrap: wrap; gap: 6px 8px; flex: 1 1 560px; font-size: 15px;">
+        <a href="noticias.html" style="text-decoration: none; padding: 8px 14px; border-radius: 999px;">Notícias</a>
+        <a href="streaming.html" style="text-decoration: none; padding: 8px 14px; border-radius: 999px;">Streaming</a>
+        <a href="ferramentas.html" style="text-decoration: none; padding: 8px 14px; border-radius: 999px;">Recursos</a>
+        <a href="academia.html" style="text-decoration: none; padding: 8px 14px; border-radius: 999px;">Academia</a>
+        <a href="politicos.html" style="text-decoration: none; padding: 8px 14px; border-radius: 999px;">Wiki</a>
+        <a href="dossies.html" style="text-decoration: none; padding: 8px 14px; border-radius: 999px;">Dossiês</a>
+        <a href="publicacoes.html" style="text-decoration: none; padding: 8px 14px; border-radius: 999px;">Publicações</a>
+        <a href="arquivo.html" style="text-decoration: none; padding: 8px 14px; border-radius: 999px;">Arquivo</a>
+      </nav>
+      <a class="tc-buscar" href="noticias.html" style="display: flex; align-items: center; gap: 8px; text-decoration: none; border: 2px solid {{c.ink}}; border-radius: 999px; padding: 8px 16px; font-size: 14px; min-height: 44px; box-sizing: border-box;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>Buscar</a>
+      <button type="button" class="tc-tema" onClick="{{alternarTema}}" aria-label="{{temaLabel}}" style="display: flex; align-items: center; gap: 8px; font: inherit; font-size: 14px; border: 2px solid {{c.ink}}; background: {{c.ink}}; color: {{c.bg}}; border-radius: 999px; padding: 8px 16px; min-height: 44px; box-sizing: border-box; cursor: pointer;">
+        <sc-if value="{{claro}}" hint-placeholder-val="{{true}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg></sc-if>
+        <sc-if value="{{escuro}}" hint-placeholder-val="{{false}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></sc-if>
+        <span class="tc-tema-txt">{{temaTexto}}</span>
+      </button>
+    </div>
+    <sc-if value="{{menuAberto}}" hint-placeholder-val="{{false}}">
+      <button type="button" class="tc-fundo" onClick="{{fecharMenu}}" aria-label="Fechar o menu" tabindex="-1"></button>
+      <nav id="tc-painel" class="tc-painel" aria-label="Menu" style="background: {{c.bg}}; color: {{c.ink}}; border-right: 2px solid {{c.ink}};">
+        <div class="tc-painel-topo"><span>Tempo Continuum</span><button type="button" onClick="{{fecharMenu}}">Fechar</button></div>
+        <a href="index.html" style="text-decoration: none; display: block; padding: 14px 12px; font-size: 18px; border-bottom: 1px solid {{c.line}};">Início</a>
+        <a href="noticias.html" style="text-decoration: none; display: block; padding: 14px 12px; font-size: 18px; border-bottom: 1px solid {{c.line}};">Notícias</a>
+        <a href="streaming.html" style="text-decoration: none; display: block; padding: 14px 12px; font-size: 18px; border-bottom: 1px solid {{c.line}};">Streaming</a>
+        <a href="ferramentas.html" style="text-decoration: none; display: block; padding: 14px 12px; font-size: 18px; border-bottom: 1px solid {{c.line}};">Recursos</a>
+        <a href="academia.html" style="text-decoration: none; display: block; padding: 14px 12px; font-size: 18px; border-bottom: 1px solid {{c.line}};">Academia</a>
+        <a href="politicos.html" style="text-decoration: none; display: block; padding: 14px 12px; font-size: 18px; border-bottom: 1px solid {{c.line}};">Wiki</a>
+        <a href="dossies.html" style="text-decoration: none; display: block; padding: 14px 12px; font-size: 18px; border-bottom: 1px solid {{c.line}};">Dossiês</a>
+        <a href="publicacoes.html" style="text-decoration: none; display: block; padding: 14px 12px; font-size: 18px; border-bottom: 1px solid {{c.line}};">Publicações</a>
+        <a href="arquivo.html" style="text-decoration: none; display: block; padding: 14px 12px; font-size: 18px; border-bottom: 1px solid {{c.line}};">Arquivo</a>
+        <a href="noticias.html" onClick="{{fecharMenu}}" style="text-decoration: none; display: flex; align-items: center; gap: 10px; padding: 14px 12px; font-size: 18px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>Buscar</a>
+        <a href="sobre.html" onClick="{{fecharMenu}}" style="text-decoration: none; display: flex; align-items: center; gap: 10px; padding: 14px 12px; font-size: 18px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><path d="M9.2 9.3a2.9 2.9 0 0 1 5.6 1c0 1.9-2.8 2.5-2.8 4.2"></path><circle cx="12" cy="17.6" r=".6" fill="currentColor"></circle></svg>Sobre e ajuda</a>
+        <a href="editor/" style="text-decoration: none; display: flex; flex-direction: column; gap: 2px; margin-top: 16px; padding: 14px 12px; font-size: 18px; border: 2px solid #556A2F;">Editor<span style="font-size: 13px; color: {{c.muted}};">Propor matérias e correções</span></a>
+      </nav>
+    </sc-if>
+  </header>
+
+  <main style="max-width: 1240px; margin: 0 auto; padding: 32px 24px 80px; display: flex; flex-direction: column; gap: 40px;">
+    <div style="display: flex; flex-direction: column; gap: 14px;">
+      <p style="margin: 0; font-size: 13px; color: {{c.muted}};"><a href="index.html" style="text-underline-offset: 3px;">Início</a> / Sobre e ajuda</p>
+      <h1 style="margin: 0; font-size: clamp(2.4rem, 5vw, 3.6rem); line-height: 1.05; letter-spacing: -0.02em;"><span style="background: #556A2F; color: #FFFAF0; padding: 0 10px; box-decoration-break: clone; -webkit-box-decoration-break: clone;">Bem-vindo ao Tempo Continuum</span></h1>
+    </div>
+
+    <div role="tablist" aria-label="Sobre e ajuda" style="display: flex; flex-wrap: wrap; gap: 0; border-bottom: 2px solid {{c.ink}}; margin-bottom: -16px;">
+      <sc-for list="{{abas}}" as="a"><sc-if value="{{a.ativa}}"><button type="button" role="tab" id="aba-{{a.id}}" aria-selected="true" aria-controls="painel-{{a.id}}" onClick="{{a.escolher}}" style="font: inherit; font-size: 16px; padding: 12px 22px; border: 2px solid {{c.ink}}; border-bottom: 0; background: {{c.ink}}; color: {{c.bg}}; cursor: pointer;">{{a.nome}}</button></sc-if><sc-if value="{{a.inativa}}"><button type="button" role="tab" id="aba-{{a.id}}" aria-selected="false" aria-controls="painel-{{a.id}}" onClick="{{a.escolher}}" style="font: inherit; font-size: 16px; padding: 12px 22px; border: 2px solid transparent; border-bottom: 0; background: transparent; color: {{c.ink}}; cursor: pointer; text-decoration: underline; text-underline-offset: 4px;">{{a.nome}}</button></sc-if></sc-for>
+    </div>
+
+    <!-- Aba "O que é" -->
+    <sc-if value="{{abaSobre}}">
+    <div id="painel-sobre" role="tabpanel" aria-labelledby="aba-sobre" style="display: flex; flex-direction: column; gap: 56px;">
+      <section style="display: flex; flex-wrap: wrap; gap: 32px 56px; align-items: center;">
+        <div style="flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 18px;">
+          <p style="margin: 0; font-size: clamp(1.5rem, 3vw, 2.1rem); line-height: 1.25; letter-spacing: -0.01em; text-wrap: balance;">Jornalismo, memória e ferramentas para entender a política brasileira e agir sobre ela.</p>
+          <p style="margin: 0; font-size: 1.1rem; line-height: 1.65; color: {{c.muted}}; max-width: 62ch;">No Tempo Continuum você lê notícias e reportagens longas, consulta a ficha de cada político, encontra o contato do seu deputado ou senador, acompanha investigações do começo ao fim e estuda com cursos e livros gratuitos. Tudo com as fontes à vista, para você conferir.</p>
+          <p style="margin: 0; font-size: 1.1rem; line-height: 1.65; color: {{c.muted}}; max-width: 62ch;">Não precisa de cadastro para ler nada. E, se encontrar um erro ou quiser propor uma matéria, o site tem um editor aberto a qualquer pessoa.</p>
+          <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px;">
+            <a href="index.html" style="text-decoration: none; background: #556A2F; color: #FFFAF0; padding: 14px 22px; font-size: 15px;">Ir para a página inicial</a>
+            <button type="button" onClick="{{irAjuda}}" style="font: inherit; font-size: 15px; cursor: pointer; background: transparent; color: {{c.ink}}; border: 2px solid {{c.ink}}; padding: 12px 20px;">Preciso de ajuda para me localizar</button>
+          </div>
+        </div>
+        <div style="flex: 1 1 280px; min-width: 0;">
+          <p style="margin: 0; padding: 28px 26px; background: #556A2F; color: #FFFAF0; font-size: clamp(1.4rem, 2.6vw, 1.9rem); line-height: 1.25;">Conhecer o passado.<br>Organizar o presente.<br>Construir o futuro.</p>
+        </div>
+      </section>
+
+      <section aria-labelledby="h-secoes" style="display: flex; flex-direction: column; gap: 22px;">
+        <h2 id="h-secoes" style="margin: 0; font-size: 2rem; letter-spacing: -0.01em; border-top: 2px solid {{c.ink}}; padding-top: 20px;">O que você encontra aqui</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 18px;">
+          <sc-for list="{{secoes}}" as="s">
+            <a class="tc-secao" href="{{s.link}}" style="text-decoration: none; background: {{c.surface}}; border: 1px solid {{c.line}}; padding: 22px; display: flex; flex-direction: column; gap: 10px;">
+              <span style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 10px;"><strong style="font-weight: 500; font-size: 1.3rem;">{{s.nome}}</strong><sc-if value="{{s.numero}}"><span style="font-size: 12px; color: {{c.muted}}; white-space: nowrap;">{{s.numero}}</span></sc-if></span>
+              <span style="font-size: 0.95rem; line-height: 1.5; color: {{c.muted}};">{{s.texto}}</span>
+              <span style="margin-top: auto; font-size: 14px; text-decoration: underline; text-underline-offset: 4px;">{{s.chamada}} →</span>
+            </a>
+          </sc-for>
+        </div>
+      </section>
+
+      <section aria-labelledby="h-participar" style="display: flex; flex-wrap: wrap; gap: 24px 48px; border-top: 2px solid {{c.ink}}; padding-top: 20px;">
+        <div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 12px;">
+          <h2 id="h-participar" style="margin: 0; font-size: 2rem; letter-spacing: -0.01em;">Participe</h2>
+          <p style="margin: 0; font-size: 1.05rem; line-height: 1.6; color: {{c.muted}}; max-width: 56ch;">Qualquer pessoa pode propor uma matéria, corrigir um erro ou ajudar a escrever as fichas da Wiki pelo <a href="editor/" style="text-underline-offset: 3px;">Editor</a>. A proposta vira um pedido público no GitHub (é preciso uma conta, gratuita) e só vai ao ar depois que a equipe revisa.</p>
+          <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+            <a href="editor/#noticias/novo" style="text-decoration: none; border: 2px solid {{c.ink}}; padding: 10px 16px; font-size: 14px;">Propor uma matéria</a>
+            <a href="politicos.html" style="text-decoration: none; border: 2px solid {{c.ink}}; padding: 10px 16px; font-size: 14px;">Ajudar a completar a Wiki</a>
+          </div>
+        </div>
+        <div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 12px;">
+          <h2 style="margin: 0; font-size: 2rem; letter-spacing: -0.01em;">Acompanhe</h2>
+          <p style="margin: 0; font-size: 1.05rem; line-height: 1.6; color: {{c.muted}}; max-width: 56ch;">O Tempo Continuum está no X, no Instagram, no Threads, no TikTok e no Reddit. Os links ficam no rodapé de todas as páginas.</p>
+        </div>
+      </section>
+    </div>
+    </sc-if>
+
+    <!-- Aba "Ajuda" -->
+    <sc-if value="{{abaAjuda}}">
+    <div id="painel-ajuda" role="tabpanel" aria-labelledby="aba-ajuda" style="display: flex; flex-direction: column; gap: 56px;">
+      <section aria-labelledby="h-procura" style="display: flex; flex-direction: column; gap: 16px;">
+        <h2 id="h-procura" style="margin: 0; font-size: 2rem; letter-spacing: -0.01em;">O que você procura?</h2>
+        <div style="display: flex; flex-direction: column; gap: 6px; max-width: 640px;">
+          <label for="ajuda-q" style="font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: {{c.muted}};">Escreva com as suas palavras</label>
+          <input id="ajuda-q" type="search" value="{{q}}" onInput="{{onQ}}" placeholder="Ex.: falar com meu deputado, baixar um dossiê, cursos" autocomplete="off" style="font: inherit; font-size: 17px; padding: 14px 16px; border: 2px solid {{c.ink}}; background: {{c.surface}}; color: {{c.ink}}; border-radius: 0; min-width: 0;">
+        </div>
+        <p role="status" style="margin: 0; font-size: 13px; color: {{c.muted}};">{{contagem}}</p>
+        <ul style="margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 0 32px;">
+          <sc-for list="{{tarefas}}" as="t">
+            <li style="border-top: 1px solid {{c.line}};"><a class="tc-tarefa" href="{{t.link}}" style="text-decoration: none; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 4px;"><span style="display: flex; flex-direction: column; gap: 3px;"><span style="font-size: 1.05rem;">{{t.quero}}</span><span style="font-size: 13px; color: {{c.muted}};">{{t.onde}}</span></span><span aria-hidden="true" style="font-size: 1.2rem;">→</span></a></li>
+          </sc-for>
+        </ul>
+        <sc-if value="{{nada}}"><div style="border: 1.5px dashed {{c.line}}; padding: 20px 22px; display: flex; flex-direction: column; gap: 6px;"><strong style="font-weight: 500;">Não achamos nada com essas palavras.</strong><span style="color: {{c.muted}};">Tente palavras mais simples ("deputado", "livro", "vídeo") ou use o mapa do site logo abaixo. Para procurar dentro das notícias, use a <a href="noticias.html" style="text-underline-offset: 3px;">busca de notícias</a>.</span></div></sc-if>
+      </section>
+
+      <section aria-labelledby="h-mapa" style="display: flex; flex-direction: column; gap: 20px; border-top: 2px solid {{c.ink}}; padding-top: 20px;">
+        <h2 id="h-mapa" style="margin: 0; font-size: 2rem; letter-spacing: -0.01em;">Mapa do site</h2>
+        <p style="margin: 0; font-size: 1rem; line-height: 1.55; color: {{c.muted}}; max-width: 66ch;">As mesmas seções do menu do alto da página, com o que existe dentro de cada uma.</p>
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 28px 32px;">
+          <sc-for list="{{mapa}}" as="m">
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+              <a href="{{m.link}}" style="text-decoration: none; font-size: 1.2rem; border-bottom: 2px solid #556A2F; padding-bottom: 6px;">{{m.nome}}</a>
+              <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 0.95rem;">
+                <sc-for list="{{m.itens}}" as="i"><li><a href="{{i.link}}" style="text-underline-offset: 3px;">{{i.nome}}</a></li></sc-for>
+              </ul>
+            </div>
+          </sc-for>
+        </div>
+      </section>
+
+      <section aria-labelledby="h-navegar" style="display: flex; flex-direction: column; gap: 20px; border-top: 2px solid {{c.ink}}; padding-top: 20px;">
+        <h2 id="h-navegar" style="margin: 0; font-size: 2rem; letter-spacing: -0.01em;">Como usar o site</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 18px;">
+          <sc-for list="{{dicas}}" as="d">
+            <div style="border: 1px solid {{c.line}}; padding: 20px; display: flex; flex-direction: column; gap: 8px;">
+              <strong style="font-weight: 500; font-size: 1.1rem;">{{d.titulo}}</strong>
+              <span style="font-size: 0.95rem; line-height: 1.55; color: {{c.muted}};">{{d.texto}}</span>
+            </div>
+          </sc-for>
+        </div>
+      </section>
+
+      <section aria-labelledby="h-perguntas" style="display: flex; flex-direction: column; gap: 12px; border-top: 2px solid {{c.ink}}; padding-top: 20px;">
+        <h2 id="h-perguntas" style="margin: 0 0 8px; font-size: 2rem; letter-spacing: -0.01em;">Perguntas frequentes</h2>
+        <sc-for list="{{perguntas}}" as="p">
+          <details class="tc-pergunta" style="border-top: 1px solid {{c.line}}; padding: 4px 0;">
+            <summary style="cursor: pointer; padding: 14px 0; font-size: 1.1rem; list-style-position: outside;">{{p.pergunta}}</summary>
+            <p style="margin: 0 0 16px; font-size: 1rem; line-height: 1.6; color: {{c.muted}}; max-width: 70ch;">{{p.resposta}}</p>
+          </details>
+        </sc-for>
+      </section>
+    </div>
+    </sc-if>
+  </main>
+
+  <footer style="background: #101010; color: #FFFAF0; border-top: 1px solid {{c.line}};">
+    <div style="max-width: 1240px; margin: 0 auto; padding: 48px 24px 40px; display: flex; flex-wrap: wrap; gap: 40px; justify-content: space-between;">
+      <div style="flex: 1 1 360px; min-width: 0; display: flex; flex-direction: column; gap: 12px;">
+        <p style="margin: 0; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase;">Tempo Continuum</p>
+        <p style="margin: 0; font-size: 1.4rem; line-height: 1.25; max-width: 24ch;"><span style="background: #556A2F; color: #FFFAF0; padding: 0 6px; box-decoration-break: clone; -webkit-box-decoration-break: clone;">Conhecer o passado. Organizar o presente. Construir o futuro.</span></p>
+      </div>
+      <nav aria-label="Rodapé" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 40px; font-size: 14px; align-content: start;">
+        <a href="noticias.html" style="text-decoration: none;">Notícias</a>
+        <a href="streaming.html" style="text-decoration: none;">Streaming</a>
+        <a href="ferramentas.html" style="text-decoration: none;">Recursos</a>
+        <a href="academia.html" style="text-decoration: none;">Academia</a>
+        <a href="politicos.html" style="text-decoration: none;">Wiki</a>
+        <a href="dossies.html" style="text-decoration: none;">Dossiês</a>
+        <a href="publicacoes.html" style="text-decoration: none;">Publicações</a>
+        <a href="arquivo.html" style="text-decoration: none;">Arquivo</a>
+        <a href="index.html" style="text-decoration: none;">Início</a>
+        <a href="editor/" style="text-decoration: none;">Editor</a>
+        <a href="sobre.html" style="text-decoration: none;">Sobre</a>
+        <a href="sobre.html#ajuda" style="text-decoration: none;">Ajuda</a>
+      </nav>
+      <div style="display: flex; flex-direction: column; gap: 12px; align-content: start;">
+        <p style="margin: 0; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: #DDD5CA;">Siga o Tempo Continuum</p>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px; font-size: 14px;">
+          <a href="https://x.com/TempoContinuum" target="_blank" rel="noopener noreferrer" aria-label="Tempo Continuum no X (abre em nova aba)" style="display: inline-flex; align-items: center; gap: 8px; text-decoration: none; border: 1.5px solid #FFFAF0; border-radius: 999px; padding: 8px 14px; min-height: 40px; box-sizing: border-box;"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3l-4.9-6.4L6.4 22H3.3l7.3-8.3L2.8 2h6.4l4.4 5.9L18.9 2zm-1.1 18.1h1.7L7.3 3.8H5.5l12.3 16.3z"></path></svg>@TempoContinuum</a>
+          <a href="https://www.instagram.com/tempo.continuum/" target="_blank" rel="noopener noreferrer" aria-label="Tempo Continuum no Instagram (abre em nova aba)" style="display: inline-flex; align-items: center; gap: 8px; text-decoration: none; border: 1.5px solid #FFFAF0; border-radius: 999px; padding: 8px 14px; min-height: 40px; box-sizing: border-box;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4.2"></circle><circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"></circle></svg>@tempo.continuum</a>
+          <a href="https://www.threads.com/@tempo.continuum" target="_blank" rel="noopener noreferrer" aria-label="Tempo Continuum no Threads (abre em nova aba)" style="display: inline-flex; align-items: center; gap: 8px; text-decoration: none; border: 1.5px solid #FFFAF0; border-radius: 999px; padding: 8px 14px; min-height: 40px; box-sizing: border-box;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M16.5 11.2c-.4-2.4-2-3.7-4.3-3.7-2 0-3.4 1-4 2.6"></path><path d="M16.6 11.6c-3.6-.6-7.4.1-7.3 2.6.1 2.4 4.4 2.6 6 .6 1.2-1.5 1.2-4.2.6-5.6"></path><path d="M19.5 7.5C18.2 4.4 15.6 3 12.2 3 7 3 4 6.4 4 12s3 9 8.2 9c4.2 0 7.3-2.3 7.3-5.6 0-1.9-1-3.3-2.9-3.8"></path></svg>@tempo.continuum</a>
+          <a href="https://www.tiktok.com/@tempo.continuum" target="_blank" rel="noopener noreferrer" aria-label="Tempo Continuum no TikTok (abre em nova aba)" style="display: inline-flex; align-items: center; gap: 8px; text-decoration: none; border: 1.5px solid #FFFAF0; border-radius: 999px; padding: 8px 14px; min-height: 40px; box-sizing: border-box;"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.6 2h-3.3v13.1a2.9 2.9 0 1 1-2.9-2.9c.3 0 .6 0 .9.1V8.9a6.3 6.3 0 1 0 5.3 6.2V8.4a8 8 0 0 0 4.4 1.3V6.4a4.6 4.6 0 0 1-4.4-4.4z"></path></svg>@tempo.continuum</a>
+          <a href="https://www.reddit.com/user/tempocontinuum/" target="_blank" rel="noopener noreferrer" aria-label="Tempo Continuum no Reddit (abre em nova aba)" style="display: inline-flex; align-items: center; gap: 8px; text-decoration: none; border: 1.5px solid #FFFAF0; border-radius: 999px; padding: 8px 14px; min-height: 40px; box-sizing: border-box;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><ellipse cx="12" cy="14.5" rx="8" ry="5.5"></ellipse><circle cx="18.8" cy="9.6" r="1.6"></circle><circle cx="5.2" cy="9.6" r="1.6"></circle><path d="M12 9l1.2-5 3.6.9"></path><circle cx="17.6" cy="5" r="1.2"></circle><circle cx="9.2" cy="14" r=".9" fill="currentColor" stroke="none"></circle><circle cx="14.8" cy="14" r=".9" fill="currentColor" stroke="none"></circle><path d="M9.3 17c1.6 1 3.8 1 5.4 0"></path></svg>u/tempocontinuum</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+</div>
+</template>
+<script src="js/runtime.js"></script>
+<script>
+// Sobre e ajuda: apresentação do site (aba "O que é") e ajuda para se localizar (aba "Ajuda", endereço sobre.html#ajuda)
+var SECOES = [
+  { nome: 'Notícias', link: 'noticias.html', chamada: 'Ler as notícias', conta: 'noticias', un: ['matéria', 'matérias'],
+    texto: 'As matérias do site, da mais recente à mais antiga, com busca por palavra, por tag e por período.' },
+  { nome: 'Dossiês', link: 'dossies.html', chamada: 'Abrir o arquivo de dossiês', conta: 'dossies', un: ['dossiê', 'dossiês'],
+    texto: 'Reportagens longas, divididas em capítulos, para ler no site ou baixar em PDF.' },
+  { nome: 'Wiki', link: 'politicos.html', chamada: 'Consultar as fichas', conta: 'politicos', un: ['ficha', 'fichas'],
+    texto: 'Fichas de políticos com trajetória, eleições, cargos e processos, e os casos que acompanhamos do início ao fim.' },
+  { nome: 'Parlamentares', link: 'contatos.html', chamada: 'Achar o seu deputado', conta: 'parlamentares', un: ['parlamentar', 'parlamentares'],
+    texto: 'E-mail, telefone e gabinete de cada deputado e senador, e o plenário de cada casa, para escolher a quem escrever.' },
+  { nome: 'Recursos', link: 'ferramentas.html', chamada: 'Ver as ferramentas',
+    texto: 'Ferramentas para fiscalizar o poder público: votações do e-Cidadania, vídeos curtos e serviços de outras organizações.' },
+  { nome: 'Academia', link: 'academia.html', chamada: 'Começar a estudar',
+    texto: 'Cursos em módulos, escolas públicas online e a Livraria Digital, com livros clássicos em domínio público. Tudo gratuito.' },
+  { nome: 'Streaming', link: 'streaming.html', chamada: 'Assistir', conta: 'videos', un: ['vídeo', 'vídeos'],
+    texto: 'Documentários e vídeos do YouTube sobre história, trabalho e luta política no Brasil.' },
+  { nome: 'Publicações', link: 'publicacoes.html', chamada: 'Ver as publicações',
+    texto: 'Livros, revistas e dossiês impressos do Tempo Continuum e de parceiros, para ler, baixar ou adquirir.' },
+  { nome: 'Arquivo', link: 'arquivo.html', chamada: 'Abrir o Arquivo',
+    texto: 'Documentos, páginas e vídeos que não podem sumir, cada um com uma cópia preservada caso o original saia do ar.' }
+];
+// "Quero…": cada tarefa leva direto à página certa. As palavras extras ajudam a busca a achar a tarefa.
+var TAREFAS = [
+  { quero: 'Ler as notícias mais recentes', onde: 'Notícias', link: 'noticias.html', palavras: 'ultimas novidades hoje jornal materias' },
+  { quero: 'Achar uma matéria antiga ou sobre um tema', onde: 'Notícias › busca por palavra, tag e período', link: 'noticias.html', palavras: 'buscar procurar pesquisar pesquisa tema assunto antiga tag data' },
+  { quero: 'Saber quem é um político', onde: 'Wiki › fichas', link: 'politicos.html', palavras: 'politico deputado deputada senador senadora governador prefeito vereador presidente ficha perfil historico biografia partido' },
+  { quero: 'Falar com meu deputado ou senador', onde: 'Wiki › Parlamentares: e-mail, telefone e gabinete', link: 'contatos.html', palavras: 'contato contatos email e-mail telefone gabinete cobrar escrever mandar mensagem deputado senador parlamentar redes sociais' },
+  { quero: 'Ver os políticos do meu estado', onde: 'Wiki › aba Mapa do Brasil', link: 'politicos.html#mapa', palavras: 'estado uf mapa regiao cidade local deputado estadual assembleia' },
+  { quero: 'Ver o plenário da Câmara ou do Senado', onde: 'Wiki › aba Plenário', link: 'politicos.html#plenario', palavras: 'plenario camara senado cadeiras bancada partido assembleia' },
+  { quero: 'Votar numa consulta pública do Senado', onde: 'Recursos › Votações no e-Cidadania', link: 'votacoes.html', palavras: 'votar votacao voto consulta publica e-cidadania ecidadania senado projeto lei opiniao' },
+  { quero: 'Ler reportagens aprofundadas', onde: 'Dossiês', link: 'dossies.html', palavras: 'dossie dossies reportagem investigacao capitulos longo aprofundado' },
+  { quero: 'Baixar um dossiê em PDF', onde: 'Dossiês › botão "Baixar PDF"', link: 'dossies.html', palavras: 'baixar download pdf imprimir salvar dossie' },
+  { quero: 'Acompanhar uma investigação', onde: 'Wiki › Casos acompanhados', link: 'politicos.html#casos', palavras: 'caso casos investigacao processo julgamento denuncia acompanhar' },
+  { quero: 'Fazer um curso', onde: 'Academia › Cursos', link: 'cursos.html', palavras: 'curso cursos estudar aprender formacao aula modulo escola' },
+  { quero: 'Estudar numa escola pública online', onde: 'Academia › Cursos › escolas', link: 'cursos.html#escolas', palavras: 'escola escolas publica online gratuita estudar faculdade' },
+  { quero: 'Ler um livro clássico de graça', onde: 'Academia › Livraria Digital', link: 'livraria.html', palavras: 'livro livros ler biblioteca livraria classico gratis pdf marx literatura' },
+  { quero: 'Assistir a documentários', onde: 'Streaming › Documentários', link: 'streaming.html#documentarios', palavras: 'assistir documentario documentarios filme video videos streaming' },
+  { quero: 'Ver vídeos do YouTube', onde: 'Streaming › Vídeos do YouTube', link: 'streaming.html#youtube', palavras: 'youtube video videos canal assistir' },
+  { quero: 'Ver vídeos curtos (TikTok, Reels, Shorts)', onde: 'Recursos › Repositório de Vídeos Curtos', link: 'curtos.html', palavras: 'curto curtos tiktok reels shorts kwai instagram video videos' },
+  { quero: 'Encontrar um documento que saiu do ar', onde: 'Arquivo', link: 'arquivo.html', palavras: 'arquivo documento link quebrado saiu do ar apagado preservado copia wayback' },
+  { quero: 'Fiscalizar gastos e contratos do governo', onde: 'Recursos › ferramentas recomendadas', link: 'ferramentas.html', palavras: 'fiscalizar gastos contratos transparencia governo dinheiro publico lei de acesso informacao lai dados' },
+  { quero: 'Ler livros e revistas do Tempo Continuum', onde: 'Publicações', link: 'publicacoes.html', palavras: 'publicacao publicacoes revista revistas livro livros impresso comprar' },
+  { quero: 'Propor uma matéria', onde: 'Editor › nova matéria', link: 'editor/#noticias/novo', palavras: 'propor enviar escrever sugerir materia noticia pauta colaborar participar' },
+  { quero: 'Corrigir um erro que encontrei', onde: 'Editor (ou "Propor correção", no fim de cada matéria)', link: 'editor/', palavras: 'erro errado corrigir correcao avisar problema consertar' },
+  { quero: 'Ajudar a escrever as fichas da Wiki', onde: 'Wiki › abra uma ficha "em construção"', link: 'politicos.html', palavras: 'ajudar escrever ficha construcao colaborar participar wiki' }
+];
+var MAPA = [
+  { nome: 'Notícias', link: 'noticias.html', itens: [['Todas as notícias', 'noticias.html'], ['Busca no acervo', 'noticias.html'], ['Propor uma matéria', 'editor/#noticias/novo']] },
+  { nome: 'Streaming', link: 'streaming.html', itens: [['Documentários', 'streaming.html#documentarios'], ['Vídeos do YouTube', 'streaming.html#youtube']] },
+  { nome: 'Recursos', link: 'ferramentas.html', itens: [['Todas as ferramentas', 'ferramentas.html'], ['Votações no e-Cidadania', 'votacoes.html'], ['Repositório de Vídeos Curtos', 'curtos.html']] },
+  { nome: 'Academia', link: 'academia.html', itens: [['Cursos', 'cursos.html'], ['Escolas públicas online', 'cursos.html#escolas'], ['Livraria Digital', 'livraria.html']] },
+  { nome: 'Wiki', link: 'politicos.html', itens: [['Fichas de políticos', 'politicos.html'], ['Mapa do Brasil', 'politicos.html#mapa'], ['Plenário', 'politicos.html#plenario'], ['Parlamentares: contatos', 'contatos.html'], ['Casos acompanhados', 'politicos.html#casos']] },
+  { nome: 'Dossiês', link: 'dossies.html', itens: [['Arquivo de dossiês', 'dossies.html'], ['Meta-dossiês', 'dossies.html#meta-dossies']] },
+  { nome: 'Publicações', link: 'publicacoes.html', itens: [['Livros, revistas e dossiês impressos', 'publicacoes.html']] },
+  { nome: 'Arquivo', link: 'arquivo.html', itens: [['Documentos preservados', 'arquivo.html']] },
+  { nome: 'Participar', link: 'editor/', itens: [['Editor: propor matérias e correções', 'editor/'], ['Sobre o Tempo Continuum', 'sobre.html']] }
+];
+var DICAS = [
+  { titulo: 'O menu', texto: 'O botão Menu, no canto esquerdo do alto de toda página, abre a lista de seções. No computador, as seções também ficam à vista no cabeçalho.' },
+  { titulo: 'Voltar ao início', texto: 'O nome Tempo Continuum, no alto, sempre leva de volta à página inicial.' },
+  { titulo: 'Buscar', texto: 'O botão Buscar leva à busca de notícias, por palavra, tags e período. A Wiki, os dossiês, a livraria e o arquivo têm a sua própria busca e filtros, no alto da lista.' },
+  { titulo: 'Tema claro ou escuro', texto: 'O botão redondo no canto direito do cabeçalho troca entre o tema claro e o escuro. O site lembra a sua escolha.' },
+  { titulo: 'No celular', texto: 'Tudo funciona no celular. Quando uma fileira de filtros não cabe na tela, ela rola para o lado.' },
+  { titulo: 'Links para fora', texto: 'Links com a seta ↗ abrem outro site, numa aba nova. O Tempo Continuum continua aberto na aba de antes.' }
+];
+var PERGUNTAS = [
+  { pergunta: 'Preciso me cadastrar?', resposta: 'Não. Tudo pode ser lido sem cadastro. Só para propor matérias e correções pelo Editor é preciso uma conta no GitHub, que é gratuita.' },
+  { pergunta: 'De onde vêm as informações?', resposta: 'As matérias e as fichas da Wiki listam as suas fontes no fim da página. Os contatos dos parlamentares vêm dos dados abertos da Câmara, do Senado e dos sites das Assembleias Legislativas; os dados das eleições, do TSE. Cada página diz de onde tirou os dados.' },
+  { pergunta: 'Encontrei um erro. Como aviso?', resposta: 'No fim de cada matéria há o botão "Propor correção", e nas fichas da Wiki, "Ajudar a escrever esta ficha". Os dois abrem o Editor: a sua proposta vira um pedido público no GitHub, que a equipe revisa antes de corrigir o site.' },
+  { pergunta: 'O que quer dizer "ficha em construção"?', resposta: 'Todo deputado, senador e governador tem uma ficha na Wiki. Muitas ainda trazem só os dados oficiais (cargo, partido, estado, contatos e eleições); o texto com trajetória, atuação e processos está sendo escrito aos poucos.' },
+  { pergunta: 'Como baixo um dossiê em PDF?', resposta: 'Na página de Dossiês, use o botão "Baixar PDF" embaixo da pasta. Se o dossiê ainda não tiver PDF, abra o dossiê e use "Baixar PDF" no alto: o navegador abre a impressão, onde dá para escolher "Salvar como PDF".' },
+  { pergunta: 'O que é um meta-dossiê?', resposta: 'É um documento que junta vários dossiês sobre o mesmo tema, para ler de ponta a ponta. Cada dossiê vira uma parte, com os seus capítulos.' },
+  { pergunta: 'Um link de uma matéria não abre mais. E agora?', resposta: 'Procure o endereço no Arquivo: ali guardamos cópias de documentos e páginas importantes, para o caso de o original sair do ar.' },
+  { pergunta: 'Os cursos e os livros são pagos?', resposta: 'Não. Os cursos da Academia são gratuitos, e os livros da Livraria Digital estão em domínio público.' }
+];
+function norm(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+function plural(n, un) { return n.toLocaleString('pt-BR') + ' ' + (n === 1 ? un[0] : un[1]); }
+function abaDoEndereco() { return /^#ajuda\b/.test(location.hash || '') ? 'ajuda' : 'sobre'; }
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { escuro: null, aba: abaDoEndereco(), q: '', contas: {} };
+  }
+  componentDidMount() {
+    var self = this;
+    try {
+      var v = window.localStorage.getItem('tc-tema');
+      if (v === 'escuro' || v === 'claro') this.setState({ escuro: v === 'escuro' });
+      // Quem abre esta página já viu as boas-vindas da página inicial
+      window.localStorage.setItem('tc-boas-vindas', 'visto');
+    } catch (e) {}
+    window.addEventListener('hashchange', function () { self.setState({ aba: abaDoEndereco() }); });
+    // Números de cada seção, lidos dos índices do site
+    var contar = function (arq, chave, filtro) {
+      fetch('dados/' + arq + '.json', { cache: 'no-cache' })
+        .then(function (r) { return r.ok ? r.json() : []; })
+        .then(function (l) {
+          if (!Array.isArray(l)) return;
+          var contas = Object.assign({}, self.state.contas);
+          contas[chave] = filtro ? l.filter(filtro).length : l.length;
+          self.setState({ contas: contas });
+        })
+        .catch(function () {});
+    };
+    contar('noticias', 'noticias');
+    contar('dossies', 'dossies');
+    contar('videos', 'videos');
+    fetch('dados/politicos.json', { cache: 'no-cache' })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (l) {
+        if (!Array.isArray(l)) return;
+        var contas = Object.assign({}, self.state.contas);
+        contas.politicos = l.length;
+        contas.parlamentares = l.filter(function (f) { return f.parlamentar && f.atual; }).length;
+        self.setState({ contas: contas });
+      })
+      .catch(function () {});
+  }
+  irPara(aba) {
+    this.setState({ aba: aba });
+    try { history.replaceState(null, '', aba === 'ajuda' ? '#ajuda' : location.pathname + location.search); } catch (e) {}
+    window.scrollTo(0, 0);
+  }
+  renderVals() {
+    var self = this;
+    var st = this.state || {};
+    var escuro = (st.escuro !== null && st.escuro !== undefined) ? st.escuro : (this.props.tema ?? 'claro') === 'escuro';
+    var c = escuro
+      ? { bg: '#101010', surface: '#2F2E25', ink: '#FFFAF0', muted: '#DDD5CA', line: 'rgba(221, 213, 202, 0.3)' }
+      : { bg: '#FFFAF0', surface: '#DDD5CA', ink: '#101010', muted: '#2F2E25', line: 'rgba(47, 46, 37, 0.28)' };
+    var aba = st.aba || 'sobre', contas = st.contas || {};
+    var palavras = norm(st.q).split(/\s+/).filter(Boolean);
+    var tarefas = TAREFAS.filter(function (t) {
+      var alvo = norm([t.quero, t.onde, t.palavras].join(' '));
+      return palavras.every(function (w) { return alvo.indexOf(w) >= 0; });
+    });
+    return {
+      menuAberto: !!st.menuAberto, menuFechado: !st.menuAberto, menuAbertoTxt: st.menuAberto ? 'true' : 'false',
+      alternarMenu: function () { self.setState({ menuAberto: !(self.state && self.state.menuAberto) }); },
+      fecharMenu: function () { self.setState({ menuAberto: false }); },
+      c: c, escuro: escuro, claro: !escuro,
+      temaTexto: escuro ? 'Claro' : 'Escuro',
+      temaLabel: escuro ? 'Mudar para o tema claro' : 'Mudar para o tema escuro',
+      alternarTema: function () {
+        var novo = !escuro;
+        self.setState({ escuro: novo });
+        try { window.localStorage.setItem('tc-tema', novo ? 'escuro' : 'claro'); } catch (e) {}
+      },
+      abas: [['sobre', 'O que é'], ['ajuda', 'Ajuda']].map(function (x) {
+        var ativa = x[0] === aba;
+        return { id: x[0], nome: x[1], ativa: ativa, inativa: !ativa, escolher: function () { self.irPara(x[0]); } };
+      }),
+      abaSobre: aba === 'sobre', abaAjuda: aba === 'ajuda',
+      irAjuda: function () { self.irPara('ajuda'); },
+      secoes: SECOES.map(function (s) {
+        var n = s.conta ? contas[s.conta] : null;
+        return { nome: s.nome, link: s.link, texto: s.texto, chamada: s.chamada, numero: typeof n === 'number' && n > 0 ? plural(n, s.un) : '' };
+      }),
+      q: st.q || '', onQ: function (e) { self.setState({ q: e.target.value }); },
+      tarefas: tarefas, nada: tarefas.length === 0,
+      contagem: palavras.length ? (tarefas.length ? tarefas.length + (tarefas.length === 1 ? ' resultado' : ' resultados') : '') : 'Ou escolha na lista:',
+      mapa: MAPA.map(function (m) { return { nome: m.nome, link: m.link, itens: m.itens.map(function (i) { return { nome: i[0], link: i[1] }; }) }; }),
+      dicas: DICAS, perguntas: PERGUNTAS
+    };
+  }
+}
+iniciarPagina(Component, {"tema": "claro"});
+</script>
+</body>
+</html>

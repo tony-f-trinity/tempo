@@ -142,9 +142,10 @@
     return /^https?:/i.test(src) ? src : String(src || '').replace(/^\/+/, '').replace(/^tempocontinuum\//, '');
   }
 
-  function inline(texto) {
-    // O último padrão é o endereço solto (https://…): vira link e protege os "_" de dentro dele, que não são itálico
-    var segs = [], re = /\*\*([^*]+)\*\*|__([^_]+)__|\*([^*]+)\*|_([^_]+)_|\[([^\]]+)\]\(([^)\s]+)\)|(https?:\/\/[^\s<>()\[\]]*[^\s<>()\[\].,;:!?"'])/g, ultimo = 0, m;
+  function inlineSegs(texto, notas) {
+    // O endereço solto (https://…) vira link e protege os "_" de dentro dele, que não são itálico.
+    // O último padrão é a chamada de nota "[^1]": com "notas" (o contexto de blocos()), vira a referência [1].
+    var segs = [], re = /\*\*([^*]+)\*\*|__([^_]+)__|\*([^*]+)\*|_([^_]+)_|\[([^\]]+)\]\(([^)\s]+)\)|(https?:\/\/[^\s<>()\[\]]*[^\s<>()\[\].,;:!?"'])|\[\^([^\]\s]+)\]/g, ultimo = 0, m;
     var seguro = function (h) { return /^(https?:|mailto:|#|[a-z0-9._\/?=&-]+$)/i.test(h) ? h : '#'; };
     var simples = function (t) { if (t) segs.push({ t: t, simples: true, link: false, forte: false, enfase: false }); };
     texto = String(texto || '');
@@ -153,6 +154,10 @@
       if (m[1] || m[2]) segs.push({ t: m[1] || m[2], forte: true, link: false, enfase: false, simples: false });
       else if (m[3] || m[4]) segs.push({ t: m[3] || m[4], enfase: true, link: false, forte: false, simples: false });
       else if (m[7]) segs.push({ t: m[7], href: m[7], alvo: '_blank', link: true, forte: false, enfase: false, simples: false });
+      else if (m[8]) {
+        if (notas) segs.push(chamadaNota(notas, m[8]));
+        else simples(m[0]);
+      }
       else { var h = seguro(m[6]); segs.push({ t: m[5], href: h, alvo: /^https?:/i.test(h) ? '_blank' : '_self', link: true, forte: false, enfase: false, simples: false }); }
       ultimo = re.lastIndex;
     }
@@ -160,9 +165,45 @@
     return segs;
   }
 
-  function blocos(md) {
+  // =========================================================================
+  // Notas (citações à moda da Wikipédia): "[^1]" no texto e, numa linha à parte (em geral no fim), "[^1]: a fonte".
+  // O rótulo pode ser qualquer palavra ("[^ibge]"); as notas são numeradas pela ordem em que aparecem no texto,
+  // e a mesma fonte citada duas vezes mantém o número. A lista "Referências" vai para o fim do texto.
+  // =========================================================================
+  var RE_DEF_NOTA = /^\[\^([^\]\s]+)\]:\s*(.*)$/;
+  function separarNotas(md) {
+    var defs = {}, ordem = [], corpo = [], atual = null;
+    String(md || '').replace(/\r/g, '').split('\n').forEach(function (linha) {
+      var m = RE_DEF_NOTA.exec(linha.trim());
+      if (m) { atual = m[1]; if (!(atual in defs)) ordem.push(atual); defs[atual] = m[2]; return; }
+      // Linha recuada logo depois de uma definição continua a mesma nota
+      if (atual && /^\s{2,}\S/.test(linha)) { defs[atual] += ' ' + linha.trim(); return; }
+      atual = null;
+      corpo.push(linha);
+    });
+    return { corpo: corpo.join('\n'), defs: defs, ordem: ordem };
+  }
+  function textoPuro(md) {
+    return String(md || '').replace(/!?\[([^\]]*)\]\(([^)\s]+)\)/g, '$1').replace(/\*\*|__|[*_]/g, '').trim();
+  }
+  function numeroNota(notas, rotulo) {
+    if (!notas.num[rotulo]) { notas.ordem.push(rotulo); notas.num[rotulo] = notas.ordem.length; notas.usos[rotulo] = 0; }
+    return notas.num[rotulo];
+  }
+  function chamadaNota(notas, rotulo) {
+    var n = numeroNota(notas, rotulo), k = ++notas.usos[rotulo], def = notas.defs[rotulo];
+    return { t: String(n), nota: true, href: '#' + notas.prefixo + 'nota-' + n, id: notas.prefixo + 'ref-' + n + '-' + k,
+      titulo: def ? textoPuro(def) : 'Fonte ainda não informada', link: false, forte: false, enfase: false, simples: false };
+  }
+
+  // prefixo (opcional): para mais de um texto na mesma página (os capítulos de um dossiê), deixa as âncoras únicas
+  function blocos(md, prefixo) {
     var saida = [], par = [], cit = [], lista = null;
-    var vazio = { h2: false, h3: false, p: false, quote: false, ul: false, ol: false, img: false };
+    var vazio = { h2: false, h3: false, p: false, quote: false, ul: false, ol: false, img: false, notas: false };
+    var sep = separarNotas(md);
+    var notas = { defs: sep.defs, ordem: [], num: {}, usos: {}, prefixo: prefixo ? String(prefixo).replace(/[^\w-]/g, '') + '-' : '' };
+    md = sep.corpo;
+    var inline = function (t) { return inlineSegs(t, notas); };
     var bloco = function (tipo, extra) { var b = Object.assign({}, vazio, extra || {}); b[tipo] = true; saida.push(b); };
     var fechar = function () {
       if (par.length) { bloco('p', { segs: inline(par.join(' ')) }); par = []; }
@@ -182,6 +223,16 @@
       par.push(l);
     });
     fechar();
+    // Fontes definidas mas não citadas no texto também entram, depois das citadas
+    sep.ordem.forEach(function (r) { numeroNota(notas, r); });
+    if (notas.ordem.length) bloco('notas', { itens: notas.ordem.map(function (r) {
+      var n = notas.num[r], usos = notas.usos[r] || 0, letras = 'abcdefghijklmnopqrstuvwxyz';
+      var voltas = [];
+      for (var k = 1; k <= usos; k++) voltas.push({ t: usos === 1 ? '↑' : (letras[k - 1] || String(k)), href: '#' + notas.prefixo + 'ref-' + n + '-' + k,
+        rotulo: 'Voltar ao ponto do texto' + (usos > 1 ? ' (' + k + 'ª citação)' : '') });
+      return { n: n, id: notas.prefixo + 'nota-' + n, voltas: voltas, temVoltas: voltas.length > 0,
+        segs: sep.defs[r] ? inlineSegs(sep.defs[r]) : [{ t: 'Fonte ainda não informada.', simples: true, link: false, forte: false, enfase: false }] };
+    }) });
     return saida;
   }
 
@@ -194,11 +245,15 @@
       if (s.forte) return '<strong>' + esc(s.t) + '</strong>';
       if (s.enfase) return '<em>' + esc(s.t) + '</em>';
       if (s.link) return '<a href="' + esc(s.href) + '" target="_blank" rel="noopener noreferrer">' + esc(s.t) + '</a>';
+      if (s.nota) return '<sup class="nota"><a id="' + esc(s.id) + '" href="' + esc(s.href) + '" title="' + esc(s.titulo) + '">[' + esc(s.t) + ']</a></sup>';
       return esc(s.t);
     }).join('');
   }
-  function html(md, base) {
-    return blocos(md).map(function (b) {
+  function html(md, base, prefixo) {
+    return blocos(md, prefixo).map(function (b) {
+      if (b.notas) return '<section class="notas"><h2>Referências</h2><ol>' + b.itens.map(function (i) {
+        return '<li id="' + esc(i.id) + '">' + i.voltas.map(function (v) { return '<a class="volta" href="' + esc(v.href) + '" title="' + esc(v.rotulo) + '">' + esc(v.t) + '</a> '; }).join('') + segsHtml(i.segs) + '</li>';
+      }).join('') + '</ol></section>';
       if (b.h2) return '<h2>' + segsHtml(b.segs) + '</h2>';
       if (b.h3) return '<h3>' + segsHtml(b.segs) + '</h3>';
       if (b.p) return '<p>' + segsHtml(b.segs) + '</p>';
@@ -595,7 +650,7 @@
     lerCurto: lerCurto, escreverCurto: escreverCurto,
     lerDossie: lerDossie, escreverDossie: escreverDossie, capitulosDossie: capitulosDossie, textoSimples: textoSimples,
     lerPublicacao: lerPublicacao, escreverPublicacao: escreverPublicacao,
-    ler: ler, escrever: escrever, inline: inline, blocos: blocos, html: html, caminhoImagem: caminhoImagem,
+    ler: ler, escrever: escrever, inline: function (t) { return inlineSegs(t); }, separarNotas: separarNotas, blocos: blocos, html: html, caminhoImagem: caminhoImagem,
     lerMateria: lerMateria, escreverMateria: escreverMateria,
     lerFicha: lerFicha, escreverFicha: escreverFicha, CARGOS_ELETIVOS: CARGOS_ELETIVOS, SITUACOES_CARGO: SITUACOES_CARGO, PERFIS: PERFIS, corpoFicha: corpoFicha, MODELO_FICHA: MODELO_FICHA,
     lerVotacao: lerVotacao, escreverVotacao: escreverVotacao,

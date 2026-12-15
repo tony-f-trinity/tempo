@@ -999,6 +999,39 @@
       var t = s.txt || 'texto do link';
       trocar(s.ini, s.fim, '[' + t + '](' + url.trim() + ')', s.ini + 1, s.ini + 1 + t.length);
     }
+    // Nota de referência, como na Wikipédia: "[^n]" no cursor e "[^n]: fonte" no fim do texto
+    function citarFonte() {
+      var v = area.value, defs = TCMarkdown.separarNotas(v).defs, usados = Object.keys(defs);
+      (v.match(/\[\^([^\]\s]+)\]/g) || []).forEach(function (r) { var k = r.slice(2, -1); if (usados.indexOf(k) < 0) usados.push(k); });
+      var lista = usados.filter(function (k) { return defs[k]; }).map(function (k) { return k + ' = ' + defs[k].replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').slice(0, 60); });
+      var resposta = prompt('Fonte desta informação: título, veículo e data, e o link (https://…).' +
+        (lista.length ? '\n\nPara repetir uma fonte já citada, escreva só o número dela:\n' + lista.join('\n') : ''), '');
+      if (resposta === null || !resposta.trim()) return;
+      resposta = resposta.trim();
+      var s = selecao(), rotulo, fonte = null;
+      if (defs[resposta]) rotulo = resposta;   // fonte já citada: só a chamada
+      else {
+        var n = 1;
+        while (usados.indexOf(String(n)) >= 0) n++;
+        rotulo = String(n);
+        // "Título — Veículo, data https://…" vira "[Título — Veículo, data](https://…)"
+        var url = (resposta.match(/https?:\/\/\S+/) || [''])[0], resto = resposta.replace(url, '').replace(/[\s,;:—–-]+$/, '').trim();
+        fonte = url && resto ? '[' + resto.replace(/[\[\]]/g, '') + '](' + url + ')' : resposta;
+      }
+      // 1) A chamada vai logo depois do trecho selecionado (ou no cursor), colada ao texto — nunca no meio das definições
+      var corpoFim = TCMarkdown.separarNotas(v).corpo.replace(/\s+$/, '').length;
+      var pos = Math.min(s.fim, v.replace(/\s+$/, '').length);
+      if (/(^|\n)\[\^[^\]\s]+\]:/.test(v.slice(0, pos)) && pos > corpoFim) pos = corpoFim;
+      var chamada = '[^' + rotulo + ']';
+      trocar(pos, pos, chamada);
+      var depois = pos + chamada.length;
+      // 2) A definição vai para o fim do texto, junto das outras
+      if (fonte !== null) {
+        var v2 = area.value, fim = v2.replace(/\s+$/, '');
+        var temDefs = /(^|\n)\[\^[^\]\s]+\]:/.test(v2);
+        trocar(fim.length, v2.length, (temDefs ? '\n' : '\n\n') + '[^' + rotulo + ']: ' + fonte + '\n', depois, depois);
+      }
+    }
     function inserirImagem(caminhoImg) {
       var legenda = prompt('Descrição da imagem (aparece como legenda e é lida por leitores de tela):', '') || '';
       var s = selecao(), v = area.value;
@@ -1024,11 +1057,12 @@
       'sep',
       ['T2', 'Intertítulo (Título 2)', function () { prefixar('## '); }],
       ['T3', 'Subdivisão (Título 3)', function () { prefixar('### '); }],
-      ['❝', 'Citação', function () { prefixar('> '); }],
+      ['❝', 'Trecho citado (bloco em destaque)', function () { prefixar('> '); }],
       ['• Lista', 'Lista com marcadores', function () { prefixar('- '); }],
       ['1. Lista', 'Lista numerada', function () { prefixar('', true); }],
       'sep',
       ['Link', 'Link (Ctrl+K)', link],
+      ['[1] Fonte', 'Citar uma fonte com nota numerada, como na Wikipédia (Ctrl+Shift+F)', citarFonte],
       ['Imagem', 'Enviar e inserir uma imagem', imagem],
       ['Imagem por link', 'Inserir uma imagem de outro site pelo link', imagemPorLink],
       ['Galeria', 'Inserir uma imagem já enviada', function () { galeria(NOMES[estado.atual.tipo].pasta).then(function (c) { if (c) inserirImagem(c); }); }]
@@ -1045,6 +1079,7 @@
       if (k === 'b') { e.preventDefault(); envolver('**', '**', 'texto em negrito'); }
       else if (k === 'i') { e.preventDefault(); envolver('*', '*', 'texto em itálico'); }
       else if (k === 'k') { e.preventDefault(); link(); }
+      else if (k === 'f' && e.shiftKey) { e.preventDefault(); citarFonte(); }
     });
 
     caixa.appendChild(h('div', { class: 'texto-editor' }, barra, area));

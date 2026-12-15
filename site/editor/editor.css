@@ -375,3 +375,10 @@ details.gr-grupo > div { display: flex; flex-direction: column; gap: 12px; margi
 @media (max-width: 760px) { .faixa-publico { font-size: 13px; padding: 8px 16px; } }
 .marcas { display: flex; flex-direction: column; gap: 8px; padding-top: 4px; }
 .marcas-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 8px 16px; }
+/* Notas de referência [1] na prévia */
+.previa sup.nota { line-height: 0; font-size: .7em; }
+.previa sup.nota a { text-decoration: none; color: var(--verde); font-weight: 500; }
+.previa .notas { margin-top: 1.6em; border-top: 2px solid currentColor; padding-top: .6em; font-size: .9em; }
+.previa .notas h2 { margin-top: .2em; font-size: 1.15rem; }
+.previa .notas ol { padding-left: 1.6em; }
+.previa .notas .volta { text-decoration: none; color: var(--verde); font-weight: 500; }
