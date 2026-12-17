@@ -283,7 +283,8 @@ def api_salvar(pedido):
 # Arquivos só deste computador (site/local/ fica fora do git e da publicação)
 PASTA_LOCAL = RAIZ / "local"
 
-# Texto dos Mapas do Movimento (editor/mapas/, no git; fora do site publicado, como todo o editor/)
+# Mapas do Movimento (editor/mapas/): só neste computador. A pasta fica fora do git (.gitignore) e do site publicado,
+# e o editor online recusa gravar nela.
 PASTA_MAPAS = RAIZ / "editor" / "mapas"
 ARQUIVOS_MAPAS = {"plano-tc.md", "plano.md"}
 
@@ -613,6 +614,8 @@ class Manipulador(SimpleHTTPRequestHandler):
                     raise ErroApi("no editor online não se grava arquivo local", 403)
                 r = api_local(json.loads(self._corpo(MAX_TEXTO) or b"{}"))
             elif rota == ("POST", "/api/mapa"):
+                if self.ONLINE:
+                    raise ErroApi("os Mapas do Movimento só podem ser editados no computador local", 403)
                 pedido = json.loads(self._corpo(MAX_TEXTO) or b"{}")
                 r = api_mapa(pedido)
             elif rota == ("POST", "/api/apagar"):
@@ -630,7 +633,7 @@ class Manipulador(SimpleHTTPRequestHandler):
             return self._responder(e.codigo, {"erro": str(e)})
         except (ValueError, OSError) as e:
             return self._responder(400, {"erro": f"não consegui concluir ({e})"})
-        if self.ONLINE and metodo == "POST" and rota[1] in ("/api/salvar", "/api/apagar", "/api/imagem", "/api/pdf", "/api/mapa"):
+        if self.ONLINE and metodo == "POST" and rota[1] in ("/api/salvar", "/api/apagar", "/api/imagem", "/api/pdf"):
             caminhos = self._caminhos_mudados(rota[1], locals().get("pedido") or {}, r)
             if caminhos:
                 self.publicador.registrar(caminhos, self._usuario(), rota[1].rsplit("/", 1)[1])
@@ -648,8 +651,6 @@ class Manipulador(SimpleHTTPRequestHandler):
                 return [rel(caminho_item(pedido["tipo"], pedido["id"]))]
             if rota == "/api/imagem":
                 return [rel(RAIZ / r["caminho"])]
-            if rota == "/api/mapa":
-                return [rel(PASTA_MAPAS / r["nome"])]
         return []
 
     def end_headers(self):

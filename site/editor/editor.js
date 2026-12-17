@@ -362,13 +362,13 @@
     })));
   }
 
-  // Ferramentas da lateral. Os Mapas do Movimento ficam em editor/mapas/.
+  // Ferramentas da lateral. Os Mapas do Movimento ficam em editor/mapas/, só no computador local (fora do git).
   var FERRAMENTAS = [
     { chave: 'gerador', nome: 'Gerador de imagens', resumo: 'posts e prévias de link',
       dica: 'Monte imagens para redes sociais e prévias de link, com título que se ajusta sozinho, foto de fundo, logos, camadas e QR code. Para a imagem de uma matéria, abra a matéria: lá o gerador já vem preenchido.',
       montar: function (lugar) { TCGerador.montar(lugar, { chave: 'tc-gerador-imagens' }); } },
     { chave: 'mapas', nome: 'Mapas do Movimento', resumo: 'planos do coletivo', existe: function () { return !!window.TCPlanos; },
-      dica: 'Os dois planos lado a lado: o do Tempo Continuum como coletivo e a proposta de movimento político. Clique em qualquer ponto do mapa para ver o que ele recebe e entrega; no fim de cada aba, o plano inteiro pode ser editado em Markdown. "Baixar texto (.docx)" gera o plano da aba aberta em texto corrido, para ler ou revisar no Word ou no Google Docs. O texto fica em editor/mapas/; no editor online, salvar deixa a mudança pendente até um revisor publicar.',
+      dica: 'Os dois planos lado a lado: o do Tempo Continuum como coletivo e a proposta de movimento político. Clique em qualquer ponto do mapa para ver o que ele recebe e entrega; no fim de cada aba, o plano inteiro pode ser editado em Markdown. "Baixar texto (.docx)" gera o plano da aba aberta em texto corrido, para ler ou revisar no Word ou no Google Docs. Os mapas ficam só neste computador, em editor/mapas/, fora do git e do site publicado.',
       montar: function (lugar, sub) { lugar.classList.add('pl-lugar'); TCPlanos.montar(lugar, sub); } }
   ];
   function abrirFerramenta(chave, sub) {

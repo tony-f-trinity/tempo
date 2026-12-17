@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tempo Continuum — Dossiês</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500&amp;family=Special+Elite&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500&amp;display=swap">
 <style>
 body{margin:0;font-family:"Montserrat","Helvetica Neue",Arial,sans-serif;font-weight:500}
 h1,h2,h3,h4,p,dt,dd{font-weight:500}
@@ -35,44 +35,29 @@ footer>div{padding-left:16px !important;padding-right:16px !important}
 .tc-nav a{white-space:nowrap}
 @media (max-width: 1320px){.tc-nav{gap:2px !important}.tc-nav a{padding:8px 10px !important}.tc-buscar,.tc-menu-btn{font-size:0 !important;gap:0 !important;padding:8px 13px !important}.tc-tema-txt{display:none}.tc-tema{padding:8px 13px !important}}
 @media (max-width: 1200px){.tc-nav,.tc-buscar{display:none !important}.tc-logo{margin-right:auto;min-width:0}}
-/* Dossiês como pastas de arquivo confidencial, em cores sólidas: pasta parda em pé, folhas e post-its saindo por cima,
-   aba lateral com etiqueta, título datilografado, carimbo vermelho e tarjas pretas. Tudo em CSS. */
-.tc-pasta{--kraft:#B8955E;--kraft-escuro:#9C7A45;position:relative;display:block;aspect-ratio:210/297;margin:22px 18px 6px 4px;text-decoration:none;color:#2A2118;transition:transform .25s ease;outline-offset:8px}
-.tc-pasta:hover,.tc-pasta:focus-visible{transform:translateY(-4px)}
-/* folhas e post-its atrás da capa */
-.tc-pasta-folha{position:absolute;border-radius:2px;transition:transform .25s ease}
-.tc-pasta-f1{left:3%;right:4%;top:-12px;bottom:6px;background:#F4E7BF}
-.tc-pasta-f2{left:6%;right:1%;top:-6px;bottom:3px;background:#FFFDF6}
-.tc-pasta-post{position:absolute;top:-22px;height:22px;width:12%;border-radius:2px 2px 0 0;transition:transform .25s ease}
-.tc-pasta-p1{left:52%;background:#F5C543}
-.tc-pasta-p2{left:40%;background:#E3DED4;top:-18px}
-.tc-pasta-p3{left:24%;width:22%;height:12px;top:-8px;background:#F2A7B8}
-.tc-pasta:hover .tc-pasta-f1,.tc-pasta:focus-visible .tc-pasta-f1{transform:translateY(-10px)}
-.tc-pasta:hover .tc-pasta-f2,.tc-pasta:focus-visible .tc-pasta-f2{transform:translateY(-6px)}
-.tc-pasta:hover .tc-pasta-post,.tc-pasta:focus-visible .tc-pasta-post{transform:translateY(-6px)}
-/* aba lateral com etiqueta branca */
-.tc-pasta-aba{position:absolute;right:-16px;top:7%;width:30px;height:40%;background:var(--kraft-escuro);border-radius:0 8px 8px 0;display:flex;align-items:center;justify-content:center}
-.tc-pasta-aba span{writing-mode:vertical-rl;background:#FFFDF6;border-radius:4px;padding:6px 3px;font:11px/1 "Special Elite","Courier New",monospace;color:#2A2118;white-space:nowrap;max-height:88%;overflow:hidden}
-.tc-pasta-aba-2{top:50%;height:18%;background:#A98552}
-.tc-pasta-aba-3{top:71%;height:15%;background:#8E6D3C}
-/* capa */
-.tc-pasta-capa{position:absolute;inset:0;box-sizing:border-box;padding:11% 9% 8% 10%;display:flex;flex-direction:column;gap:8px;border-radius:3px 10px 6px 3px;background:var(--kraft);border:1px solid var(--kraft-escuro)}
-.tc-pasta-titulo{flex:none;font:1.3rem/1.15 "Special Elite","Courier New",monospace;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;text-wrap:balance}
-.tc-pasta-carimbo{position:relative;flex:none;align-self:center;margin:auto 0;transform:rotate(-14deg);border:3px double #B3261E;color:#B3261E;padding:2px 10px;font:700 1.05rem/1.1 "Courier New",monospace;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
-.tc-pasta-destaque .tc-pasta-carimbo{font-size:1.15rem}
-.tc-pasta-meta .tc-pasta-carimbo{font-size:.92rem;letter-spacing:.08em}
-.tc-pasta-tarjas{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
-.tc-pasta-tarjas i{display:block;height:9px;border-radius:2px;background:#141210}
-.tc-pasta-tarjas i:nth-child(1){width:70%}
-.tc-pasta-tarjas i:nth-child(2){width:52%}
-.tc-pasta-ficha{font:11px/1.35 "Special Elite","Courier New",monospace;text-transform:uppercase;letter-spacing:.04em}
-/* foto de capa */
-.tc-pasta-foto{position:absolute;right:8%;top:34%;width:30%;aspect-ratio:1;background:#101010 center/cover no-repeat;border:4px solid #FFFDF6}
-/* meta-dossiê: pasta mais grossa, com outras pastas atrás (camadas de cor sólida) */
-.tc-pasta-meta .tc-pasta-capa{box-shadow:5px 5px 0 -1px #A98552,10px 10px 0 -2px #957240}
-.tc-arquivo{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:40px 34px;padding:16px 8px 0}
-@media (max-width: 520px){.tc-arquivo{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 18px;padding:16px 0 0}.tc-pasta{margin:20px 14px 4px 2px}.tc-pasta-capa{padding:11% 8% 8% 9%;gap:5px}.tc-pasta-titulo{font-size:1rem}.tc-pasta-ficha{font-size:8.5px}.tc-pasta-carimbo{font-size:.78rem;padding:1px 6px;border-width:2px}.tc-pasta-destaque .tc-pasta-carimbo{font-size:.86rem}.tc-pasta-meta .tc-pasta-carimbo{font-size:.62rem}.tc-pasta-tarjas i{height:6px}.tc-pasta-aba{right:-12px;width:22px}.tc-pasta-aba span{font-size:9.5px;padding:6px 2px}}
-@media (prefers-reduced-motion: reduce){.tc-pasta,.tc-pasta-folha,.tc-pasta-post{transition:none}.tc-pasta:hover,.tc-pasta:hover .tc-pasta-folha,.tc-pasta:hover .tc-pasta-post{transform:none}}
+/* Capas dos dossiês no estilo do site: folha A4 lisa, borda de 2px na cor do texto, rótulo verde,
+   título em Montserrat e rodapé com régua. As cores seguem o tema (claro/escuro) pelas variáveis --tc-*. */
+.tc-pasta{--tc-verde:#556A2F;--tc-creme:#FFFAF0;position:relative;display:block;aspect-ratio:210/297;margin:0 12px 12px 0;text-decoration:none;color:var(--tc-ink);transition:transform .2s ease;outline-offset:6px}
+.tc-pasta:hover,.tc-pasta:focus-visible{transform:translate(-3px,-3px)}
+.tc-pasta-capa{position:absolute;inset:0;box-sizing:border-box;padding:9% 9% 8%;display:flex;flex-direction:column;gap:10px;background:var(--tc-bg);color:var(--tc-ink);border:2px solid var(--tc-ink);box-shadow:0 0 0 0 var(--tc-ink);transition:box-shadow .2s ease;overflow:hidden}
+.tc-pasta:hover .tc-pasta-capa,.tc-pasta:focus-visible .tc-pasta-capa{box-shadow:6px 6px 0 0 var(--tc-ink)}
+.tc-pasta-topo{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:10px;line-height:1.1;letter-spacing:.12em;text-transform:uppercase;padding-bottom:8px;border-bottom:2px solid currentColor}
+.tc-pasta-num{white-space:nowrap;font-variant-numeric:tabular-nums}
+.tc-pasta-rotulo{align-self:flex-start;background:var(--tc-verde);color:var(--tc-creme);font-size:11px;line-height:1;letter-spacing:.12em;text-transform:uppercase;padding:5px 8px;margin-top:4px}
+.tc-pasta-titulo{flex:none;font-size:1.35rem;line-height:1.12;font-weight:500;letter-spacing:-.01em;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;text-wrap:balance}
+.tc-pasta-foto{flex:1 1 0;min-height:40px;background:#101010 center/cover no-repeat;border:2px solid currentColor}
+.tc-pasta-ficha{margin-top:auto;padding-top:8px;border-top:2px solid currentColor;font-size:11px;line-height:1.35;color:var(--tc-muted)}
+/* destaque: capa verde com texto creme */
+.tc-pasta-destaque .tc-pasta-capa{background:var(--tc-verde);color:var(--tc-creme);border-color:var(--tc-ink)}
+.tc-pasta-destaque .tc-pasta-rotulo{background:var(--tc-creme);color:var(--tc-verde)}
+.tc-pasta-destaque .tc-pasta-ficha{color:var(--tc-creme)}
+/* meta-dossiê: folhas empilhadas atrás da capa, só com bordas retas */
+.tc-pasta-meta .tc-pasta-capa{box-shadow:6px 6px 0 -2px var(--tc-bg),6px 6px 0 0 var(--tc-ink),12px 12px 0 -2px var(--tc-bg),12px 12px 0 0 var(--tc-ink)}
+.tc-pasta-meta:hover .tc-pasta-capa,.tc-pasta-meta:focus-visible .tc-pasta-capa{box-shadow:8px 8px 0 -2px var(--tc-bg),8px 8px 0 0 var(--tc-ink),16px 16px 0 -2px var(--tc-bg),16px 16px 0 0 var(--tc-ink)}
+.tc-pasta-meta{margin-right:18px;margin-bottom:18px}
+.tc-arquivo{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:36px 30px;padding:8px 0 0}
+@media (max-width: 520px){.tc-arquivo{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 16px}.tc-pasta{margin:0 8px 8px 0}.tc-pasta-meta{margin:0 14px 14px 0}.tc-pasta-capa{padding:9% 8% 8%;gap:6px}.tc-pasta-titulo{font-size:1rem}.tc-pasta-topo{font-size:8px;padding-bottom:5px}.tc-pasta-rotulo{font-size:9px;padding:4px 6px}.tc-pasta-ficha{font-size:9px;padding-top:5px}}
+@media (prefers-reduced-motion: reduce){.tc-pasta,.tc-pasta-capa{transition:none}.tc-pasta:hover,.tc-pasta:focus-visible{transform:none}}
 /* Celular: leitura e toque (telas estreitas e dedos) */
 @media (max-width: 760px){
 .tc-corpo p,.tc-corpo li,.tc-corpo blockquote{text-align:left !important;hyphens:manual !important;-webkit-hyphens:manual !important}
@@ -170,19 +155,14 @@ main{overflow-wrap:break-word}
         <div class="tc-arquivo">
           <sc-for list="{{pastas}}" as="o">
           <article style="display: flex; flex-direction: column; gap: 14px; min-width: 0;">
-            <a class="{{o.classe}}" href="{{o.href}}" aria-label="{{o.rotulo}}">
-              <span class="tc-pasta-folha tc-pasta-f1" aria-hidden="true"></span>
-              <span class="tc-pasta-folha tc-pasta-f2" aria-hidden="true"></span>
-              <span class="tc-pasta-post tc-pasta-p2" aria-hidden="true"></span><span class="tc-pasta-post tc-pasta-p1" aria-hidden="true"></span><span class="tc-pasta-post tc-pasta-p3" aria-hidden="true"></span>
-              <span class="tc-pasta-aba" aria-hidden="true"><span>{{o.aba}}</span></span>
-              <sc-if value="{{o.meta}}"><span class="tc-pasta-aba tc-pasta-aba-2" aria-hidden="true"></span><span class="tc-pasta-aba tc-pasta-aba-3" aria-hidden="true"></span></sc-if>
+            <a class="{{o.classe}}" href="{{o.href}}" aria-label="{{o.rotulo}}" style="--tc-ink: {{c.ink}}; --tc-bg: {{c.bg}}; --tc-muted: {{c.muted}};">
               <span class="tc-pasta-capa">
+                <span class="tc-pasta-topo" aria-hidden="true"><span>Tempo Continuum</span><span class="tc-pasta-num">{{o.numero}}</span></span>
+                <span class="tc-pasta-rotulo" aria-hidden="true">{{o.carimbo}}</span>
                 <span class="tc-pasta-titulo">{{o.titulo}}</span>
-                <span class="tc-pasta-carimbo" aria-hidden="true">{{o.carimbo}}</span>
-                <span class="tc-pasta-tarjas" aria-hidden="true"><i></i><i></i></span>
-                <span class="tc-pasta-ficha" aria-hidden="true">{{o.ficha}}</span>
+                <sc-if value="{{o.temCapa}}"><span class="tc-pasta-foto" aria-hidden="true" style="background-image: url('{{o.capa}}');"></span></sc-if>
+                <span class="tc-pasta-ficha" aria-hidden="true">{{o.rodape}}</span>
               </span>
-              <sc-if value="{{o.temCapa}}"><span class="tc-pasta-foto" aria-hidden="true" style="background-image: url('{{o.capa}}');"></span></sc-if>
             </a>
             <div style="display: flex; flex-direction: column; gap: 8px; padding-right: 6px;">
               <sc-if value="{{o.temLinha}}"><p title="{{o.linha}}" style="margin: 0; font-size: 0.85rem; line-height: 1.45; color: {{c.muted}}; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;">{{o.linha}}</p></sc-if>
@@ -206,19 +186,14 @@ main{overflow-wrap:break-word}
         <div class="tc-arquivo">
           <sc-for list="{{metas}}" as="m">
           <article style="display: flex; flex-direction: column; gap: 14px; min-width: 0;">
-            <a class="{{m.classe}}" href="{{m.href}}" aria-label="{{m.rotulo}}">
-              <span class="tc-pasta-folha tc-pasta-f1" aria-hidden="true"></span>
-              <span class="tc-pasta-folha tc-pasta-f2" aria-hidden="true"></span>
-              <span class="tc-pasta-post tc-pasta-p2" aria-hidden="true"></span><span class="tc-pasta-post tc-pasta-p1" aria-hidden="true"></span><span class="tc-pasta-post tc-pasta-p3" aria-hidden="true"></span>
-              <span class="tc-pasta-aba" aria-hidden="true"><span>{{m.aba}}</span></span>
-              <sc-if value="{{m.meta}}"><span class="tc-pasta-aba tc-pasta-aba-2" aria-hidden="true"></span><span class="tc-pasta-aba tc-pasta-aba-3" aria-hidden="true"></span></sc-if>
+            <a class="{{m.classe}}" href="{{m.href}}" aria-label="{{m.rotulo}}" style="--tc-ink: {{c.ink}}; --tc-bg: {{c.bg}}; --tc-muted: {{c.muted}};">
               <span class="tc-pasta-capa">
+                <span class="tc-pasta-topo" aria-hidden="true"><span>Tempo Continuum</span><span class="tc-pasta-num">{{m.numero}}</span></span>
+                <span class="tc-pasta-rotulo" aria-hidden="true">{{m.carimbo}}</span>
                 <span class="tc-pasta-titulo">{{m.titulo}}</span>
-                <span class="tc-pasta-carimbo" aria-hidden="true">{{m.carimbo}}</span>
-                <span class="tc-pasta-tarjas" aria-hidden="true"><i></i><i></i></span>
-                <span class="tc-pasta-ficha" aria-hidden="true">{{m.ficha}}</span>
+                <sc-if value="{{m.temCapa}}"><span class="tc-pasta-foto" aria-hidden="true" style="background-image: url('{{m.capa}}');"></span></sc-if>
+                <span class="tc-pasta-ficha" aria-hidden="true">{{m.rodape}}</span>
               </span>
-              <sc-if value="{{m.temCapa}}"><span class="tc-pasta-foto" aria-hidden="true" style="background-image: url('{{m.capa}}');"></span></sc-if>
             </a>
             <div style="display: flex; flex-direction: column; gap: 8px; padding-right: 6px;">
               <sc-if value="{{m.temLinha}}"><p title="{{m.linha}}" style="margin: 0; font-size: 0.85rem; line-height: 1.45; color: {{c.muted}}; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;">{{m.linha}}</p></sc-if>
@@ -327,7 +302,7 @@ class Component extends DCLogic {
       return {
         classe: 'tc-pasta' + (meta ? ' tc-pasta-meta' : '') + (!meta && x === principal ? ' tc-pasta-destaque' : ''), meta: meta,
         carimbo: meta ? 'Meta-dossiê' : (x === principal ? 'Destaque' : 'Dossiê'),
-        ficha: 'Nº ' + ('00' + numero).slice(-3) + ' · ' + [contagem, data].filter(Boolean).join(' · '),
+        numero: 'Nº ' + ('00' + numero).slice(-3),
         aba: meta ? partes.length + (partes.length === 1 ? ' dossiê' : ' dossiês') : cap(x.capitulos),
         titulo: x.titulo, rodape: [contagem, data].filter(Boolean).join(' · '),
         rotulo: (meta ? 'Meta-dossiê: ' : 'Dossiê: ') + x.titulo + ', ' + contagem + (data ? ', ' + data : ''),

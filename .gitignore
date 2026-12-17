@@ -1,5 +1,7 @@
 # Só deste computador (o servidor local grava aqui; não vai para o GitHub)
 site/local/
+# Mapas do Movimento: só no editor local deste computador
+site/editor/mapas/
 
 # Gerados
 site/_site/
