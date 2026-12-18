@@ -4,7 +4,7 @@
    Os formatos ficam em dados/layouts-imagens.json.
 
    Uso:
-     TCGerador.montar(elemento, { chave: 'tc-gerador-imagens' })          // livre: tudo digitado à mão
+     TCGerador.montar(elemento, { chave: 'tc-gerador-imagens' })          // livre: tudo digitado à mão (o editor hoje não usa)
      var g = TCGerador.montar(elemento, { automatico: true, memoria: {}, item: 'noticias/id', rotulo: 'da matéria' });
      g.preencher({ titulo, selo, rodape1, rodape2, link, nome, fundo: 'caminho ou https://…', logos: ['caminho', …], aviso })
    No modo automático, cada campo segue o que vier em preencher() até ser editado à mão no gerador;
@@ -15,7 +15,7 @@
   var RAIZ = new URL('../', (document.currentScript && document.currentScript.src) || location.href).href;
   var MAX_LINHAS_OPCAO = 8;   // até quantas linhas o seletor oferece
   var LADO_MAX_FOTO = 4096;   // fotos maiores são reduzidas antes de ir para o motor
-  var ALTURA_MIN_LOGO = 600;  // logos em SVG são rasterizadas pelo menos nesta altura
+  var ALTURA_SVG = 1200;      // logos em SVG são rasterizadas nesta altura (sobra para a exportação em 2×)
   var CHAVE_ITENS = 'tc-gerador-itens', MAX_ITENS = 200;
   var CAMPOS = ['titulo', 'selo', 'rodape1', 'rodape2', 'link', 'nome'];
 
@@ -37,12 +37,27 @@
     return promessaLayouts;
   }
 
+  // Tamanho de um SVG lido do próprio arquivo (width/height em px ou, sem eles, o viewBox). Os navegadores não
+  // concordam no tamanho de um SVG com width="100%" ou sem tamanho: uns dão 0, outros 300×150, e a logo sairia achatada.
+  function medirSvg(texto) {
+    var tag = /<svg\b[^>]*>/i.exec(String(texto || ''));
+    if (!tag) return null;
+    var attr = function (n) { var m = new RegExp('\\s' + n + '\\s*=\\s*["\']([^"\']*)["\']', 'i').exec(tag[0]); return m ? m[1].trim() : ''; };
+    var px = function (v) { var m = /^([\d.]+)\s*(px)?$/i.exec(v); return m ? parseFloat(m[1]) : 0; };
+    var w = px(attr('width')), h = px(attr('height'));
+    if (w > 0 && h > 0) return { w: w, h: h };
+    var vb = attr('viewBox').split(/[\s,]+/).map(parseFloat);
+    if (vb.length === 4 && vb[2] > 0 && vb[3] > 0) return { w: vb[2], h: vb[3] };
+    return null;
+  }
   // Converte uma imagem do navegador em pixels RGBA e entrega ao motor com o nome dado
   function enviarImagem(nome, img, tipo) {
     var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
-    if (!w || !h) { w = 300; h = 100; }   // SVG sem tamanho declarado
+    if (tipo === 'image/svg+xml' && img.tamanhoSvg) { w = img.tamanhoSvg.w; h = img.tamanhoSvg.h; }
+    if (!w || !h) { w = 300; h = 100; }   // SVG sem tamanho em lugar nenhum: supõe uma logo horizontal
     var k = Math.min(1, LADO_MAX_FOTO / Math.max(w, h));
-    if (tipo === 'image/svg+xml' && h * k < ALTURA_MIN_LOGO) k = Math.min(ALTURA_MIN_LOGO / h, LADO_MAX_FOTO / Math.max(w, h));
+    // SVG não tem resolução própria: é desenhado sempre com ALTURA_SVG px de altura (o viewBox pode ter dezenas de milhares)
+    if (tipo === 'image/svg+xml') k = Math.min(ALTURA_SVG / h, LADO_MAX_FOTO / Math.max(w, h));
     var tela = document.createElement('canvas');
     tela.width = Math.max(1, Math.round(w * k)); tela.height = Math.max(1, Math.round(h * k));
     var ctx = tela.getContext('2d');
@@ -92,9 +107,12 @@
       img.src = url;
     });
   }
-  // Foto de outro site: o navegador só deixa desenhá-la se vier da mesma origem,
-  // então ela é buscada pelo servidor local (scripts/servidor.py, /api/imagem-externa)
+  // Foto de outro site: o navegador só deixa desenhá-la se vier da mesma origem, então ela é buscada pelo
+  // servidor local (scripts/servidor.py, /api/imagem-externa). No editor publicado não há servidor local:
+  // tenta direto, o que só funciona se o outro site permitir (CORS).
+  var PUBLICO = !!window.TC_EDITOR_PUBLICO || /[?&]publico=1(&|$)/.test(location.search);
   function buscarExterna(url) {
+    if (PUBLICO) return Promise.reject(new Error('o site da foto não permite usá-la direto daqui'));
     return fetch(RAIZ + 'api/imagem-externa?url=' + encodeURIComponent(url), { headers: { 'X-TC-Editor': '1' } }).then(function (r) {
       if (!r.ok) return r.json().catch(function () { return {}; }).then(function (j) { throw new Error(j.erro || 'HTTP ' + r.status); });
       return r.blob();
@@ -106,10 +124,14 @@
       porEndereco[url] = externa
         ? buscarExterna(url).catch(function (e) {
             return carregarImg(url, true).catch(function () {
-              throw new Error('não consegui trazer a foto do outro site (' + e.message + '). Envie a foto pelo editor ("Enviar imagem") ou abra-a aqui no gerador');
+              throw new Error('não consegui trazer a foto do outro site (' + e.message + '). ' +
+                (PUBLICO ? 'Baixe a foto para o computador e abra-a aqui no gerador' : 'Envie a foto pelo editor ("Enviar imagem") ou abra-a aqui no gerador'));
             });
           })
-        : carregarImg(url, false).catch(function () { throw new Error('não consegui abrir ' + src); });
+        : Promise.all([
+            carregarImg(url, false),
+            tipoDoEndereco(src) ? fetch(url).then(function (r) { return r.ok ? r.text() : ''; }).then(medirSvg, function () { return null; }) : null
+          ]).then(function (r) { if (r[1]) r[0].tamanhoSvg = r[1]; return r[0]; }, function () { throw new Error('não consegui abrir ' + src); });
       porEndereco[url].catch(function () { delete porEndereco[url]; });
     }
     return porEndereco[url];
@@ -117,7 +139,7 @@
   function tipoDoEndereco(src) { return /\.svg(\?|#|$)/i.test(src) ? 'image/svg+xml' : ''; }
   function nomeDoEndereco(src) { return decodeURIComponent(String(src).split(/[?#]/)[0].split('/').pop() || src); }
 
-  function semAcento(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+  function semAcento(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
 
   // Memória por item (ajustes feitos à mão no gerador de uma matéria), neste navegador
   function lerItens() { try { return JSON.parse(localStorage.getItem(CHAVE_ITENS) || '{}'); } catch (e) { return {}; } }
@@ -143,7 +165,7 @@
       '<label class="gr-campo"><span class="gr-rotulo"><span>Título</span><span data-g="contador"></span></span>' +
         '<textarea data-g="titulo" rows="3" placeholder="Escreva o título; ele se ajusta à área"></textarea></label>' +
       '<label class="gr-campo">Linhas do título<select data-g="linhas"></select>' +
-        '<span class="gr-dica">Escolha um número para limitar o título: a fonte diminui até ele caber nessas linhas.</span></label>' +
+        '<span class="gr-dica">No automático, a fonte diminui para o título caber em até 3 linhas. Escolha um número para fixar outro limite: a fonte diminui até ele caber nessas linhas.</span></label>' +
       '<label class="gr-campo"><span class="gr-rotulo"><span>Selo (opcional)</span></span><input type="text" data-g="selo" placeholder="Ex.: Urgente, Análise"></label>' +
       '<div class="gr-dupla">' +
         '<label class="gr-campo"><span class="gr-rotulo"><span>Rodapé, linha em destaque</span></span><input type="text" data-g="rodape1" placeholder="Ex.: Leia a matéria completa"></label>' +
@@ -261,6 +283,8 @@
     }
     function desenharPrevia() {
       if (!LAYOUTS.length || !motor || !vivo()) return;
+      // "Baixado: …" vale para a imagem baixada: some no primeiro redesenho depois de uma mudança
+      if (ultimoAviso && ultimoAviso.cls === 'gr-ok') { if (ultimoAviso.novo) ultimoAviso.novo = false; else ultimoAviso = null; }
       // Garante que as imagens desta montagem estão no motor (outra montagem pode ter usado os mesmos nomes antes)
       if (imagens.fundo && !imagens.fundo.enviada) { enviarImagem(imagens.fundo.nome, imagens.fundo.img, imagens.fundo.tipo); imagens.fundo.enviada = true; }
       imagens.logos.forEach(function (l) { if (!l.enviada) { enviarImagem(l.id, l.img, l.tipo); l.enviada = true; } });
@@ -287,7 +311,7 @@
       if (auto && vindo.aviso) add(vindo.aviso, 'gr-dica-rel');
       if (extra) add(extra.t, extra.cls);
     }
-    function avisar(t, cls) { ultimoAviso = t ? { t: t, cls: cls } : null; relatorio(null, ultimoAviso); agendar(); }
+    function avisar(t, cls) { ultimoAviso = t ? { t: t, cls: cls, novo: true } : null; relatorio(null, ultimoAviso); agendar(); }
     function aoRedimensionar() { if (!vivo()) { window.removeEventListener('resize', aoRedimensionar); return; } agendar(); }
     window.addEventListener('resize', aoRedimensionar);
 
@@ -340,10 +364,10 @@
     $('formato').addEventListener('change', function (ev) { estado.layout = ev.target.value; desenharCamadas(); opcoesLinhas(); opcoesEscala(); agendar(); });
 
     function opcoesLinhas() {
-      var sel = $('linhas'), L = porNome[estado.layout];
+      var sel = $('linhas');
       sel.innerHTML = '';
       var o0 = document.createElement('option');
-      o0.value = '0'; o0.textContent = 'Automático (até ' + L.titulo.max_linhas + ' neste formato)';
+      o0.value = '0'; o0.textContent = 'Automático (3 linhas; mais só se não couber na fonte mínima)';
       sel.appendChild(o0);
       for (var n = 1; n <= MAX_LINHAS_OPCAO; n++) {
         var o = document.createElement('option');
@@ -374,7 +398,10 @@
       return new Promise(function (ok, falha) {
         if (!arquivo || !/^image\//.test(arquivo.type)) return falha(new Error('escolha um arquivo de imagem'));
         var img = new Image();
-        img.onload = function () { ok(img); };
+        img.onload = function () {
+          if (arquivo.type !== 'image/svg+xml' || !arquivo.text) return ok(img);
+          arquivo.text().then(function (t) { img.tamanhoSvg = medirSvg(t); ok(img); }, function () { ok(img); });
+        };
         img.onerror = function () { falha(new Error('não consegui abrir ' + arquivo.name)); };
         img.src = URL.createObjectURL(arquivo);
       });

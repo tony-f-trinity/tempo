@@ -14,8 +14,12 @@ Jeito recomendado (servidor local)
   em http://localhost:8000/editor/.
 
 O que funciona
-  - Navegação entre as 10 páginas, com a página atual marcada no menu.
+  - Navegação entre as páginas do site (Notícias, Wiki, Dossiês, Recursos,
+    Academia, Streaming, Arquivo, Publicações e Sobre), com a página atual
+    marcada no menu. No celular, o menu abre pelo botão do topo e o topo
+    some ao rolar para baixo (volta ao rolar para cima).
   - Botão de tema claro/escuro, com o logo correspondente a cada tema.
+    Sem escolha guardada, o site segue o tema do aparelho.
   - Busca por texto, tags e período em Notícias; por texto, tags e
     situação em Casos.
   - Tags com subtag, separadas por barra: "violência/contra indígenas"
@@ -26,4 +30,4 @@ O que funciona
 Observações
   - A fonte é a Montserrat, carregada do Google Fonts (precisa de internet);
     sem conexão, a página usa Arial.
-  - Gerado a partir do canvas "Home Tempo Continuum".
+  - Mais detalhes (editor, publicação, índices de dados/) no README.md.

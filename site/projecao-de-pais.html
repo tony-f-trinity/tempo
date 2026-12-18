@@ -3,7 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tempo Continuum — Projeção de País</title>
+<meta name="theme-color" content="#FFFAF0">
+<link rel="icon" href="logos/logo-escuro.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="logos/logo-escuro.png">
+<meta property="og:site_name" content="Tempo Continuum">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Projeção de País — Tempo Continuum">
+<meta property="og:description" content="Mapa interativo das propostas para o país: cada bloco é uma proposta, ligada ao seu tema e às propostas com que se conecta.">
+<meta property="og:image" content="https://tempocontinuum.la.tec.br/imagens/compartilhar.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Tempo Continuum: Conhecer o passado. Organizar o presente. Construir o futuro.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script>/* Tema antes de desenhar: evita o clarão em quem usa o tema escuro */try{var t=localStorage.getItem('tc-tema');if(t!=='claro'&&t!=='escuro')t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'escuro':'claro';if(t==='escuro'){document.documentElement.style.background='#101010';document.querySelector('meta[name="theme-color"]').content='#101010'}}catch(e){}</script>
+<title>Projeção de País — Tempo Continuum</title>
 <meta name="description" content="Mapa interativo das propostas para o país: cada bloco é uma proposta, ligada ao seu tema e às propostas com que se conecta.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500&amp;display=swap">
 <style>
@@ -11,6 +27,8 @@
 body.escuro{--bg:#101010;--ink:#FFFAF0;--muted:#DDD5CA;--sup:#23221C;--sup2:#2F2E25;--linha:rgba(221,213,202,.3);--ponto:rgba(221,213,202,.12);--sombra:0 6px 22px rgba(0,0,0,.5)}
 *{box-sizing:border-box}
 html,body{height:100%}
+body{height:100dvh}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;font-family:"Montserrat","Helvetica Neue",Arial,sans-serif;font-weight:500;background:var(--bg);color:var(--ink);overflow:hidden;display:flex;flex-direction:column}
 a{color:inherit}
 button,input{font:inherit;color:inherit}
@@ -114,12 +132,13 @@ button,input{font:inherit;color:inherit}
   .logo span,.titulo small{display:none}
   .titulo h1{font-size:1.1rem}
   .busca{order:5;width:100%}
-  .busca input{width:100%}
+  .busca input{width:100%;font-size:16px}
   .origens{order:6}
   .temas{width:min(300px,86vw)}
-  .ficha{left:0 !important;right:0;bottom:0;top:auto !important;width:auto;max-height:62vh;border-left:0;border-right:0;border-bottom:0}
+  .ficha{left:0 !important;right:0;bottom:0;top:auto !important;width:auto;max-height:62vh;max-height:62dvh;padding-bottom:env(safe-area-inset-bottom);border-left:0;border-right:0;border-bottom:0}
   .status{display:none}
 }
+@media (pointer:coarse){.pilula{min-height:44px;padding:8px 14px}.controles button{width:46px;height:46px}a,button{-webkit-tap-highlight-color:rgba(85,106,47,.25)}}
 @media (prefers-reduced-motion:reduce){.temas{transition:none}}
 </style>
 </head>
@@ -192,9 +211,12 @@ button,input{font:inherit;color:inherit}
     btnTema.textContent = escuro ? 'Claro' : 'Escuro';
     btnTema.setAttribute('aria-label', escuro ? 'Mudar para o tema claro' : 'Mudar para o tema escuro');
     document.getElementById('logo').src = escuro ? 'logos/logo-escuro.svg' : 'logos/logo-claro.svg';
+    document.documentElement.style.background = escuro ? '#101010' : '#FFFAF0';
+    var tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.content = escuro ? '#101010' : '#FFFAF0';
   }
   var temaSalvo = null;
   try { temaSalvo = localStorage.getItem('tc-tema'); } catch (e) {}
+  if (temaSalvo !== 'claro' && temaSalvo !== 'escuro') temaSalvo = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro';
   aplicarTema(temaSalvo === 'escuro');
   btnTema.addEventListener('click', function () {
     var novo = !document.body.classList.contains('escuro');

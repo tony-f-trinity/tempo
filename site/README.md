@@ -18,7 +18,7 @@ O editor (pasta `editor/`) também é publicado com o site, em **modo público**
 - A issue traz um marcador escondido (`<!-- tc-proposta {...} -->`, com o tipo, o endereço do arquivo e se é novo) e o arquivo Markdown inteiro num bloco ` ````markdown `. "Propor remoção" abre uma issue só com o marcador e o motivo.
 - Texto curto vai preenchido pelo link. Texto longo vai por copiar e colar na caixa da issue: o editor mostra o passo a passo.
 - Foto de matéria: quem propõe pode arrastar a imagem para a caixa da issue. Se o campo `foto` estiver vazio, a primeira imagem anexada vira a foto da matéria (é baixada para `imagens/materias/`). Imagens anexadas dentro do texto também são baixadas.
-- No modo público não há envio de imagens pelo editor, PDF de dossiês, importação do e-Cidadania, Gerador de imagens nem Mapas do Movimento.
+- No modo público não há envio de imagens pelo editor, PDF de dossiês, importação do e-Cidadania nem Mapas do Movimento. O Gerador de imagens funciona nas matérias já publicadas, mas fotos de outros sites só abrem se o site de origem permitir; senão, baixe a foto e abra-a no gerador.
 - Para testar o modo público no computador: `http://localhost:8000/editor/?publico=1`.
 
 **Para revisar:** abra a aba **Issues** do repositório no GitHub e leia a proposta. Se precisar de ajuste (data da publicação, `destaque`, um erro no texto), edite a própria issue (menu `…` › **Edit**) ou peça a quem enviou. Para publicar, ponha o rótulo **`aprovar`**: a Action `.github/workflows/propostas.yml` (na raiz do repositório) grava o arquivo, refaz os índices, faz o commit no `main` com quem propôs como autor, publica o site, comenta na issue e a fecha. Para recusar, feche a issue com um comentário.
@@ -41,23 +41,26 @@ Em qualquer texto em Markdown (matérias, dossiês, votações), uma fonte pode 
 ## Onde fica cada coisa
 
 - `*.html` e `js/runtime.js`: as páginas do site.
-- `conteudo/noticias/*.md`: uma matéria por arquivo Markdown. O cabeçalho entre linhas `---` guarda título, data, tags, foto etc.; o texto vem embaixo. A página `materia.html?id=<arquivo>` mostra a matéria.
+- `conteudo/noticias/*.md`: uma matéria por arquivo Markdown. O cabeçalho entre linhas `---` guarda título, data, tags, foto etc.; o texto vem embaixo. A página `materia.html?id=<arquivo>` mostra a matéria. A foto principal aparece sempre recortada: em 3:2 na matéria e nos cartões da Home e de Notícias, em 16:9 no destaque da Home. O campo opcional `recorte: "X Y Z"` (posição horizontal e vertical em %, zoom em %) escolhe a parte que fica à vista; no editor, ele é ajustado com os controles e arrastando a foto nas prévias (`js/recorte.js`).
 - `conteudo/politicos/*.md`: uma ficha por arquivo Markdown. O cabeçalho guarda os dados, selos e eleições; o texto tem uma seção `## ` para Resumo, Trajetória, Atuação, Posições declaradas, Controvérsias e processos e Fontes. A página `ficha.html?id=<arquivo>` monta a ficha.
 - `js/markdown.js`: lê e grava esses arquivos (usado pelas páginas e pelo editor). O formato completo está descrito no começo dele.
-- `dados/noticias.json`, `dados/politicos.json` e `dados/votacoes.json`: índices gerados por `scripts/gerar-indice.py`. A Home e a página Notícias leem o primeiro; a página Políticos, o segundo; a página Votações, o terceiro (que já traz a descrição de cada votação).
+- `dados/contatos/NN.json`: os contatos de `dados/parlamentares.json` divididos em 64 partes por `scripts/gerar-indice.py`; a ficha de um parlamentar baixa só a sua parte (uns 15 KB).
+- `dados/noticias.json`, `dados/politicos.json` e `dados/votacoes.json`: índices gerados por `scripts/gerar-indice.py`. A Home e a página Notícias leem o primeiro; a página Políticos, o segundo; a página Votações, o terceiro (que já traz a descrição de cada votação). O mesmo script grava `dados/politicos-nomes.json`, um índice leve (id, nome e se é parlamentar em exercício, cerca de 90 KB) que a Matéria usa para ligar nomes às fichas e a página Sobre usa para contar parlamentares, sem baixar o `politicos.json` inteiro (mais de 800 KB).
 - `conteudo/votacoes/*.md`: uma votação do e-Cidadania por arquivo. O cabeçalho guarda os dados da consulta, o placar e a `recomendacao` (`sim` ou `nao`); o texto é a nossa descrição.
 - `scripts/ecidadania.py`: lê uma consulta pública do e-Cidadania (o editor usa pelo servidor local).
 - `conteudo/videos/*.md`: um vídeo do YouTube por arquivo (só cabeçalho: `titulo`, `criador`, `link`, `capa`, `data`). Indexado em `dados/videos.json`, que a parte "Vídeos do YouTube" de `streaming.html` lê.
 - `conteudo/curtos/*.md`: um vídeo curto por arquivo (cabeçalho com `titulo`, `link`, `plataforma`, `criador`, `data`, `capa` e `tags`; o texto, opcional, é a descrição). Indexado em `dados/curtos.json`, que `curtos.html` (Recursos › Repositório de Vídeos Curtos) lê.
 - `conteudo/arquivo/*.md`: um link do Arquivo por arquivo (cabeçalho com `titulo`, `link` original, `copia` preservada, `formato`, `origem`, `data`, `arquivado` e `tags`; o texto, opcional, é a descrição). Indexado em `dados/arquivo.json`, que `arquivo.html` (aba Arquivo) lê.
-- `imagens/materias/`, `imagens/politicos/` `imagens/videos/` e `imagens/curtos/`: fotos e capas enviadas pelo editor.
+- `imagens/materias/`, `imagens/politicos/`, `imagens/videos/` e `imagens/curtos/`: fotos e capas enviadas pelo editor. As pastas que ainda não existem são criadas no primeiro envio.
+- `imagens/compartilhar.png` (1200×630): a imagem que aparece quando um link do site é compartilhado (WhatsApp, redes sociais). `logos/logo-escuro.png` é o ícone da tela inicial do celular.
 - `editor/`: o editor de matérias e fichas (`index.html`, `editor.js`, `editor.css`). Ele grava pelos endereços `/api/...` do servidor local, que só aceitam pedidos do próprio computador.
 - `editor/mapas/`: os Mapas do Movimento, só neste computador. A pasta está no `.gitignore` (não vai para o GitHub), fica fora do site publicado e o editor online recusa gravar nela. Para usar em outro computador, copie a pasta à mão.
-- `editor/gerador.js`: o Gerador de imagens, que fica no editor. Na matéria, ele se preenche sozinho com título, editoria, foto e link; em Ferramentas (lateral do editor), é usado livre. Monta a imagem no navegador. Fotos de outros sites passam pelo servidor local (`/api/imagem-externa`), porque o navegador não deixa desenhar imagem de outro site. Os formatos e as áreas de cada um ficam em `dados/layouts-imagens.json`. O desenho é feito por um motor em Rust compilado para WebAssembly (`js/motor/`; o código-fonte fica fora do site, em `../motor-imagens/`).
+- `editor/gerador.js`: o Gerador de imagens, que fica no editor. Aparece só em matérias já publicadas (o editor confere no índice `dados/noticias.json` do site no ar, em https://tempocontinuum.la.tec.br/) e se preenche sozinho com título, editoria, foto e link da matéria, que vão no rodapé e no QR code. Monta a imagem no navegador. Fotos de outros sites passam pelo servidor local (`/api/imagem-externa`), porque o navegador não deixa desenhar imagem de outro site; no editor publicado, sem servidor, o gerador tenta abri-las direto. Os formatos e as áreas de cada um ficam em `dados/layouts-imagens.json`. A logo das imagens é `logos/logo-imagem.svg`: o logo escuro recortado em círculo, como aparece no site, com tamanho fixo. O desenho é feito por um motor em Rust compilado para WebAssembly (`js/motor/`; o código-fonte fica fora do site, em `../motor-imagens/`).
 - `projecao-de-pais.html` e `js/projecao-dados.js`: a ferramenta Projeção de País (Recursos), um mapa de blocos flutuantes com as propostas do documento "Propostas unificadas". Cada proposta, no arquivo de dados, traz título, descrição, origem (L, M, J), manchete, motivo, como fazer, o que traz de bom e os ids das propostas com que se liga. Um link direto abre uma proposta: `projecao-de-pais.html#escala6x1`.
 - `curso.html?id=<curso>`, `js/academia.js` e `conteudo/cursos/<curso>.md`: a Academia interativa (protótipo), no estilo da Khan Academy. Cada curso é um arquivo Markdown com unidades, aulas, habilidades e exercícios (múltipla escolha, verdadeiro ou falso, ordenar e associar), marcados por linhas que começam com `@`; o formato completo está no começo de `js/academia.js`. A página mostra a visão geral com o próximo passo recomendado, as aulas, as práticas, o teste de cada unidade, o desafio do curso, a revisão espaçada, o mapa de habilidades e o progresso. O progresso fica só no navegador (localStorage), com botões para baixar e carregar. Todos os cursos com página têm versão interativa: `greve`, `movimento-estudantil`, `defesa-pessoal`, `musculacao` e `marxismo`. Os cartões da Home, de Cursos e da Livraria levam a ela; a página antiga de cada curso continua como "versão de leitura" (campo `leitura` no cabeçalho). Os cursos estão marcados como prova de conceito gerada por IA: na faixa do topo e na capa de `curso.html`, nos cartões e no topo das páginas de leitura.
 - `js/tags.js`: tags com subtag ("violência/contra indígenas"), usadas por Home, Notícias, Matéria e Casos.
 - `scripts/servidor.py`: servidor local que refaz os índices sozinho.
+- `compose.yaml`: alternativa para servir a pasta com nginx no Docker (`docker compose up`, em http://localhost:1111). Escuta só em 127.0.0.1 e, pela configuração `scripts/nginx-local.conf`, não entrega `local/`, `scripts/`, os Mapas do Movimento nem a documentação. Serve os arquivos estáticos: o editor abre, mas não grava (não há as rotas `/api/...`), e os índices não são refeitos.
 - `scripts/publicar.py`: monta a versão publicável do site em `_site/` (veja "Publicar o site").
 - `../.github/workflows/publicar-site.yml` (na raiz do repositório): publicação no GitHub Pages, usando `scripts/publicar.py`.
 
@@ -172,6 +175,14 @@ A página `curtos.html` (cartão em Recursos) reúne vídeos curtos de qualquer 
 
 Para adicionar: no editor, abra **Curtos** e clique em **+ Novo vídeo curto**. Cole o link (a plataforma é reconhecida sozinha, mas dá para trocar), escreva o título e, se quiser, o criador e uma descrição curta, e coloque de 1 a 8 tags. O editor sugere as tags que já existem nos vídeos curtos. A capa é opcional: para YouTube há o botão **Usar a miniatura do YouTube**; nas outras plataformas, envie um print. Sem capa, o cartão mostra o nome da plataforma numa cor própria. O endereço `curtos.html#<id>` leva direto ao vídeo.
 
+## Celular e compartilhamento
+
+- Todas as páginas têm descrição, cor do navegador (`theme-color`), ícone e cartão de compartilhamento (Open Graph). Matéria, Dossiê, Caso, Ficha e Curso trocam título e descrição pelos do item aberto.
+- Sem escolha guardada, o tema segue o do aparelho (claro ou escuro). A escolha do botão fica guardada em `tc-tema`, para o site todo.
+- Em telas de até 760 px, o topo some ao rolar para baixo e volta ao rolar para cima (`js/runtime.js`); os campos de texto usam 16 px para o iPhone não dar zoom ao tocar.
+- Em `curso.html`, no celular, o sumário do curso abre pelo botão "Sumário" do topo.
+- O link "Buscar" de todas as páginas leva a `noticias.html#busca`, que já abre com o cursor na busca.
+
 ## Rodar no computador
 
 ```
@@ -186,7 +197,7 @@ Depois abra http://localhost:8000 (site) e http://localhost:8000/editor/ (editor
 python scripts/publicar.py
 ```
 
-Monta em `_site/` a versão para a internet: refaz os índices de `dados/` e copia só o que o público usa (páginas, `js/`, `dados/`, `conteudo/`, `imagens/`, `logos/`, `arquivos/`). O editor (`editor/`) vai em modo público, sem os Mapas do Movimento, a tela de login do editor online e o motor do Gerador de imagens (ver "Editor público" acima). Os scripts e a documentação ficam de fora. Todos os dossiês são publicados, inclusive os que ainda estão com o texto-modelo do editor.
+Monta em `_site/` a versão para a internet: refaz os índices de `dados/` e copia só o que o público usa (páginas, `js/`, `dados/`, `conteudo/`, `imagens/`, `logos/`, `arquivos/`). O editor (`editor/`) vai em modo público, sem os Mapas do Movimento e a tela de login do editor online, mas com o Gerador de imagens e o seu motor, `js/motor/` (ver "Editor público" acima). Os scripts e a documentação ficam de fora. Todos os dossiês são publicados, inclusive os que ainda estão com o texto-modelo do editor.
 
 `_site/` é um site estático comum (não está no Git) e pode ir para qualquer hospedagem:
 

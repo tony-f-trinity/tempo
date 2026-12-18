@@ -3,7 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tempo Continuum — Academia</title>
+<meta name="description" content="Curso interativo da Academia Tempo Continuum: aulas, exercícios, níveis de domínio e revisões espaçadas.">
+<meta name="theme-color" content="#FFFAF0">
+<link rel="icon" href="logos/logo-escuro.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="logos/logo-escuro.png">
+<meta property="og:site_name" content="Tempo Continuum">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Academia — Tempo Continuum">
+<meta property="og:description" content="Curso interativo da Academia Tempo Continuum: aulas, exercícios, níveis de domínio e revisões espaçadas.">
+<meta property="og:image" content="https://tempocontinuum.la.tec.br/imagens/compartilhar.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Tempo Continuum: Conhecer o passado. Organizar o presente. Construir o futuro.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script>/* Tema antes de desenhar: evita o clarão em quem usa o tema escuro */try{var t=localStorage.getItem('tc-tema');if(t!=='claro'&&t!=='escuro')t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'escuro':'claro';if(t==='escuro'){document.documentElement.style.background='#101010';document.querySelector('meta[name="theme-color"]').content='#101010'}}catch(e){}</script>
+<title>Academia — Tempo Continuum</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500&amp;display=swap">
 <style>
 :root{--bg:#FFFAF0;--ink:#101010;--muted:#2F2E25;--sup:#FFFDF7;--sup2:#DDD5CA;--linha:rgba(47,46,37,.28);--acento:#556A2F;--acento-ink:#FFFAF0;
@@ -33,7 +50,7 @@ h1,h2,h3,h4{font-weight:500;margin:0}
 .layout{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:270px minmax(0,1fr);gap:40px;padding:28px 24px 80px}
 body.foco .layout{grid-template-columns:minmax(0,1fr);max-width:820px}
 body.foco .lateral{display:none}
-.lateral{position:sticky;top:84px;align-self:start;max-height:calc(100vh - 100px);overflow:auto;font-size:14px;border-right:1px solid var(--linha);padding-right:18px}
+.lateral{position:sticky;top:84px;align-self:start;max-height:calc(100vh - 100px);max-height:calc(100dvh - 100px);overflow:auto;font-size:14px;border-right:1px solid var(--linha);padding-right:18px}
 .lateral h2{font-size:1.05rem;line-height:1.25}
 .lateral .mini{margin:10px 0 16px;font-size:12.5px;color:var(--muted)}
 .lateral nav a{display:flex;gap:8px;align-items:center;text-decoration:none;padding:7px 8px;border-radius:2px}
@@ -212,19 +229,40 @@ details.prot summary{cursor:pointer}
 .selos span{border:1.5px solid var(--ink);padding:2px 10px;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
 .erro-carga{border:2px dashed var(--erro);padding:24px}
 @media (prefers-reduced-motion:reduce){.pontos.pulso{animation:none}}
+
+/* Celular: sumário em gaveta, alvos de toque maiores, sem zoom nos campos */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+[id]{scroll-margin-top:80px}
+.btn-sumario{display:none;border:2px solid var(--ink);background:transparent;border-radius:999px;padding:7px 14px;font-size:14px;cursor:pointer;min-height:40px}
+.fundo-gaveta{display:none}
+.rolagem{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media (max-width:900px){
+  .btn-sumario{display:inline-flex;align-items:center}
+  body.foco .btn-sumario{display:none}
+  body.gaveta .lateral{display:block;position:fixed;top:0;left:0;bottom:0;z-index:50;width:min(340px,86vw);max-height:none;height:100vh;height:100dvh;background:var(--bg);border-right:2px solid var(--ink);padding:20px 16px calc(20px + env(safe-area-inset-bottom));overscroll-behavior:contain}
+  body.gaveta .fundo-gaveta{display:block;position:fixed;inset:0;z-index:40;background:rgba(16,16,16,.45)}
+  body.gaveta{overflow:hidden}
+  .lateral nav a{padding:11px 8px}
+}
+@media (max-width:760px){select,input,textarea{font-size:16px !important}.topo{padding:8px 12px;gap:8px}.prova{padding:8px 12px}}
+@media (max-width:600px){.trilha{display:none}.topo .pontos{margin-left:auto}}
+@media (max-width:480px){.pontos .rot{display:none}.btn-tema,.btn-sumario{padding:7px 11px}}
+@media (pointer:coarse){.opcao .tecla{display:none}.ordenar .setas button{width:44px;height:44px}a,button,label{-webkit-tap-highlight-color:rgba(85,106,47,.25)}}
 </style>
 </head>
 <body>
 <header class="topo">
   <a class="logo" href="index.html" aria-label="Tempo Continuum, início"><img id="logo" src="logos/logo-claro.svg" alt="" width="40" height="40"><span>Tempo<br>Continuum</span></a>
+  <button type="button" class="btn-sumario" id="btn-sumario" aria-controls="lateral" aria-expanded="false">Sumário</button>
   <div class="trilha"><a href="index.html">Início</a> / <a href="academia.html">Academia</a> / <a href="cursos.html">Cursos</a> / <span id="trilha-curso">…</span></div>
-  <span class="pontos" id="pontos" title="Pontos ganhos nos exercícios">★ <span id="pontos-n">0</span> pontos</span>
+  <span class="pontos" id="pontos" title="Pontos ganhos nos exercícios">★ <span id="pontos-n">0</span><span class="rot"> pontos</span></span>
   <button type="button" class="btn-tema" id="btn-tema">Escuro</button>
 </header>
 <div class="prova" role="note"><b>Prova de conceito</b><span>Este curso, com aulas, exercícios e níveis de domínio, foi gerado por inteligência artificial. Pode conter erros: confira as informações nas fontes.</span><a id="link-leitura" hidden>Versão de leitura</a></div>
 
 <div class="layout">
   <aside class="lateral" id="lateral" aria-label="Conteúdo do curso"></aside>
+  <div class="fundo-gaveta" id="fundo-gaveta" aria-hidden="true"></div>
   <main id="app" tabindex="-1"><p>Carregando o curso…</p></main>
 </div>
 
@@ -254,12 +292,33 @@ details.prot summary{cursor:pointer}
     btnTema.textContent = escuro ? 'Claro' : 'Escuro';
     btnTema.setAttribute('aria-label', escuro ? 'Mudar para o tema claro' : 'Mudar para o tema escuro');
     document.getElementById('logo').src = escuro ? 'logos/logo-escuro.svg' : 'logos/logo-claro.svg';
+    document.documentElement.style.background = escuro ? '#101010' : '#FFFAF0';
+    var tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.content = escuro ? '#101010' : '#FFFAF0';
   }
-  try { aplicarTema(localStorage.getItem('tc-tema') === 'escuro'); } catch (e) { aplicarTema(false); }
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem('tc-tema'); } catch (e) {}
+    if (t !== 'claro' && t !== 'escuro') t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro';
+    aplicarTema(t === 'escuro');
+  })();
   btnTema.addEventListener('click', function () {
     var novo = !document.body.classList.contains('escuro');
     aplicarTema(novo);
     try { localStorage.setItem('tc-tema', novo ? 'escuro' : 'claro'); } catch (e) {}
+  });
+
+  /* ---------- Sumário em gaveta (celular) ---------- */
+  var btnSumario = document.getElementById('btn-sumario');
+  function gaveta(abrir) {
+    document.body.classList.toggle('gaveta', abrir);
+    btnSumario.setAttribute('aria-expanded', abrir ? 'true' : 'false');
+    if (abrir) { var a = lateral.querySelector('[aria-current="page"]') || lateral.querySelector('a'); if (a) a.focus({ preventScroll: true }); }
+  }
+  btnSumario.addEventListener('click', function () { gaveta(!document.body.classList.contains('gaveta')); });
+  document.getElementById('fundo-gaveta').addEventListener('click', function () { gaveta(false); });
+  lateral.addEventListener('click', function (e) { if (e.target.closest('a')) gaveta(false); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && document.body.classList.contains('gaveta')) { gaveta(false); btnSumario.focus(); }
   });
 
   function atualizarPontos(animar) {
@@ -276,7 +335,8 @@ details.prot summary{cursor:pointer}
     .then(function (txt) {
       curso = A.lerCurso(txt, id);
       if (curso.avisos.length && window.console) console.warn('Curso ' + id + ':\n' + curso.avisos.join('\n'));
-      document.title = 'Tempo Continuum — ' + (curso.dados.titulo || 'Curso');
+      document.title = (curso.dados.titulo || 'Curso') + ' — Academia — Tempo Continuum';
+      var md = document.querySelector('meta[name="description"]'); if (md && curso.dados.descricao) md.content = curso.dados.descricao;
       document.getElementById('trilha-curso').textContent = curso.dados.titulo || id;
       if (curso.dados.cor) document.documentElement.style.setProperty('--acento', curso.dados.cor);
       var ll = document.getElementById('link-leitura');
@@ -295,6 +355,7 @@ details.prot summary{cursor:pointer}
     if (!curso) return;
     var h = location.hash.replace(/^#\/?/, ''), partes = h.split('/'), rota = partes[0], arg = decodeURIComponent(partes.slice(1).join('/'));
     sessao = null;
+    gaveta(false);
     document.body.classList.remove('foco');
     if (rota === 'aula' && curso.porAula[arg]) verAula(curso.porAula[arg]);
     else if (rota === 'pratica' || rota === 'teste' || rota === 'desafio' || rota === 'revisao') iniciarSessao(rota, arg);
@@ -723,16 +784,16 @@ details.prot summary{cursor:pointer}
       '<div class="numeros"><div><b>' + A.dominio(curso, e) + '%</b><span>domínio do curso</span></div><div><b>' + (prog.pontos || 0).toLocaleString('pt-BR') + '</b><span>pontos (todos os cursos)</span></div>' +
       '<div><b>' + lidas + '/' + curso.aulas.length + '</b><span>aulas lidas</span></div><div><b>' + (resp ? Math.round(ac / resp * 100) : 0) + '%</b><span>acertos de primeira (' + resp + ' respostas)</span></div>' +
       '<div><b>' + dev + '</b><span>' + (dev === 1 ? 'revisão pendente' : 'revisões pendentes') + '</span></div></div>' +
-      '<section class="secao"><h2>Habilidades</h2><table class="tabela"><thead><tr><th>Habilidade</th><th>Nível</th><th class="opc">Acertos</th><th>Revisão</th></tr></thead><tbody>' +
+      '<section class="secao"><h2>Habilidades</h2><div class="rolagem"><table class="tabela"><thead><tr><th>Habilidade</th><th>Nível</th><th class="opc">Acertos</th><th>Revisão</th></tr></thead><tbody>' +
       curso.habs.map(function (h) {
         var s = e.habs[h.id], n = s ? s.nivel : 0;
         return '<tr><td><a href="#pratica/' + h.id + '">' + esc(h.titulo) + '</a></td><td>' + pil(n) + '</td><td class="opc">' + (s ? s.acertos + ' de ' + s.resp : '—') + '</td><td>' +
           (s && s.prox ? (s.prox <= agora ? '<a href="#revisao">pendente</a>' : data(s.prox)) : '—') + '</td></tr>';
-      }).join('') + '</tbody></table></section>';
+      }).join('') + '</tbody></table></div></section>';
     var hist = (e.historico || []).slice(-10).reverse();
-    html += '<section class="secao"><h2>Últimas sessões</h2>' + (hist.length ? '<table class="tabela"><tbody>' + hist.map(function (x) {
+    html += '<section class="secao"><h2>Últimas sessões</h2>' + (hist.length ? '<div class="rolagem"><table class="tabela"><tbody>' + hist.map(function (x) {
       return '<tr><td>' + new Date(x.quando).toLocaleString('pt-BR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + '</td><td>' + (NOMES_MODO[x.modo] || x.modo) + '</td><td>' + x.certos + ' de ' + x.total + '</td></tr>';
-    }).join('') + '</tbody></table>' : '<p style="color:var(--muted)">Nenhuma sessão ainda.</p>') + '</section>';
+    }).join('') + '</tbody></table></div>' : '<p style="color:var(--muted)">Nenhuma sessão ainda.</p>') + '</section>';
     html += '<section class="secao"><h2>Seus dados</h2><p style="color:var(--muted);max-width:62ch">O progresso fica guardado só neste navegador. Nada é enviado ao site. Para continuar em outro aparelho, baixe o arquivo e carregue-o lá.</p>' +
       '<div class="ferr"><button type="button" class="btn" id="exportar">Baixar meu progresso</button><label class="btn" style="cursor:pointer">Carregar progresso<input type="file" id="importar" accept="application/json,.json" class="sr"></label>' +
       '<button type="button" class="btn" id="apagar">Apagar o progresso deste curso</button></div>' +

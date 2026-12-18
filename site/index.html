@@ -3,7 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tempo Continuum — Home</title>
+<meta name="description" content="Jornalismo, memória e ferramentas para entender a política brasileira e agir sobre ela: notícias, dossiês, Wiki de políticos, cursos e arquivo.">
+<meta name="theme-color" content="#FFFAF0">
+<link rel="icon" href="logos/logo-escuro.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="logos/logo-escuro.png">
+<meta property="og:site_name" content="Tempo Continuum">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Tempo Continuum">
+<meta property="og:description" content="Jornalismo, memória e ferramentas para entender a política brasileira e agir sobre ela: notícias, dossiês, Wiki de políticos, cursos e arquivo.">
+<meta property="og:image" content="https://tempocontinuum.la.tec.br/imagens/compartilhar.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Tempo Continuum: Conhecer o passado. Organizar o presente. Construir o futuro.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script>/* Tema antes de desenhar: evita o clarão em quem usa o tema escuro */try{var t=localStorage.getItem('tc-tema');if(t!=='claro'&&t!=='escuro')t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'escuro':'claro';if(t==='escuro'){document.documentElement.style.background='#101010';document.querySelector('meta[name="theme-color"]').content='#101010'}}catch(e){}</script>
+<title>Tempo Continuum</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500&amp;display=swap">
 <style>
 body{margin:0;font-family:"Montserrat","Helvetica Neue",Arial,sans-serif;font-weight:500}
@@ -56,7 +73,18 @@ main a[style*="border-radius: 999px"]:not([style*="position"])::after,main butto
 main{overflow-wrap:break-word}
 .tc-corpo,.tc-corpo a{overflow-wrap:anywhere}
 </style>
-<style>html,body{margin:0} #app > div{min-height:100vh}</style>
+<style>html,body{margin:0} #app > div{min-height:100vh;min-height:100dvh}
+/* Comum a todas as páginas: celular, toque e âncoras */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+[id]{scroll-margin-top:88px}
+@media (max-width: 760px){
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select,textarea{font-size:16px !important}
+.tc-logo img{width:40px !important;height:40px !important}
+.tc-topo{transition:transform .25s ease}
+.tc-topo-oculto .tc-topo{transform:translateY(-100%)}
+}
+@media (pointer: coarse){a,button,summary,label,[role="button"]{-webkit-tap-highlight-color:rgba(85,106,47,.25)}}
+@media (prefers-reduced-motion: reduce){.tc-topo{transition:none}}</style>
 </head>
 <body>
 <div id="app"></div>
@@ -85,7 +113,7 @@ main{overflow-wrap:break-word}
         <a href="publicacoes.html" style="text-decoration: none; padding: 8px 14px; border-radius: 999px;">Publicações</a>
         <a href="arquivo.html" style="text-decoration: none; padding: 8px 14px; border-radius: 999px;">Arquivo</a>
       </nav>
-      <a class="tc-buscar" href="noticias.html" style="display: flex; align-items: center; gap: 8px; text-decoration: none; border: 2px solid {{c.ink}}; border-radius: 999px; padding: 8px 16px; font-size: 14px; min-height: 44px; box-sizing: border-box;">
+      <a class="tc-buscar" href="noticias.html#busca" style="display: flex; align-items: center; gap: 8px; text-decoration: none; border: 2px solid {{c.ink}}; border-radius: 999px; padding: 8px 16px; font-size: 14px; min-height: 44px; box-sizing: border-box;">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
         Buscar
       </a>
@@ -108,7 +136,7 @@ main{overflow-wrap:break-word}
         <a href="dossies.html" style="text-decoration: none; display: block; padding: 14px 12px; font-size: 18px; border-bottom: 1px solid {{c.line}};">Dossiês</a>
         <a href="publicacoes.html" style="text-decoration: none; display: block; padding: 14px 12px; font-size: 18px; border-bottom: 1px solid {{c.line}};">Publicações</a>
         <a href="arquivo.html" style="text-decoration: none; display: block; padding: 14px 12px; font-size: 18px; border-bottom: 1px solid {{c.line}};">Arquivo</a>
-        <a href="noticias.html" onClick="{{fecharMenu}}" style="text-decoration: none; display: flex; align-items: center; gap: 10px; padding: 14px 12px; font-size: 18px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>Buscar</a>
+        <a href="noticias.html#busca" onClick="{{fecharMenu}}" style="text-decoration: none; display: flex; align-items: center; gap: 10px; padding: 14px 12px; font-size: 18px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>Buscar</a>
         <a href="sobre.html" onClick="{{fecharMenu}}" style="text-decoration: none; display: flex; align-items: center; gap: 10px; padding: 14px 12px; font-size: 18px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><path d="M9.2 9.3a2.9 2.9 0 0 1 5.6 1c0 1.9-2.8 2.5-2.8 4.2"></path><circle cx="12" cy="17.6" r=".6" fill="currentColor"></circle></svg>Sobre e ajuda</a>
         <a href="editor/" style="text-decoration: none; display: flex; flex-direction: column; gap: 2px; margin-top: 16px; padding: 14px 12px; font-size: 18px; border: 2px solid #556A2F;">Editor<span style="font-size: 13px; color: {{c.muted}};">Propor matérias e correções</span></a>
       </nav>
@@ -133,7 +161,7 @@ main{overflow-wrap:break-word}
 
     <section aria-label="Destaques" style="display: flex; flex-wrap: wrap; gap: 40px;">
       <article style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px;">
-        <sc-if value="{{principal.temFoto}}" hint-placeholder-val="{{false}}"><a href="{{principal.link}}" tabindex="-1" aria-hidden="true" style="display: block;"><img src="{{principal.foto}}" referrerpolicy="no-referrer" alt="" style="display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border: 1px solid {{c.line}}; box-sizing: border-box;"></a></sc-if>
+        <sc-if value="{{principal.temFoto}}" hint-placeholder-val="{{false}}"><a href="{{principal.link}}" tabindex="-1" aria-hidden="true" style="display: block; aspect-ratio: 16 / 9; overflow: hidden; border: 1px solid {{c.line}}; box-sizing: border-box;"><img src="{{principal.foto}}" referrerpolicy="no-referrer" alt="" style="display: block; width: 100%; height: 100%; object-fit: cover; {{principal.recorte}}"></a></sc-if>
         <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase;">
           <span style="background: #556A2F; color: #FFFAF0; padding: 3px 10px;">{{principal.editoria}}</span>
           <span style="color: {{c.muted}};">{{principal.dataTexto}}</span>
@@ -179,7 +207,7 @@ main{overflow-wrap:break-word}
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 32px 28px;">
         <sc-for list="{{ultimas}}" as="n" hint-placeholder-count="4">
           <article style="display: flex; flex-direction: column; gap: 10px;">
-            <sc-if value="{{n.temFoto}}" hint-placeholder-val="{{false}}"><a href="{{n.link}}" tabindex="-1" aria-hidden="true" style="display: block;"><img src="{{n.foto}}" referrerpolicy="no-referrer" alt="" loading="lazy" style="display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border: 1px solid {{c.line}}; box-sizing: border-box;"></a></sc-if>
+            <sc-if value="{{n.temFoto}}" hint-placeholder-val="{{false}}"><a href="{{n.link}}" tabindex="-1" aria-hidden="true" style="display: block; aspect-ratio: 3 / 2; overflow: hidden; border: 1px solid {{c.line}}; box-sizing: border-box;"><img src="{{n.foto}}" referrerpolicy="no-referrer" alt="" loading="lazy" style="display: block; width: 100%; height: 100%; object-fit: cover; {{n.recorte}}"></a></sc-if>
             <sc-if value="{{n.semFoto}}" hint-placeholder-val="{{true}}"><div style="aspect-ratio: 3 / 2; background: {{c.surface}}; border: 1px solid {{c.line}};"></div></sc-if>
             <span style="font-size: 12px; color: {{c.muted}};">{{n.dataTexto}} · {{n.tagPrincipal}}</span>
             <h3 style="margin: 0; font-size: 1.15rem; line-height: 1.3;"><a href="{{n.link}}" style="text-decoration: none;">{{n.titulo}}</a></h3>
@@ -387,6 +415,7 @@ main{overflow-wrap:break-word}
 </template>
 <script src="js/runtime.js"></script>
 <script src="js/tags.js"></script>
+<script src="js/recorte.js"></script>
 <script>
 class Component extends DCLogic {
   constructor(props) {
@@ -446,9 +475,10 @@ class Component extends DCLogic {
 
     // Notícias: manchete (a mais recente marcada como destaque), mais 3 em destaque e as 4 seguintes
     var materias = lista(st.remoto).slice().sort(porData);
+    var recorte = function (v) { return window.TCRecorte ? TCRecorte.estilo(v) : ''; };   // js/recorte.js
     var noticias = materias.map(function (n) {
       return { titulo: n.titulo, linha: n.linha || '', editoria: n.editoria || 'Notícia', dataTexto: fmtData(n.data), tagPrincipal: (n.tags || [])[0] ? TCTags.rotulo(n.tags[0]) : (n.editoria || '').toLowerCase(),
-        link: 'materia.html?id=' + encodeURIComponent(n.id), foto: n.foto || '', temFoto: !!n.foto, semFoto: !n.foto, destaque: !!n.destaque };
+        link: 'materia.html?id=' + encodeURIComponent(n.id), foto: n.foto || '', recorte: recorte(n.recorte), temFoto: !!n.foto, semFoto: !n.foto, destaque: !!n.destaque };
     });
     var iPrincipal = Math.max(0, noticias.findIndex(function (n) { return n.destaque; }));
     var principal = noticias[iPrincipal] || { titulo: st.remoto ? 'Nenhuma matéria publicada ainda' : 'Carregando…', linha: '', editoria: 'Notícias', dataTexto: '', link: 'noticias.html', temFoto: false };

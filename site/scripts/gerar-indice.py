@@ -43,6 +43,14 @@ PASTA = RAIZ / "conteudo" / "noticias"
 SAIDA = RAIZ / "dados" / "noticias.json"
 PASTA_POLITICOS = RAIZ / "conteudo" / "politicos"
 SAIDA_POLITICOS = RAIZ / "dados" / "politicos.json"
+# Índice leve (id e nome; "p": parlamentar em exercício) para as páginas que só ligam tags a fichas ou contam fichas:
+# a matéria e a página Sobre. A lista completa passa de 800 KB; esta fica em torno de 70 KB, bom para o celular.
+SAIDA_POLITICOS_NOMES = RAIZ / "dados" / "politicos-nomes.json"
+# Contatos do mandato divididos em partes pequenas (dados/contatos/NN.json), para a ficha baixar só a parte
+# da pessoa (uns 15 KB) em vez do dados/parlamentares.json inteiro (mais de 900 KB). A parte sai da chave "casa-id"
+# pela mesma conta usada em ficha.html (parteContato): h = h*31 + código de cada letra, em 32 bits, resto por PARTES.
+PASTA_CONTATOS = RAIZ / "dados" / "contatos"
+PARTES_CONTATOS = 64
 CAMPOS_POLITICOS = ("nome", "iniciais", "foto", "categoria", "cargo_curto", "partido", "uf", "chamada", "parlamentar")
 PASTA_VOTACOES = RAIZ / "conteudo" / "votacoes"
 SAIDA_VOTACOES = RAIZ / "dados" / "votacoes.json"
@@ -69,7 +77,7 @@ CAMPOS_CURTOS = ("titulo", "link", "plataforma", "criador", "data", "capa")
 PASTA_ARQUIVO = RAIZ / "conteudo" / "arquivo"
 SAIDA_ARQUIVO = RAIZ / "dados" / "arquivo.json"
 CAMPOS_ARQUIVO = ("titulo", "link", "copia", "formato", "origem", "data", "arquivado")
-CAMPOS = ("titulo", "linha", "data", "editoria", "tags", "autor", "foto", "destaque")
+CAMPOS = ("titulo", "linha", "data", "editoria", "tags", "autor", "foto", "recorte", "destaque")
 
 
 def caminho_relativo(foto):
@@ -121,6 +129,11 @@ def main():
         item["tags"] = [limpar_tag(t) for t in tags if str(t).strip()]
         item["data"] = str(item["data"])
         item["foto"] = caminho_relativo(item["foto"])
+        # recorte da foto ("X Y Z", ver js/recorte.js): só vai para o índice quando existe
+        if item["recorte"]:
+            item["recorte"] = str(item["recorte"])
+        else:
+            del item["recorte"]
         item["destaque"] = bool(item["destaque"])
         materias.append(item)
 
@@ -130,6 +143,7 @@ def main():
 
     print(f"{len(materias)} matérias em {SAIDA.relative_to(RAIZ)}")
     problemas += gerar_politicos()
+    problemas += gerar_contatos()
     problemas += gerar_votacoes()
     problemas += gerar_videos()
     problemas += gerar_publicacoes()
@@ -212,8 +226,43 @@ def gerar_politicos():
     # Da ficha mais completa (maior) para a menor; em empate, pelo nome
     fichas.sort(key=lambda f: (-f["tamanho"], f["nome"].casefold()))
     SAIDA_POLITICOS.write_text(json.dumps(fichas, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
-    print(f"{len(fichas)} fichas em {SAIDA_POLITICOS.relative_to(RAIZ)}")
+    nomes = [{"id": f["id"], "nome": f["nome"], **({"p": 1} if f.get("parlamentar") and f.get("atual") else {})} for f in fichas]
+    SAIDA_POLITICOS_NOMES.write_text(json.dumps(nomes, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8", newline="\n")
+    print(f"{len(fichas)} fichas em {SAIDA_POLITICOS.relative_to(RAIZ)} (e o índice leve {SAIDA_POLITICOS_NOMES.relative_to(RAIZ)})")
     return problemas
+
+
+def parte_contato(chave):
+    h = 0
+    for letra in chave:
+        h = (h * 31 + ord(letra)) & 0xFFFFFFFF
+    return h % PARTES_CONTATOS
+
+
+def gerar_contatos():
+    """Divide dados/parlamentares.json em dados/contatos/NN.json (ver PASTA_CONTATOS)."""
+    try:
+        base = json.loads((RAIZ / "dados" / "parlamentares.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError) as erro:
+        return [f"dados/parlamentares.json: não deu para ler ({erro}); os contatos das fichas não foram divididos"]
+    partes = {}
+    for p in base.get("parlamentares", []):
+        chave = f"{p.get('casa')}-{p.get('id')}"
+        partes.setdefault(parte_contato(chave), {})[chave] = p
+    PASTA_CONTATOS.mkdir(parents=True, exist_ok=True)
+    gravados = set()
+    for n, itens in partes.items():
+        destino = PASTA_CONTATOS / f"{n:02d}.json"
+        texto = json.dumps({"atualizado_em": base.get("atualizado_em", ""), "parlamentares": itens},
+                           ensure_ascii=False, separators=(",", ":"), sort_keys=True) + "\n"
+        if not destino.exists() or destino.read_text(encoding="utf-8") != texto:
+            destino.write_text(texto, encoding="utf-8", newline="\n")
+        gravados.add(destino.name)
+    for velho in PASTA_CONTATOS.glob("*.json"):
+        if velho.name not in gravados:
+            velho.unlink()
+    print(f"{sum(len(i) for i in partes.values())} contatos em {len(partes)} partes em {PASTA_CONTATOS.relative_to(RAIZ)}/")
+    return []
 
 
 def gerar_votacoes():

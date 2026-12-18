@@ -30,8 +30,9 @@
     { nome: 'Participação', tipos: [['votacoes', 'Votações', 'votação', 'votações']] },
     { nome: 'Arquivo', tipos: [['arquivo', 'Arquivo', 'link', 'links']] }
   ];
-  // Endereço público do site (GitHub Pages): vai no rodapé e no QR code das imagens para redes
-  var SITE_PUBLICO = 'https://tony-f-trinity.github.io/tempo/';
+  // Endereço público do site (domínio próprio; o endereço do GitHub Pages só redireciona para ele):
+  // vai no rodapé e no QR code das imagens para redes, e é onde o editor confere se a matéria já está no ar
+  var SITE_PUBLICO = 'https://tempocontinuum.la.tec.br/';
   // Editor público: o mesmo editor, publicado junto com o site (GitHub Pages), sem servidor. Lê os itens dos arquivos do
   // site e, em vez de gravar, abre uma issue no GitHub com a mudança pronta (qualquer conta pode abrir, sem fork). A
   // equipe revisa e põe o rótulo "aprovar": a Action .github/workflows/propostas.yml grava e publica. Ligado pelo scripts/publicar.py, que marca
@@ -355,24 +356,24 @@
           h('span', { class: 't' }, x[1]), h('span', { class: 'm' }, contagemTexto(tipo, estado.contagens[tipo]))));
       })));
     });
+    var ferramentas = FERRAMENTAS.filter(function (f) { return (!PUBLICO || !f.local) && (!f.existe || f.existe()); });
+    if (!ferramentas.length) return;
     nav.appendChild(h('p', { class: 'colecoes-grupo' }, 'Ferramentas'));
-    nav.appendChild(h('ul', { class: 'lista' }, FERRAMENTAS.filter(function (f) { return !PUBLICO && (!f.existe || f.existe()); }).map(function (f) {
+    nav.appendChild(h('ul', { class: 'lista' }, ferramentas.map(function (f) {
       return h('li', null, h('button', { type: 'button', 'aria-current': estado.ferramenta === f.chave ? 'true' : 'false', onclick: function () { abrirFerramenta(f.chave); } },
         h('span', { class: 't' }, f.nome), h('span', { class: 'm' }, f.resumo)));
     })));
   }
 
-  // Ferramentas da lateral. Os Mapas do Movimento ficam em editor/mapas/, só no computador local (fora do git).
+  // Ferramentas da lateral. O Gerador de imagens não fica aqui: só aparece dentro de uma matéria já publicada.
+  // Os Mapas do Movimento (local: true) ficam em editor/mapas/, só no computador local (fora do git).
   var FERRAMENTAS = [
-    { chave: 'gerador', nome: 'Gerador de imagens', resumo: 'posts e prévias de link',
-      dica: 'Monte imagens para redes sociais e prévias de link, com título que se ajusta sozinho, foto de fundo, logos, camadas e QR code. Para a imagem de uma matéria, abra a matéria: lá o gerador já vem preenchido.',
-      montar: function (lugar) { TCGerador.montar(lugar, { chave: 'tc-gerador-imagens' }); } },
-    { chave: 'mapas', nome: 'Mapas do Movimento', resumo: 'planos do coletivo', existe: function () { return !!window.TCPlanos; },
+    { chave: 'mapas', nome: 'Mapas do Movimento', resumo: 'planos do coletivo', local: true, existe: function () { return !!window.TCPlanos; },
       dica: 'Os dois planos lado a lado: o do Tempo Continuum como coletivo e a proposta de movimento político. Clique em qualquer ponto do mapa para ver o que ele recebe e entrega; no fim de cada aba, o plano inteiro pode ser editado em Markdown. "Baixar texto (.docx)" gera o plano da aba aberta em texto corrido, para ler ou revisar no Word ou no Google Docs. Os mapas ficam só neste computador, em editor/mapas/, fora do git e do site publicado.',
       montar: function (lugar, sub) { lugar.classList.add('pl-lugar'); TCPlanos.montar(lugar, sub); } }
   ];
   function abrirFerramenta(chave, sub) {
-    var f = FERRAMENTAS.filter(function (x) { return !PUBLICO && x.chave === chave && (!x.existe || x.existe()); })[0];
+    var f = FERRAMENTAS.filter(function (x) { return (!PUBLICO || !x.local) && x.chave === chave && (!x.existe || x.existe()); })[0];
     if (!f || estado.ferramenta === chave || !podeSair()) return;
     estado.ferramenta = chave;
     estado.atual = null;
@@ -543,7 +544,7 @@
       ? { titulo: '', sigla: '', identificacao: '', autoria: '', ementa: '', ecidadania_id: '', recomendacao: '',
           votos_sim: '', votos_nao: '', apurado_em: '', data: hoje(), corpo: '' }
       : tipo === 'noticias'
-      ? { titulo: '', linha: '', data: agoraLocal(), editoria: EDITORIAS[0], tags: [], autor: 'Redação', foto: '', legenda: '', credito: '', resumo: '', destaque: false, corpo: '' }
+      ? { titulo: '', linha: '', data: agoraLocal(), editoria: EDITORIAS[0], tags: [], autor: 'Redação', foto: '', recorte: '', legenda: '', credito: '', resumo: '', destaque: false, corpo: '' }
       : { nome: '', iniciais: '', foto: '', categoria: CATEGORIAS[2], cargo_curto: '', partido: '', uf: '', chamada: '', subtitulo: '', atualizado: hoje(),
           cargos: [], perfil: [], selos: [], dados: ROTULOS_DADOS.map(function (r) { return { rotulo: r, valor: '' }; }), eleicoes: [], nota_eleicoes: '', corpo: TCMarkdown.MODELO_FICHA };
     estado.ferramenta = null;
@@ -881,9 +882,10 @@
   }
 
   function campoFoto(m, chave, pasta, opcoes) {
+    var trocou = function () { if (opcoes.aoTrocar) opcoes.aoTrocar(); };
     var previa = h('div', { class: 'foto-previa' + (opcoes.quadrada ? ' quadrada' : '') });
     var caminho = h('span', { class: 'caminho' });
-    var remover = h('button', { type: 'button', class: 'botao-texto', onclick: function () { m[chave] = ''; marcarSujo(); desenhar(); } }, 'Remover');
+    var remover = h('button', { type: 'button', class: 'botao-texto', onclick: function () { m[chave] = ''; marcarSujo(); desenhar(); trocou(); } }, 'Remover');
     function desenhar() {
       previa.innerHTML = '';
       if (m[chave]) previa.appendChild(h('img', { src: /^https?:/.test(m[chave]) ? m[chave] : '../' + TCMarkdown.caminhoImagem(m[chave]), alt: '', referrerpolicy: 'no-referrer' }));
@@ -892,7 +894,7 @@
       remover.hidden = !m[chave];
     }
     function usar(arq) {
-      enviarImagem(pasta, arq, opcoes.maxL, opcoes.maxA).then(function (c) { m[chave] = c; marcarSujo(); desenhar(); }, function (e) { aviso(e.message, true); });
+      enviarImagem(pasta, arq, opcoes.maxL, opcoes.maxA).then(function (c) { m[chave] = c; marcarSujo(); desenhar(); trocou(); }, function (e) { aviso(e.message, true); });
     }
     ['dragenter', 'dragover'].forEach(function (t) { previa.addEventListener(t, function (e) { e.preventDefault(); previa.classList.add('arrastando'); }); });
     ['dragleave', 'drop'].forEach(function (t) { previa.addEventListener(t, function (e) { e.preventDefault(); previa.classList.remove('arrastando'); }); });
@@ -904,15 +906,103 @@
       var url = link.value.trim();
       if (!url) return;
       testarLinkImagem(url).then(function () {
-        m[chave] = url; link.value = ''; marcarSujo(); desenhar(); aviso('Foto definida pelo link.');
+        m[chave] = url; link.value = ''; marcarSujo(); desenhar(); trocou(); aviso('Foto definida pelo link.');
       }, function (e) { aviso(e.message, true); });
     }
     desenhar();
     return h('div', { class: 'foto' }, previa, h('div', { class: 'foto-acoes' },
       PUBLICO ? null : h('button', { type: 'button', class: 'botao', onclick: function () { escolherArquivo().then(function (a) { if (a) usar(a); }); } }, 'Enviar imagem'),
-      PUBLICO ? null : h('button', { type: 'button', class: 'botao-texto', onclick: function () { galeria(pasta).then(function (c) { if (c) { m[chave] = c; marcarSujo(); desenhar(); } }); } }, 'Escolher uma já enviada'),
+      PUBLICO ? null : h('button', { type: 'button', class: 'botao-texto', onclick: function () { galeria(pasta).then(function (c) { if (c) { m[chave] = c; marcarSujo(); desenhar(); trocou(); } }); } }, 'Escolher uma já enviada'),
       h('div', { class: 'foto-link' }, link, h('button', { type: 'button', class: 'botao-mini', onclick: usarLink }, 'Usar link')),
       remover, caminho, opcoes.dica ? h('small', { class: 'dica' }, opcoes.dica) : null));
+  }
+
+  // ---- Recorte da foto principal da matéria (campo "recorte", ver js/recorte.js).
+  // As prévias usam o mesmo CSS do site: o que aparece aqui é o que aparece na matéria, nos cartões e na Home.
+  function campoRecorte(m) {
+    var r = TCRecorte.ler(m.recorte);
+    var caixa = h('div', { class: 'recorte' });
+    var avisoFoto = h('p', { class: 'dica recorte-aviso' });
+    var molduras = [], imgs = [];
+    function moldura(rotulo, proporcao, classe) {
+      var img = h('img', { alt: '', referrerpolicy: 'no-referrer', draggable: 'false' });
+      var quadro = h('div', { class: 'recorte-quadro ' + classe, style: 'aspect-ratio: ' + proporcao }, img);
+      imgs.push(img);
+      molduras.push(quadro);
+      return h('figure', { class: 'recorte-fig' }, quadro, h('figcaption', null, rotulo));
+    }
+    var deslizadores = {};
+    function deslizador(chave, rotulo, min, max, sufixo) {
+      var saida = h('output');
+      var input = h('input', { type: 'range', min: min, max: max, step: 1, 'aria-label': rotulo,
+        oninput: function () { r[chave] = +input.value; aplicar(true); } });
+      deslizadores[chave] = { input: input, saida: saida, sufixo: sufixo };
+      return h('label', { class: 'recorte-slider' }, h('span', null, rotulo), input, saida);
+    }
+    function aplicar(mudou) {
+      Object.keys(deslizadores).forEach(function (k) {
+        var d = deslizadores[k];
+        d.input.value = Math.round(r[k]);
+        d.saida.textContent = Math.round(r[k]) + d.sufixo;
+      });
+      var estilo = 'display: block; width: 100%; height: 100%; object-fit: cover; ' + TCRecorte.estilo(r);
+      imgs.forEach(function (img) { img.setAttribute('style', estilo); });
+      if (mudou) { m.recorte = TCRecorte.texto(r); marcarSujo(); }
+    }
+    function desenhar() {
+      caixa.hidden = !m.foto;
+      if (!m.foto) return;
+      var src = /^https?:/.test(m.foto) ? m.foto : '../' + TCMarkdown.caminhoImagem(m.foto);
+      imgs.forEach(function (img) { if (img.getAttribute('src') !== src) img.src = src; });
+      aplicar(false);
+    }
+    // Tamanho e formato da foto: avisa quando ela é pequena ou não é horizontal
+    var principal = moldura('Na matéria e nos cartões · 3:2', '3 / 2', 'grande');
+    var destaque = moldura('Destaque da Home · 16:9', '16 / 9', 'pequena');
+    imgs[0].addEventListener('load', function () {
+      var w = imgs[0].naturalWidth, hh = imgs[0].naturalHeight, partes = [];
+      if (!w || !hh) { avisoFoto.textContent = ''; return; }
+      partes.push('Foto de ' + w + ' × ' + hh + ' px.');
+      if (w / hh < 1.2) partes.push('Ela não é horizontal: use "Vertical" para escolher a parte que aparece.');
+      else if (w / hh > 1.9) partes.push('Ela é bem mais larga que 3:2: use "Horizontal" para escolher a parte que aparece.');
+      if (w < 1200) partes.push('Para sair nítida, o ideal é ter pelo menos 1200 px de largura' + (r.z > 100 ? ', ainda mais com zoom.' : '.'));
+      avisoFoto.textContent = partes.join(' ');
+    });
+    // Arrastar a foto dentro de qualquer prévia move o recorte
+    molduras.forEach(function (quadro) {
+      var ini = null;
+      quadro.addEventListener('pointerdown', function (e) {
+        ini = { x: e.clientX, y: e.clientY, rx: r.x, ry: r.y, w: quadro.clientWidth, h: quadro.clientHeight };
+        quadro.setPointerCapture(e.pointerId);
+        quadro.classList.add('arrastando');
+      });
+      quadro.addEventListener('pointermove', function (e) {
+        if (!ini) return;
+        // arrastar para a direita mostra mais da esquerda da foto
+        r.x = Math.min(100, Math.max(0, ini.rx - (e.clientX - ini.x) / ini.w * 100));
+        r.y = Math.min(100, Math.max(0, ini.ry - (e.clientY - ini.y) / ini.h * 100));
+        aplicar(true);
+      });
+      var soltar = function () { ini = null; quadro.classList.remove('arrastando'); };
+      quadro.addEventListener('pointerup', soltar);
+      quadro.addEventListener('pointercancel', soltar);
+    });
+    caixa.appendChild(h('div', { class: 'recorte-previas' }, principal, destaque));
+    caixa.appendChild(h('div', { class: 'recorte-controles' },
+      h('p', { class: 'recorte-titulo' }, 'Recorte da foto'),
+      deslizador('x', 'Horizontal', 0, 100, '%'),
+      deslizador('y', 'Vertical', 0, 100, '%'),
+      deslizador('z', 'Zoom', 100, TCRecorte.zoomMax, '%'),
+      h('div', { class: 'linhas-acoes' },
+        h('button', { type: 'button', class: 'botao-mini', onclick: function () { r = TCRecorte.ler(''); aplicar(true); } }, 'Centralizar, sem zoom')),
+      h('p', { class: 'dica' }, 'Arraste a foto numa das prévias ou use os controles. Vale para a matéria, os cartões da Home e de Notícias e o destaque da Home.'),
+      avisoFoto));
+    desenhar();
+    return {
+      el: caixa,
+      // foto nova: o recorte volta ao centro (o da foto anterior não serve para ela)
+      trocou: function () { r = TCRecorte.ler(''); m.recorte = ''; avisoFoto.textContent = ''; desenhar(); }
+    };
   }
 
   // ---- Listas de linhas (selos, dados, eleições)
@@ -1008,30 +1098,46 @@
         (lista.length ? '\n\nPara repetir uma fonte já citada, escreva só o número dela:\n' + lista.join('\n') : ''), '');
       if (resposta === null || !resposta.trim()) return;
       resposta = resposta.trim();
-      var s = selecao(), rotulo, fonte = null;
+      var rotulo, fonte = null;
       if (defs[resposta]) rotulo = resposta;   // fonte já citada: só a chamada
       else {
-        var n = 1;
-        while (usados.indexOf(String(n)) >= 0) n++;
-        rotulo = String(n);
+        rotulo = rotuloLivre();
         // "Título — Veículo, data https://…" vira "[Título — Veículo, data](https://…)"
         var url = (resposta.match(/https?:\/\/\S+/) || [''])[0], resto = resposta.replace(url, '').replace(/[\s,;:—–-]+$/, '').trim();
         fonte = url && resto ? '[' + resto.replace(/[\[\]]/g, '') + '](' + url + ')' : resposta;
       }
-      // 1) A chamada vai logo depois do trecho selecionado (ou no cursor), colada ao texto — nunca no meio das definições
-      var corpoFim = TCMarkdown.separarNotas(v).corpo.replace(/\s+$/, '').length;
-      var pos = Math.min(s.fim, v.replace(/\s+$/, '').length);
-      if (/(^|\n)\[\^[^\]\s]+\]:/.test(v.slice(0, pos)) && pos > corpoFim) pos = corpoFim;
-      var chamada = '[^' + rotulo + ']';
-      trocar(pos, pos, chamada);
-      var depois = pos + chamada.length;
+      citar(rotulo, fonte, true);
+    }
+    // Menor número ainda sem uso como rótulo de nota
+    function rotuloLivre() {
+      var v = area.value, usados = Object.keys(TCMarkdown.separarNotas(v).defs);
+      (v.match(/\[\^([^\]\s]+)\]/g) || []).forEach(function (r) { usados.push(r.slice(2, -1)); });
+      var n = 1;
+      while (usados.indexOf(String(n)) >= 0) n++;
+      return String(n);
+    }
+    // comChamada: põe "[^rotulo]" no cursor; fonte (ou null): acrescenta "[^rotulo]: fonte" no fim do texto
+    function citar(rotulo, fonte, comChamada) {
+      var v = area.value, s = selecao(), depois = null;
+      if (comChamada) {
+        // 1) A chamada vai logo depois do trecho selecionado (ou no cursor), colada ao texto — nunca no meio das definições.
+        //    Se ninguém clicou no texto ainda, vai para o fim do texto.
+        var corpoFim = TCMarkdown.separarNotas(v).corpo.replace(/\s+$/, '').length;
+        var pos = tocado ? Math.min(s.fim, v.replace(/\s+$/, '').length) : corpoFim;
+        if (/(^|\n)\[\^[^\]\s]+\]:/.test(v.slice(0, pos)) && pos > corpoFim) pos = corpoFim;
+        var chamada = '[^' + rotulo + ']';
+        trocar(pos, pos, chamada);
+        depois = pos + chamada.length;
+      }
       // 2) A definição vai para o fim do texto, junto das outras
-      if (fonte !== null) {
+      if (fonte !== null && fonte !== undefined) {
         var v2 = area.value, fim = v2.replace(/\s+$/, '');
         var temDefs = /(^|\n)\[\^[^\]\s]+\]:/.test(v2);
-        trocar(fim.length, v2.length, (temDefs ? '\n' : '\n\n') + '[^' + rotulo + ']: ' + fonte + '\n', depois, depois);
+        trocar(fim.length, v2.length, (fim.length ? (temDefs ? '\n' : '\n\n') : '') + '[^' + rotulo + ']: ' + fonte + '\n', depois, depois);
       }
     }
+    var tocado = false;
+    area.addEventListener('focus', function () { tocado = true; });
     function inserirImagem(caminhoImg) {
       var legenda = prompt('Descrição da imagem (aparece como legenda e é lida por leitores de tela):', '') || '';
       var s = selecao(), v = area.value;
@@ -1085,6 +1191,161 @@
     caixa.appendChild(h('div', { class: 'texto-editor' }, barra, area));
     caixa.appendChild(previa);
     atualizarPrevia();
+    // Para a ferramenta de fontes (campoFontes): ler e mudar as notas deste texto
+    caixa.notas = {
+      area: area,
+      citar: citar,
+      rotuloLivre: rotuloLivre,
+      // troca o texto todo (editar ou remover uma fonte), mantendo o cursor
+      definir: function (novo) {
+        var ini = area.selectionStart, fim = area.selectionEnd;
+        area.value = novo;
+        area.setSelectionRange(Math.min(ini, novo.length), Math.min(fim, novo.length));
+        area.dispatchEvent(new Event('input'));
+      }
+    };
+    return caixa;
+  }
+
+  // ---- Fontes do texto: lista e formulário para as notas "[^n]: fonte" de um campoMarkdown.
+  // Não guarda nada à parte: lê e escreve as próprias notas do texto, que viram as "Referências" da matéria.
+  function campoFontes(campoTexto) {
+    var notas = campoTexto.notas, area = notas.area;
+    var caixa = h('div', { class: 'fontes' });
+    var lista = h('ol', { class: 'fontes-lista' });
+    var editando = null;   // rótulo da fonte aberta no formulário
+
+    var reEsc = function (s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); };
+    // "[Título — Veículo, data](https://…) resto" → { titulo, url }
+    function abrir(def) {
+      var m = /^\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)\s*(.*)$/.exec(def || '');
+      return m ? { titulo: (m[1] + (m[3] ? ' ' + m[3] : '')).trim(), url: m[2] } : { titulo: String(def || '').trim(), url: '' };
+    }
+    // Fontes na ordem em que aparecem no texto (é a numeração da matéria); depois as que não foram citadas
+    function fontes() {
+      var sep = TCMarkdown.separarNotas(area.value), ordem = [], usos = Object.create(null);
+      (sep.corpo.match(/\[\^([^\]\s]+)\]/g) || []).forEach(function (r) {
+        var k = r.slice(2, -1);
+        if (!(k in usos)) { usos[k] = 0; ordem.push(k); }
+        usos[k]++;
+      });
+      sep.ordem.forEach(function (k) { if (!(k in usos)) { usos[k] = 0; ordem.push(k); } });
+      return ordem.map(function (k, i) {
+        return { rotulo: k, n: i + 1, usos: usos[k], temDef: k in sep.defs, def: sep.defs[k] || '', partes: abrir(sep.defs[k]) };
+      });
+    }
+    // Troca (novaDef) ou apaga (null) a definição de uma nota; ao apagar, tira também as chamadas do texto
+    function reescrever(rotulo, novaDef) {
+      var saida = [], atual = null, feita = false;
+      area.value.replace(/\r/g, '').split('\n').forEach(function (linha) {
+        var m = /^\[\^([^\]\s]+)\]:/.exec(linha.trim());
+        if (m) {
+          atual = m[1];
+          if (atual === rotulo) { if (novaDef !== null && !feita) { saida.push('[^' + rotulo + ']: ' + novaDef); feita = true; } return; }
+          saida.push(linha); return;
+        }
+        if (atual === rotulo && /^\s{2,}\S/.test(linha)) return;   // continuação da nota trocada
+        atual = null;
+        saida.push(linha);
+      });
+      var v = saida.join('\n');
+      if (novaDef === null) v = v.replace(new RegExp('\\[\\^' + reEsc(rotulo) + '\\](?!:)', 'g'), '').replace(/\n{3,}$/, '\n');
+      else if (!feita) v = v.replace(/\s+$/, '') + '\n\n[^' + rotulo + ']: ' + novaDef + '\n';
+      notas.definir(v);
+    }
+
+    function desenharLista() {
+      var fs = fontes();
+      lista.innerHTML = '';
+      if (!fs.length) {
+        lista.appendChild(h('li', { class: 'fontes-vazio' }, 'Nenhuma fonte ainda. Toda informação que não foi apurada pela redação precisa de uma fonte.'));
+        return;
+      }
+      fs.forEach(function (f) {
+        var situacao = !f.temDef ? 'citada no texto, mas sem fonte informada'
+          : f.usos ? 'citada ' + (f.usos === 1 ? '1 vez' : f.usos + ' vezes') : 'ainda não citada no texto';
+        lista.appendChild(h('li', { class: 'fonte' + (f.temDef && f.usos ? '' : ' pendente') + (editando === f.rotulo ? ' aberta' : '') },
+          h('span', { class: 'fonte-n' }, String(f.n)),
+          h('div', { class: 'fonte-txt' },
+            h('strong', null, f.partes.titulo || 'Sem título'),
+            f.partes.url ? h('a', { href: f.partes.url, target: '_blank', rel: 'noopener noreferrer' }, f.partes.url)
+              : (f.temDef ? h('small', { class: 'fonte-alerta' }, 'Sem link: o leitor não tem como conferir.') : null),
+            h('small', null, situacao)),
+          h('div', { class: 'fonte-acoes' },
+            h('button', { type: 'button', class: 'botao-mini', title: 'Pôr a chamada [' + f.n + '] onde está o cursor no texto',
+              onclick: function () { notas.citar(f.rotulo, null, true); } }, 'Citar no cursor'),
+            h('button', { type: 'button', class: 'botao-mini', onclick: function () { editar(f); } }, f.temDef ? 'Editar' : 'Informar fonte'),
+            h('button', { type: 'button', class: 'botao-mini', 'aria-label': 'Remover a fonte ' + f.n, title: 'Remover', onclick: function () {
+              if (f.usos && !confirm('A fonte ' + f.n + ' é citada ' + (f.usos === 1 ? '1 vez' : f.usos + ' vezes') + ' no texto. Remover a fonte e as chamadas [' + f.n + ']?')) return;
+              if (editando === f.rotulo) limpar();
+              reescrever(f.rotulo, null);
+            } }, '×'))));
+      });
+    }
+
+    // Formulário
+    var campos = {
+      titulo: h('input', { type: 'text', placeholder: 'Ex.: Governo anuncia reajuste do piso' }),
+      veiculo: h('input', { type: 'text', placeholder: 'Ex.: Agência Brasil, IBGE, Diário Oficial' }),
+      data: h('input', { type: 'text', placeholder: 'Ex.: 4 out. 2026' }),
+      url: h('input', { type: 'url', placeholder: 'https://…', inputmode: 'url' })
+    };
+    var tituloForm = h('p', { class: 'fontes-form-titulo' }, 'Nova fonte');
+    var btCitar = h('button', { type: 'button', class: 'botao principal', onclick: function () { salvar(true); } }, 'Adicionar e citar no cursor');
+    var btSo = h('button', { type: 'button', class: 'botao', onclick: function () { salvar(false); } }, 'Só adicionar à lista');
+    var btCancelar = h('button', { type: 'button', class: 'botao-texto', hidden: true, onclick: function () { limpar(); } }, 'Cancelar');
+    var form = h('div', { class: 'fontes-form' },
+      tituloForm,
+      h('div', { class: 'grade' },
+        campo('Título ou descrição', campos.titulo, { largo: true }),
+        campo('Veículo ou órgão', campos.veiculo),
+        campo('Data', campos.data),
+        campo('Link', campos.url, { largo: true, dica: 'O endereço da página onde a informação pode ser conferida.' })),
+      h('div', { class: 'linhas-acoes' }, btCitar, btSo, btCancelar));
+
+    function limpar() {
+      editando = null;
+      Object.keys(campos).forEach(function (k) { campos[k].value = ''; campos[k].classList.remove('invalido'); });
+      tituloForm.textContent = 'Nova fonte';
+      btCitar.textContent = 'Adicionar e citar no cursor';
+      btSo.textContent = 'Só adicionar à lista';
+      btCancelar.hidden = true;
+      desenharLista();
+    }
+    function editar(f) {
+      editando = f.rotulo;
+      campos.titulo.value = f.partes.titulo; campos.veiculo.value = ''; campos.data.value = ''; campos.url.value = f.partes.url;
+      tituloForm.textContent = 'Editando a fonte ' + f.n;
+      btCitar.textContent = 'Salvar e citar no cursor';
+      btSo.textContent = 'Salvar';
+      btCancelar.hidden = false;
+      desenharLista();
+      campos.titulo.focus();
+    }
+    function salvar(comChamada) {
+      var titulo = campos.titulo.value.trim(), veiculo = campos.veiculo.value.trim(), data = campos.data.value.trim(), url = campos.url.value.trim();
+      campos.titulo.classList.toggle('invalido', !titulo);
+      campos.url.classList.toggle('invalido', !!url && !/^https?:\/\/\S+$/.test(url));
+      if (!titulo) { aviso('Escreva o título ou uma descrição da fonte.', true); campos.titulo.focus(); return; }
+      if (url && !/^https?:\/\/\S+$/.test(url)) { aviso('O link precisa começar com http:// ou https:// e não pode ter espaços.', true); campos.url.focus(); return; }
+      if (!url && !confirm('Fonte sem link: o leitor não vai conseguir conferir. Adicionar assim mesmo?')) return;
+      var desc = [titulo, veiculo].filter(Boolean).join(' — ') + (data ? ', ' + data : '');
+      var def = url ? '[' + desc.replace(/[\[\]]/g, '') + '](' + url + ')' : desc;
+      if (editando) {
+        var rotulo = editando;
+        reescrever(rotulo, def);
+        if (comChamada) notas.citar(rotulo, null, true);
+      } else {
+        notas.citar(notas.rotuloLivre(), def, comChamada);
+      }
+      limpar();
+    }
+
+    var agendado = null;
+    area.addEventListener('input', function () { clearTimeout(agendado); agendado = setTimeout(desenharLista, 150); });
+    caixa.appendChild(lista);
+    caixa.appendChild(form);
+    desenharLista();
     return caixa;
   }
 
@@ -1158,6 +1419,8 @@
 
   function formMateria(a) {
     var m = a.m;
+    var recorteFoto = campoRecorte(m);
+    var corpoMateria = campoMarkdown(m, 'corpo', { rotulo: 'Texto da matéria' });
     var titulo = texto(m, 'titulo', { maxlength: 200, placeholder: 'O fato, em uma ou duas linhas' });
     var dataInput = h('input', { type: 'datetime-local', step: 60, value: String(m.data || '').slice(0, 16),
       oninput: function (e) { m.data = e.target.value ? e.target.value + ':00' : ''; marcarSujo(); } });
@@ -1195,17 +1458,23 @@
         h('p', { class: 'dica' }, 'De 1 a 8, em minúsculas. Reaproveite as sugeridas: "greve" e "greves" viram filtros diferentes. Para uma subtag, use a barra: violência/contra indígenas. Tags com borda tracejada são novas.')),
       h('section', { class: 'secao' },
         h('h2', null, 'Foto principal'),
-        campoFoto(m, 'foto', 'materias', { maxL: 1600, maxA: 1600, dica: 'Horizontal. Fotos grandes são reduzidas para 1600 px de largura ao enviar.' }),
+        campoFoto(m, 'foto', 'materias', { maxL: 1600, maxA: 1600, aoTrocar: function () { recorteFoto.trocou(); },
+          dica: 'Horizontal, de preferência em 3:2 (ex.: 1600 × 1067 px), que é como ela aparece na matéria e nos cartões. Fotos grandes são reduzidas para 1600 px de largura ao enviar.' }),
+        recorteFoto.el,
         h('div', { class: 'grade' },
           campo('Legenda', texto(m, 'legenda', { placeholder: 'O que aparece na foto' }), { dica: 'Também é lida por leitores de tela.' }),
           campo('Crédito', texto(m, 'credito', { placeholder: 'Nome / Tempo Continuum' })))),
       h('section', { class: 'secao' },
-        h('h2', null, 'Resumo'),
-        campo('Resumo da matéria', areaTexto(m, 'resumo', 4), { largo: true, dica: 'Opcional. Um parágrafo curto com os pontos principais da matéria. Aparece logo abaixo da foto principal. Uma linha em branco separa parágrafos.' })),
-      h('section', { class: 'secao' },
         h('h2', null, 'Texto'),
         h('p', { class: 'dica' }, 'Escrito em Markdown. Use T2 para os intertítulos, citação para falas de entrevistados e parágrafos curtos, de 2 a 4 frases. Uma linha em branco separa os parágrafos.'),
-        campoMarkdown(m, 'corpo', { rotulo: 'Texto da matéria' })),
+        corpoMateria),
+      h('section', { class: 'secao' },
+        h('h2', null, 'Fontes'),
+        h('p', { class: 'dica' }, 'Clique no texto, logo depois da informação, e adicione a fonte: a chamada [1] entra nesse ponto e a fonte vai para as Referências no fim da matéria. A numeração segue a ordem em que as fontes aparecem no texto.'),
+        campoFontes(corpoMateria)),
+      h('section', { class: 'secao' },
+        h('h2', null, 'Resumo'),
+        campo('Resumo da matéria', areaTexto(m, 'resumo', 4), { largo: true, dica: 'Opcional. Um parágrafo curto com os pontos principais da matéria. Aparece logo abaixo da foto principal na página. Uma linha em branco separa parágrafos.' })),
       secaoImagem(a));
   }
 
@@ -1220,24 +1489,58 @@
       selo: m.editoria || '',
       rodape1: 'Leia a matéria completa',
       rodape2: SITE_PUBLICO.replace(/^https?:\/\//, '').replace(/\/$/, ''),
-      link: a.id ? SITE_PUBLICO + enderecoNoSite(a.tipo, a.id) : '',
-      nome: a.id || '',
+      link: SITE_PUBLICO + enderecoNoSite(a.tipo, a.id),
+      nome: a.id,
       fundo: foto,
-      logos: ['logos/logo-escuro.svg'],
-      aviso: a.id ? '' : 'O link e o QR code entram quando a matéria for criada (o endereço sai da data e do título).'
+      logos: ['logos/logo-imagem.svg']   // o logo escuro em círculo, como no site, com tamanho fixo
     };
   }
+  // Matérias que já estão no ar: o índice do site publicado (dados/noticias.json). Uma consulta por página aberta;
+  // "Verificar de novo" refaz. No editor público, é o próprio site; no local, o GitHub Pages (que permite a leitura).
+  var promessaNoAr = null;
+  function materiasNoAr(deNovo) {
+    if (!promessaNoAr || deNovo) {
+      var base = PUBLICO ? '../' : SITE_PUBLICO;
+      promessaNoAr = fetch(base + 'dados/noticias.json', { cache: 'no-store' })
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(function (lista) { var ids = {}; (Array.isArray(lista) ? lista : []).forEach(function (x) { if (x && x.id) ids[x.id] = true; }); return ids; });
+      promessaNoAr.catch(function () { promessaNoAr = null; });
+    }
+    return promessaNoAr;
+  }
+  // O gerador só aparece em matéria já publicada: o link do QR code e o endereço no rodapé precisam existir no site
   function secaoImagem(a) {
-    if (PUBLICO) return null;   // o gerador de imagens não vai para o site publicado
-    var lugar = h('div');
-    a.gerador = a.gerador || {};
-    var g = TCGerador.montar(lugar, { automatico: true, memoria: a.gerador, item: a.id ? a.tipo + '/' + a.id : null, rotulo: 'da matéria' });
-    estado.imagem = { g: g, a: a };
-    g.preencher(dadosDaImagem(a));
-    return h('section', { class: 'secao' },
-      h('h2', null, 'Imagem para redes'),
-      h('p', { class: 'dica' }, 'Título, editoria (no selo), foto, link do QR code e nome do arquivo vêm da matéria e mudam enquanto você escreve. Quando a matéria estiver pronta, é só baixar. O que for ajustado aqui não vai para o arquivo da matéria.'),
-      lugar);
+    var lugar = h('div', { class: 'imagem-redes' });
+    var dica = h('p', { class: 'dica' });
+    function esperar(texto, comBotao) {
+      dica.textContent = texto;
+      lugar.innerHTML = '';
+      if (comBotao) lugar.appendChild(h('button', { type: 'button', class: 'botao', onclick: function () { verificar(true); } }, 'Verificar de novo'));
+    }
+    function verificar(deNovo) {
+      if (!a.id) { esperar('O gerador de imagens aparece aqui depois que a matéria for criada e publicada no site: a imagem leva o link da matéria no QR code.', false); return; }
+      esperar('Verificando se a matéria já está no site…', false);
+      materiasNoAr(deNovo).then(function (noAr) {
+        if (!lugar.isConnected || estado.atual !== a) return;
+        if (!noAr[a.id]) {
+          esperar('Esta matéria ainda não está no site. O gerador de imagens aparece quando ela for publicada (depois de publicar, o site leva 1 ou 2 minutos para atualizar).', true);
+          return;
+        }
+        dica.textContent = 'Título, editoria (no selo), foto, link do QR code e nome do arquivo vêm da matéria e mudam enquanto você escreve. O que for ajustado aqui não vai para o arquivo da matéria.';
+        lugar.innerHTML = '';
+        a.gerador = a.gerador || {};
+        var g = TCGerador.montar(lugar, { automatico: true, memoria: a.gerador, item: a.tipo + '/' + a.id, rotulo: 'da matéria' });
+        estado.imagem = { g: g, a: a };
+        g.preencher(dadosDaImagem(a));
+      }, function () {
+        if (!lugar.isConnected || estado.atual !== a) return;
+        esperar('Não consegui consultar o site publicado para saber se esta matéria já está no ar. Confira a conexão com a internet.', true);
+      });
+    }
+    var secao = h('section', { class: 'secao' }, h('h2', null, 'Imagem para redes'), dica, lugar);
+    // Espera a seção entrar na página (o formulário é montado antes de ir para a tela)
+    setTimeout(function () { verificar(false); }, 0);
+    return secao;
   }
   function atualizarImagem() {
     var im = estado.imagem;
@@ -1984,7 +2287,7 @@
   desenharColecoes();
   desenharLista();
   if (hash[0] === 'planos') hash[0] = 'mapas';   // endereço antigo
-  if (hash[0] === 'gerador' || hash[0] === 'mapas') abrirFerramenta(hash[0], hash[1]);
+  if (hash[0] === 'mapas') abrirFerramenta(hash[0], hash[1]);
   carregarContagens();
   carregarIndices();
   Promise.all([carregarLista(), carregarTags()]).then(function () {

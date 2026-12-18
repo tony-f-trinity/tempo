@@ -49,7 +49,8 @@ PASTA_TIPO = {"noticias": PASTAS_CONTEUDO[0], "politicos": PASTAS_CONTEUDO[1], "
               "videos": PASTAS_CONTEUDO[3], "publicacoes": PASTAS_CONTEUDO[4], "dossies": PASTAS_CONTEUDO[5],
               "curtos": PASTAS_CONTEUDO[6], "metadossies": PASTAS_CONTEUDO[7], "casos": PASTAS_CONTEUDO[8],
               "arquivo": PASTAS_CONTEUDO[9]}
-INDICES = ("/dados/noticias.json", "/dados/politicos.json", "/dados/votacoes.json", "/dados/videos.json",
+INDICES = ("/dados/noticias.json", "/dados/politicos.json", "/dados/politicos-nomes.json", "/dados/votacoes.json",
+           "/dados/videos.json",
            "/dados/publicacoes.json", "/dados/dossies.json", "/dados/curtos.json",
            "/dados/metadossies.json", "/dados/casos.json", "/dados/arquivo.json")
 PASTA_IMAGENS = {"materias": RAIZ / "imagens" / "materias", "politicos": RAIZ / "imagens" / "politicos",

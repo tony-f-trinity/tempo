@@ -1,48 +1,5 @@
 [
  {
-  "id": "2026-12-14-materia-teste-2",
-  "titulo": "Matéria Teste 2 ",
-  "linha": "teste, testando. Processo de teste, 123.",
-  "data": "2026-12-14T15:53:00",
-  "editoria": "Cultura",
-  "tags": [
-   "cultura",
-   "Teste"
-  ],
-  "autor": "Redação",
-  "foto": "",
-  "destaque": false
- },
- {
-  "id": "2026-12-14-materia-teste",
-  "titulo": "Matéria Testada e aprovada ",
-  "linha": "Teste ",
-  "data": "2026-12-14T15:34:00",
-  "editoria": "Trabalho",
-  "tags": [
-   "Teste",
-   "Tezt"
-  ],
-  "autor": "Redação",
-  "foto": "",
-  "destaque": false
- },
- {
-  "id": "2026-12-14-nana",
-  "titulo": "Nana",
-  "linha": "Haja",
-  "data": "2026-12-14T15:29:00",
-  "editoria": "Trabalho",
-  "tags": [
-   "Baha",
-   "Bnba",
-   "Hh"
-  ],
-  "autor": "Redação",
-  "foto": "",
-  "destaque": false
- },
- {
   "id": "2026-11-26-o-ganho-real-do-salario-minimo-agora-depende-de-cortar-gastos",
   "titulo": "O ganho real do salário mínimo agora depende de o governo cortar gastos",
   "linha": "A lei do ajuste fiscal colocou uma trava de 2% no artigo que segura o aumento do mínimo até 2030. O governo diz que nada muda, já a lei diz o contrário.",

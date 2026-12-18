@@ -15,6 +15,8 @@ use wasm_bindgen::prelude::*;
 
 /// Menor fonte permitida quando a pessoa fixa o número de linhas do título
 const PISO_FONTE: f32 = 16.0;
+/// No modo automático, a fonte do título diminui a partir daqui: o título tenta caber em até 3 linhas
+const LINHAS_AUTOMATICO: u32 = 3;
 /// Maior lado aceito para a imagem final, para não estourar a memória do navegador
 const LADO_MAXIMO: f32 = 8192.0;
 
@@ -205,19 +207,35 @@ impl Motor {
             if !titulo.is_empty() {
                 let escolhidas = d.linhas_titulo;
                 let minimo = if escolhidas > 0 { a.fonte_min.min(PISO_FONTE) } else { a.fonte_min };
-                let limite = if escolhidas > 0 { Some(escolhidas) } else { a.max_linhas };
-                let r = texto::ajustar(
-                    &self.fonte,
-                    &[titulo.to_string()],
-                    &Area { largura: a.largura, altura: a.altura },
-                    &Opcoes {
-                        max: a.fonte_max,
-                        min: minimo,
-                        entrelinha: a.entrelinha.unwrap_or(1.1),
-                        max_linhas: limite.map(|n| n as usize),
-                        balancear: true,
-                    },
-                );
+                let area = Area { largura: a.largura, altura: a.altura };
+                let ajustar = |max: f32, limite: Option<u32>| {
+                    texto::ajustar(
+                        &self.fonte,
+                        &[titulo.to_string()],
+                        &area,
+                        &Opcoes {
+                            max,
+                            min: minimo,
+                            entrelinha: a.entrelinha.unwrap_or(1.1),
+                            max_linhas: limite.map(|n| n as usize),
+                            balancear: true,
+                        },
+                    )
+                };
+                // Automático: a fonte diminui para o título caber em até LINHAS_AUTOMATICO linhas. Se não couber
+                // nem na fonte mínima do formato, ele ganha mais linhas (até max_linhas), sem diminuir além do mínimo.
+                let (r, limite) = if escolhidas > 0 {
+                    (ajustar(a.fonte_max, Some(escolhidas)), Some(escolhidas))
+                } else {
+                    let curto = a.max_linhas.map_or(LINHAS_AUTOMATICO, |m| m.min(LINHAS_AUTOMATICO));
+                    let r = ajustar(a.fonte_max, Some(curto));
+                    // quebrou_palavra: o ajuste não achou tamanho que coubesse e caiu no corte forçado
+                    if r.quebrou_palavra && a.max_linhas.map_or(true, |m| m > curto) {
+                        (ajustar(a.fonte_min, a.max_linhas), a.max_linhas)
+                    } else {
+                        (r, Some(curto))
+                    }
+                };
                 let bloco = Bloco { x: a.x, y: a.y, largura: a.largura, altura: a.altura, alinhar: a.alinhar.as_deref(), vertical: a.vertical.as_deref() };
                 self.desenhar_bloco(pm, &r, &bloco, &[cor(&a.cor, 1.0)], t);
                 rel.titulo = Some((r.fonte, r.linhas.len(), r.cortado, limite.unwrap_or(0)));

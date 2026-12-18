@@ -6,8 +6,8 @@ O que faz:
 - refaz os índices de dados/ (scripts/gerar-indice.py);
 - copia para _site/ só o que o público usa: as páginas, js/, dados/, conteudo/, imagens/, logos/ e arquivos/;
 - leva o editor (editor/) no modo público: no site publicado ele não grava nada, abre o GitHub com a mudança pronta
-  para virar um pull request (ver editor/editor.js). Ficam de fora os Mapas do Movimento (editor/mapas/), a tela de
-  login do editor online (editor/entrar.html) e o motor do Gerador de imagens;
+  para virar um pull request (ver editor/editor.js). Ficam de fora os Mapas do Movimento (editor/mapas/) e a tela de
+  login do editor online (editor/entrar.html). O Gerador de imagens vai junto, com o seu motor (js/motor/);
 - deixa de fora os scripts, o .github e os textos de documentação.
 
 Todos os dossiês são publicados, inclusive os que ainda estão com o texto-modelo do editor.
@@ -25,8 +25,8 @@ RAIZ = Path(__file__).resolve().parent.parent
 SAIDA = RAIZ / "_site"
 
 PASTAS = ["js", "dados", "conteudo", "imagens", "logos", "arquivos"]
-# js/motor/ é o motor do Gerador de imagens, que só o editor usa: fica de fora do site publicado
-IGNORAR = shutil.ignore_patterns("__pycache__", "*.pyc", ".DS_Store", "Thumbs.db", "desktop.ini", "motor")
+# js/motor/ (motor do Gerador de imagens, em WebAssembly) vai junto: o gerador também funciona no editor publicado
+IGNORAR = shutil.ignore_patterns("__pycache__", "*.pyc", ".DS_Store", "Thumbs.db", "desktop.ini")
 
 def copiar_editor_publico():
     """editor/ no modo público: sem os Mapas do Movimento e sem o login do editor online."""

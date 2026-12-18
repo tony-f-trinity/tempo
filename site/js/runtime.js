@@ -88,7 +88,17 @@
     var frag = document.createDocumentFragment();
     molde.content.childNodes.forEach(function (f) { montar(f, vals, frag); });
     raiz.replaceChildren(frag);
-    try { var f = raiz.firstElementChild; if (f) document.body.style.background = getComputedStyle(f).backgroundColor; } catch (e) {}
+    // Fundo da página (e das bordas ao arrastar no celular) e cor da barra do navegador seguem o tema
+    try {
+      var f = raiz.firstElementChild;
+      if (f) {
+        var cor = getComputedStyle(f).backgroundColor;
+        document.body.style.background = cor;
+        document.documentElement.style.background = cor;
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta && meta.content !== cor) meta.content = cor;
+      }
+    } catch (e) {}
     if (idFoco) {
       var alvo = document.getElementById(idFoco);
       if (alvo && alvo !== document.body) {
@@ -105,5 +115,33 @@
     if (!comp.state) comp.state = {};
     desenhar();
     if (comp.componentDidMount) comp.componentDidMount();
+    // Sem tema escolhido no site: segue o do sistema (modo escuro do celular ou do computador)
+    try {
+      var salvo = window.localStorage.getItem('tc-tema');
+      if (salvo !== 'escuro' && salvo !== 'claro' && 'escuro' in comp.state && comp.state.escuro == null &&
+          window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) comp.setState({ escuro: true });
+    } catch (e) {}
   };
+
+  // Celular: o cabeçalho fixo some ao rolar para baixo e volta ao rolar para cima, para sobrar tela para ler.
+  // A classe fica no <html>, que não é redesenhado; o CSS está no bloco comum das páginas (.tc-topo-oculto).
+  (function () {
+    var estreita = window.matchMedia ? window.matchMedia('(max-width: 760px)') : null;
+    var ultimo = 0, oculto = false;
+    function definir(v) {
+      if (v === oculto) return;
+      oculto = v;
+      document.documentElement.classList.toggle('tc-topo-oculto', v);
+    }
+    window.addEventListener('scroll', function () {
+      var y = window.pageYOffset || 0;
+      if (!estreita || !estreita.matches || document.querySelector('.tc-painel')) definir(false);
+      else if (y < 120) definir(false);
+      else if (y > ultimo + 8) definir(true);
+      else if (y < ultimo - 8) definir(false);
+      ultimo = y;
+    }, { passive: true });
+    // Foco pelo teclado em algo do cabeçalho: ele aparece
+    document.addEventListener('focusin', function (e) { if (e.target.closest && e.target.closest('.tc-topo')) definir(false); });
+  })();
 })();

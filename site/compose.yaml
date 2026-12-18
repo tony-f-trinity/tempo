@@ -1,7 +1,11 @@
+# Só para ver o site neste computador: http://localhost:1111
+# Escuta apenas em 127.0.0.1 (outros aparelhos não acessam) e não entrega local/, scripts/ nem os Mapas do Movimento
+# (scripts/nginx-local.conf). Para a internet, use a pasta _site/ gerada por scripts/publicar.py.
 services:
   web:
     image: nginx:alpine
     ports:
-      - "1111:80"
+      - "127.0.0.1:1111:80"
     volumes:
       - .:/usr/share/nginx/html:ro
+      - ./scripts/nginx-local.conf:/etc/nginx/conf.d/default.conf:ro

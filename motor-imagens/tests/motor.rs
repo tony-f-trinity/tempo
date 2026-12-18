@@ -54,3 +54,26 @@ fn link_longo_demais_vira_aviso() {
     let r = motor.renderizar(&l.to_string(), &dados, 0.5, false).unwrap();
     assert!(r.relatorio().contains("longo demais para o QR"));
 }
+
+#[test]
+fn automatico_diminui_a_fonte_depois_de_tres_linhas() {
+    let motor = Motor::new();
+    for l in layouts() {
+        let nome = l["nome"].as_str().unwrap().to_string();
+        let (fmax, fmin) = (l["titulo"]["fonte_max"].as_f64().unwrap(), l["titulo"]["fonte_min"].as_f64().unwrap());
+        let rel = |titulo: &str| -> serde_json::Value {
+            let dados = serde_json::json!({ "titulo": titulo }).to_string();
+            let r = motor.renderizar(&l.to_string(), &dados, 0.5, false).unwrap();
+            serde_json::from_str::<serde_json::Value>(&r.relatorio()).unwrap()["titulo"].clone()
+        };
+        // Título médio: cabe em até 3 linhas, com a fonte menor que a máxima
+        let medio = rel("Câmara aprova em segundo turno a proposta que muda as regras da aposentadoria");
+        assert!(medio["linhas"].as_u64().unwrap() <= 3, "{nome}: {medio}");
+        assert!(medio["fonte"].as_f64().unwrap() < fmax, "{nome}: {medio}");
+        assert!(medio["fonte"].as_f64().unwrap() >= fmin, "{nome}: {medio}");
+        // Título longo: não cabe em 3 linhas nem na fonte mínima, então ganha linhas na fonte mínima
+        let longo = rel(&"palavra comprida ".repeat(14));
+        assert!(longo["linhas"].as_u64().unwrap() > 3, "{nome}: {longo}");
+        assert_eq!(longo["fonte"].as_f64().unwrap(), fmin, "{nome}: {longo}");
+    }
+}

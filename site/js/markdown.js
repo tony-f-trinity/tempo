@@ -269,7 +269,8 @@
   // =========================================================================
   // "editado" (opcional): data e hora da última edição, mostrada na matéria como "Atualizada em …"
   // "resumo" (opcional): o resumo (abstract) da matéria, mostrado logo abaixo da foto principal
-  var ORDEM_MATERIA = ['titulo', 'linha', 'data', 'editado', 'editoria', 'tags', 'autor', 'foto', 'legenda', 'credito', 'resumo', 'destaque'];
+  // "recorte" (opcional): que parte da foto principal fica à vista, "X Y Z" (ver js/recorte.js)
+  var ORDEM_MATERIA = ['titulo', 'linha', 'data', 'editado', 'editoria', 'tags', 'autor', 'foto', 'recorte', 'legenda', 'credito', 'resumo', 'destaque'];
 
   function lerMateria(texto) {
     var r = ler(texto), m = r.dados;
@@ -286,6 +287,7 @@
       else if (k === 'destaque') dados.destaque = !!m.destaque;
       else if (k === 'editado') { if (m.editado) dados.editado = String(m.editado); }   // só grava se houver
       else if (k === 'resumo') { if (String(m.resumo || '').trim()) dados.resumo = String(m.resumo).trim(); }   // idem
+      else if (k === 'recorte') { if (m.foto && String(m.recorte || '').trim()) dados.recorte = String(m.recorte).trim(); }   // idem, e só com foto
       else dados[k] = m[k] == null ? '' : String(m[k]);
     });
     return escrever(dados, m.corpo || '', ORDEM_MATERIA);
